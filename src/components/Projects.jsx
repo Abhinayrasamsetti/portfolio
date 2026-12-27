@@ -17,8 +17,8 @@ const CASES = [
     architecture: 'Kubernetes + Helm, Python, PostgreSQL, Prometheus, WebAuthn and optional local Qwen through Ollama. The dashboard reads operational signals, groups related events and provides an approval-gated recovery workflow.',
     contribution: 'Built and iterated the platform, including signal correlation, local monitoring, controlled remediation, role-based access, persistent state migration and a grounded operations assistant.',
     result: 'Demonstrated incident detection, reviewed remediation and verified closure locally. The database cutover preserved 2 users, 2 passkey credentials, 581 retained metric samples, 27 chat turns and 56 audit entries.',
-    scope: 'Verified in a local lab. External connector probes are read-only; production cloud deployment and continuous external ingestion were not validated.',
-    repo: 'https://github.com/Abhinayrasamsetti/Atlas',
+    scope: 'Full application verified in a local lab. The public standalone demo uses synthetic data and cannot access infrastructure. External connector probes are read-only; production cloud deployment and continuous external ingestion were not validated.',
+    repo: 'https://abhinayrasamsetti.github.io/Atlas-demo/',
     technologies: ['Kubernetes','Helm','Python','PostgreSQL','Prometheus','WebAuthn','Ollama'],
   },
   {
@@ -163,16 +163,16 @@ function CaseDetails({project, dark=false}) {
 function AtlasCase({project}) {
   return <article className="atlas-feature">
     <div className="atlas-copy">
-      <div className="feature-label"><span className="online-dot"/> INDEPENDENT PROJECT <span className="version">ATLAS 3.0</span></div>
+      <div className="feature-label"><span className="online-dot"/> INDEPENDENT PROJECT <span className="version portfolio-live-badge">ATLAS 3.0 · <i className="portfolio-live-dot" aria-hidden="true"/>LIVE DEMO</span></div>
       <h3>Enterprise DevOps<br/>Platform <span> / Atlas.</span></h3>
       <p>A local Kubernetes operations platform that brings infrastructure visibility, evidence-led incident investigation, guided recovery and human-controlled change into one secure workspace.</p>
       <div className="feature-stack">{project.technologies.map(t=><span key={t}>{t}</span>)}</div>
       <div className="case-study-actions">
-        <a className="btn btn-primary" href={project.repo} target="_blank" rel="noreferrer">Explore project repository</a>
+        <a className="btn btn-primary" href={project.repo} target="_blank" rel="noreferrer">Launch Atlas demo</a>
         <a className="case-study-outline" href="#atlas-lab">Try interactive lab</a>
         <a className="case-study-outline" href="#architecture">Explore architecture</a>
       </div>
-      <small>Local lab / portfolio project · Not a production cloud deployment</small>
+      <small>Public interactive simulation · Full application source private · Not a production cloud deployment</small>
     </div>
     <GuidedProductDemo variant="atlas" productName="Atlas"/>
     <div className="atlas-workflow">{steps.map(([n,h,d])=><div key={n}><span>{n}</span><strong>{h}</strong><p>{d}</p></div>)}</div>

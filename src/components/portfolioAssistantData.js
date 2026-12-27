@@ -30,7 +30,7 @@ const source = {
   credentials: link('Certifications & recognition', '#certifications'),
   education: link('Education', '#education'),
   contact: link('Contact links', '#contact'),
-  github: link('Atlas GitHub repository', 'https://github.com/Abhinayrasamsetti/Atlas'),
+  github: link('Launch Atlas interactive demo', 'https://abhinayrasamsetti.github.io/Atlas-demo/'),
   linkedin: link('LinkedIn profile', 'https://www.linkedin.com/in/abhinayrasamsetti'),
 }
 const T = {

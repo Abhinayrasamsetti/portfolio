@@ -131,4 +131,4 @@ The project image collages have been replaced by authored, browser-native animat
 ## Current public portfolio release
 DiagramMint v4.5.4 is live at https://diagrammint.pages.dev/ (Cloudflare Pages, private source). The portfolio includes the renamed project, updated guided use-case animation, latest isolated offline editor, recruiter case study and grounded local/optional AI facts. Actual live Gemini generation was confirmed; 68 latest target checks include simulated speech and browser regressions. The Atlas case remains a local lab. The earlier ArchForge name and prior release references above are historical; the live link and latest isolated editor are current. Official cloud icon packs are not redistributed as libraries.
 
-Atlas source repository: https://github.com/Abhinayrasamsetti/Atlas (local lab; no publicly hosted live backend claimed).
+Atlas public interactive demo: https://abhinayrasamsetti.github.io/Atlas-demo/ (synthetic data only; full source private; no publicly hosted live backend claimed).
