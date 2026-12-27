@@ -37,13 +37,13 @@ export default function Skills() {
   return (
     <section id="skills">
       <div className="wrap">
-        <div className="eyebrow">03 / skills</div>
-        <h2 className="section-title">Installed modules</h2>
+        <div className="eyebrow">03 / EXPERTISE</div>
+        <h2 className="section-title">A cross-stack toolkit.</h2>
 
         <div className="skills-grid">
           {CATEGORIES.map((cat) => (
             <div className="skill-panel" key={cat.title}>
-              <div className="skill-panel-title">// {cat.title}</div>
+              <div className="skill-panel-title">{cat.title}</div>
               <div className="tag-row">
                 {cat.tags.map((tag) => (
                   <span className="tag" key={tag}>{tag}</span>

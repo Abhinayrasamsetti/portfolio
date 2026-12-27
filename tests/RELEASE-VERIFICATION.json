@@ -1,0 +1,177 @@
+{
+  "started": "2026-12-27T08:18:15.382Z",
+  "finished": "2026-12-27T08:20:32.333Z",
+  "results": [
+    {
+      "name": "Offline unit regression tests",
+      "status": "PASS",
+      "details": "6 regression test files"
+    },
+    {
+      "name": "Default local-only production build",
+      "status": "PASS",
+      "details": "isolated build, no configured proxy or API key"
+    },
+    {
+      "name": "Optional mock-Gemini production build",
+      "status": "PASS",
+      "details": "isolated build, public mock URL only"
+    },
+    {
+      "name": "Desktop active / navigation, theme, motion",
+      "status": "PASS",
+      "details": "all deep sections, exact education, theme persistence, motion and responsive layout"
+    },
+    {
+      "name": "Desktop active / recruiter",
+      "status": "PASS",
+      "details": "deep recruiter URL, public print action, return to full portfolio"
+    },
+    {
+      "name": "Desktop active / command palette",
+      "status": "PASS",
+      "details": "keyboard + button entry, search/no result, routing to playground/project, Escape"
+    },
+    {
+      "name": "Desktop active / project and career details",
+      "status": "PASS",
+      "details": "project case tabs, source images, keyboard selection and career dashboard"
+    },
+    {
+      "name": "Desktop active / Atlas incident lifecycle",
+      "status": "PASS",
+      "details": "all three incidents, 3 of 5 exact matches, human gate, healthy/unhealthy verification, reset, motion"
+    },
+    {
+      "name": "Desktop active / architecture and dependencies",
+      "status": "PASS",
+      "details": "all 9 components, data flow/scope, 16 dependency configurations, reset"
+    },
+    {
+      "name": "Desktop active / unified local chat and terminal",
+      "status": "PASS",
+      "details": "local-only responses, mascot, unsupported/private questions, shared chat/terminal history, safe commands, recall/navigation/clear"
+    },
+    {
+      "name": "Desktop active / speech and send motion",
+      "status": "PASS",
+      "details": "mock microphone: draft, interim/final, cap, dedup, stop/cancel/error/unsupported, modal/terminal cleanup, composer geometry, entry motion; no real audio"
+    },
+    {
+      "name": "Desktop active / browser integrity",
+      "status": "PASS",
+      "details": "no console errors, local HTTP failures, or unintended outbound requests"
+    },
+    {
+      "name": "Mobile paused / navigation, theme, motion",
+      "status": "PASS",
+      "details": "all deep sections, exact education, theme persistence, motion and responsive layout"
+    },
+    {
+      "name": "Mobile paused / recruiter",
+      "status": "PASS",
+      "details": "deep recruiter URL, public print action, return to full portfolio"
+    },
+    {
+      "name": "Mobile paused / command palette",
+      "status": "PASS",
+      "details": "keyboard + button entry, search/no result, routing to playground/project, Escape"
+    },
+    {
+      "name": "Mobile paused / project and career details",
+      "status": "PASS",
+      "details": "project case tabs, source images, keyboard selection and career dashboard"
+    },
+    {
+      "name": "Mobile paused / Atlas incident lifecycle",
+      "status": "PASS",
+      "details": "all three incidents, 3 of 5 exact matches, human gate, healthy/unhealthy verification, reset, motion"
+    },
+    {
+      "name": "Mobile paused / architecture and dependencies",
+      "status": "PASS",
+      "details": "3 representative components, data flow/scope, 6 dependency configurations, reset"
+    },
+    {
+      "name": "Mobile paused / unified local chat and terminal",
+      "status": "PASS",
+      "details": "local-only responses, mascot, unsupported/private questions, shared chat/terminal history, safe commands, recall/navigation/clear"
+    },
+    {
+      "name": "Mobile paused / speech and send motion",
+      "status": "PASS",
+      "details": "mock microphone: draft, interim/final, cap, dedup, stop/cancel/error/unsupported, modal/terminal cleanup, composer geometry, entry motion; no real audio"
+    },
+    {
+      "name": "Mobile paused / browser integrity",
+      "status": "PASS",
+      "details": "no console errors, local HTTP failures, or unintended outbound requests"
+    },
+    {
+      "name": "Narrow reduced motion / navigation, theme, motion",
+      "status": "PASS",
+      "details": "all deep sections, exact education, theme persistence, motion and responsive layout"
+    },
+    {
+      "name": "Narrow reduced motion / Atlas incident lifecycle",
+      "status": "PASS",
+      "details": "all three incidents, 3 of 5 exact matches, human gate, healthy/unhealthy verification, reset, motion"
+    },
+    {
+      "name": "Narrow reduced motion / architecture and dependencies",
+      "status": "PASS",
+      "details": "3 representative components, data flow/scope, 6 dependency configurations, reset"
+    },
+    {
+      "name": "Narrow reduced motion / unified local chat and terminal",
+      "status": "PASS",
+      "details": "local-only responses, mascot, unsupported/private questions, shared chat/terminal history, safe commands, recall/navigation/clear"
+    },
+    {
+      "name": "Narrow reduced motion / speech and send motion",
+      "status": "PASS",
+      "details": "mock microphone: draft, interim/final, cap, dedup, stop/cancel/error/unsupported, modal/terminal cleanup, composer geometry, entry motion; no real audio"
+    },
+    {
+      "name": "Narrow reduced motion / browser integrity",
+      "status": "PASS",
+      "details": "no console errors, local HTTP failures, or unintended outbound requests"
+    },
+    {
+      "name": "Mock Gemini desktop / response states and fallback",
+      "status": "PASS",
+      "details": "opt-in, typing/thinking/searching/answering/unsure, success and quota/bad response/network/cancel fallbacks; no real API"
+    },
+    {
+      "name": "Mock Gemini desktop / browser integrity",
+      "status": "PASS",
+      "details": "all remote responses intercepted; no real Gemini requests"
+    },
+    {
+      "name": "Mock Gemini mobile / response states and fallback",
+      "status": "PASS",
+      "details": "opt-in, typing/thinking/searching/answering/unsure, success and quota/bad response/network/cancel fallbacks; no real API"
+    },
+    {
+      "name": "Mock Gemini mobile / browser integrity",
+      "status": "PASS",
+      "details": "all remote responses intercepted; no real Gemini requests"
+    },
+    {
+      "name": "Chromium browser runner",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "name": "Optional live Gemini health",
+      "status": "SKIP",
+      "details": "Not requested; no real provider request"
+    }
+  ],
+  "counts": {
+    "PASS": 32,
+    "FAIL": 0,
+    "SKIP": 1
+  },
+  "realProviderRequests": "None"
+}

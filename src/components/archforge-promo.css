@@ -1,0 +1,40 @@
+.af-promo{grid-column:1/-1;overflow:hidden;border:1px solid #365966;border-radius:14px;background:#0a202b;color:#e6f8f4}
+.af-promo-bar{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid #365966;color:#a4d5cc;font-size:10px;font-weight:700;letter-spacing:.12em}
+.af-promo-bar i{display:inline-block;height:6px;width:6px;border-radius:50%;background:#8cf2d4;margin-right:6px}
+.af-promo-stage{display:grid;grid-template-columns:minmax(215px,.72fr) minmax(0,1.6fr);align-items:center;gap:18px;padding:20px}
+.af-promo-copy h4{font:650 clamp(23px,3vw,36px)/1.09 var(--display);letter-spacing:-.045em;margin:9px 0 12px;color:#e5faf5}
+.af-promo-copy>small{color:#94edda;font-size:11px;font-weight:650;letter-spacing:.07em}
+.af-promo-copy p{min-height:75px;color:#b9ced0!important;font-size:14px;line-height:1.56;margin:0 0 16px}
+.af-prompt,.af-output{padding:11px 12px;border:1px solid #40636e;border-radius:9px;display:flex;gap:9px;color:#b9dcd5;min-height:62px;font-size:11px;line-height:1.55}
+.af-prompt{flex-direction:column;gap:3px}.af-prompt b{color:#91efce}
+.af-output{flex-wrap:wrap;align-items:center}.af-output span{border:1px solid #416c70;border-radius:6px;padding:5px 8px}
+.af-promo-diagram{display:block;width:100%;min-width:0;border:1px solid #385f6a;border-radius:13px}
+.af-flow{opacity:.1;animation:af-flow 1.4s linear infinite;animation-play-state:paused}
+.af-promo[data-step="2"] .af-flow{opacity:1}
+.af-promo[data-step="2"][data-active="true"] .af-flow{animation-play-state:running}
+.af-promo[data-step="0"] .af-node{opacity:.48}.af-promo[data-step="0"] .af-node-0{opacity:.95}
+.af-promo[data-step="1"] .af-node-2,.af-promo[data-step="2"] .af-node-2{filter:drop-shadow(0 0 8px #78e7c740)}
+@keyframes af-flow{to{stroke-dashoffset:-68}}
+.af-promo-controls{padding:12px 16px;display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;border-top:1px solid #365966}
+.af-promo-steps,.af-play-controls{display:flex;gap:6px;flex-wrap:wrap}
+.af-promo-controls button{font-family:inherit;font-size:11px;font-weight:650;color:#bdd6d5;background:#15323e;border:1px solid #40636e;padding:9px 10px;border-radius:6px;cursor:pointer;min-height:35px}
+.af-promo-controls button[aria-pressed="true"]{background:#285448;color:#a2f9d8;border-color:#90d8c5}
+.af-promo-controls button:hover{border-color:#81e8ca}
+.af-preview-figure{margin:0;overflow:hidden;border:1px solid #45606a;border-radius:12px;background:#192e39}
+.af-preview-figure a{display:block}.af-preview-figure img{display:block;width:100%;height:auto}
+.af-preview-figure figcaption{padding:9px 12px;font-size:11px;line-height:1.4;color:#b9ced0}
+.af-difference{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.af-difference>div{border:1px solid #365962;border-radius:9px;background:#112d38;padding:13px}
+.af-difference strong{color:#abf2dd;font-size:13px}.af-difference p{color:#b5cdd1!important;font-size:12px;margin:6px 0 0!important;line-height:1.55}
+@media(max-width:850px){.af-promo-stage{grid-template-columns:1fr;padding:15px}.af-promo-copy p{min-height:0}.af-difference{grid-template-columns:1fr 1fr}}
+@media(max-width:510px){.af-difference{grid-template-columns:1fr}.af-promo-bar{padding:10px 12px}.af-promo-controls{padding:8px 10px}.af-promo-stage{padding:10px}.af-promo-steps button{flex:1}.af-promo-steps{width:100%}}
+@media(prefers-reduced-motion:reduce){.af-flow{animation:none!important}}
+html[data-motion="paused"] .af-flow{animation-play-state:paused!important}
+
+@keyframes af-scene-arrive{from{opacity:.35;transform:translateY(5px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:no-preference){html[data-motion="active"] .af-promo[data-active="true"] .af-promo-copy{animation:af-scene-arrive .45s cubic-bezier(.22,.61,.36,1) both}}
+
+.diagrammint-heading{display:flex;align-items:center;gap:15px}
+.diagrammint-heading .diagrammint-logo{height:58px;width:58px;flex:0 0 58px;object-fit:contain;border-radius:14px}
+.diagrammint-wordmark>span{color:#79ead3}
+@media(max-width:560px){.diagrammint-heading{gap:10px}.diagrammint-heading .diagrammint-logo{height:42px;width:42px;flex-basis:42px}}

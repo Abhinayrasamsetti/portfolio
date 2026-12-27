@@ -1,0 +1,61 @@
+/* In-view enhancements never hide content, including if observers are unavailable. */
+html[data-motion="active"] .motion-in-view{animation:portfolio-reveal .5s cubic-bezier(.2,.75,.25,1) both}
+@keyframes portfolio-reveal{from{opacity:.72;transform:translateY(9px)}to{opacity:1;transform:none}}
+/* Timeline starts visible, with a brief luminous stroke when it enters view. */
+#experience .timeline{position:relative}
+html[data-motion="active"] #experience .timeline.motion-in-view{animation:none}
+html[data-motion="active"] #experience .timeline.motion-in-view::after{content:"";position:absolute;left:-1px;top:0;bottom:0;width:1px;background:linear-gradient(180deg,#8ae7cf,#1c846e);transform-origin:top;animation:portfolio-timeline .9s ease-out both;pointer-events:none}
+@keyframes portfolio-timeline{from{transform:scaleY(0);opacity:.45}to{transform:scaleY(1);opacity:.8}}
+html[data-motion="active"] #experience .timeline .node.active.motion-in-view::before{animation:portfolio-node-pulse .8s ease-out both}
+@keyframes portfolio-node-pulse{from{box-shadow:0 0 0 0 #55d5b575}to{box-shadow:0 0 0 7px #55d5b500}}
+/* Reveals on remounted career detail elements run only once per observed node. */
+html[data-motion="active"] .career-role-summary.motion-in-view{animation-duration:.36s}
+/* Counter overlay: the exact underlying text remains available to AT and layout.
+   The aria-hidden visual overlay is decorative; exact text is restored after 720 ms. */
+html[data-motion="active"] .motion-counting{position:relative;color:transparent!important}
+html[data-motion="active"] .motion-counting>.motion-number-overlay{position:absolute;inset:0 auto auto 0;color:var(--motion-number-color);pointer-events:none;white-space:nowrap;font:inherit;letter-spacing:inherit;line-height:inherit}
+html[data-motion="active"] .motion-counting::selection{color:var(--motion-number-color)}
+/* Fine-pointer only. Never shifts layout; touch users get stable cards. */
+@media (hover:hover) and (pointer:fine){
+  html[data-motion="active"] .orbital-card .orbital-svg{transform:translate(0,0);transition:transform .25s ease-out}
+  html[data-motion="active"] .orbital-card.motion-reactive .orbital-svg{transform:translate(var(--motion-dx,0px),var(--motion-dy,0px))}
+  html[data-motion="active"] #projects .atlas-feature{transform:perspective(1200px) rotateX(0deg) rotateY(0deg);transition:transform .24s ease-out,box-shadow .24s ease-out}
+  html[data-motion="active"] #projects .atlas-feature.motion-reactive{transform:perspective(1200px) rotateX(var(--motion-rx,0deg)) rotateY(var(--motion-ry,0deg));box-shadow:0 24px 48px #0c202438}
+}
+/* Native details semantics retained; opening enhancement falls back gracefully. */
+html[data-motion="active"] #experience details[open]>ul{animation:portfolio-details-open .26s ease-out both}
+@keyframes portfolio-details-open{from{opacity:.6;transform:translateY(-4px)}to{opacity:1;transform:none}}
+/* Modern browser enhancement for native details height animation without JS. */
+@supports (interpolate-size:allow-keywords) and selector(details::details-content){
+  html[data-motion="active"] #experience details{interpolate-size:allow-keywords}
+  html[data-motion="active"] #experience details::details-content{block-size:0;overflow:clip;transition:block-size .26s ease,content-visibility .26s allow-discrete}
+  html[data-motion="active"] #experience details[open]::details-content{block-size:auto}
+  html[data-motion="active"] #experience details[open]>ul{animation:none}
+}
+/* Theme transition is short and explicitly activated by the theme button only. */
+html[data-theme-transition="true"][data-motion="active"] body,
+html[data-theme-transition="true"][data-motion="active"] .nav,
+html[data-theme-transition="true"][data-motion="active"] .hero,
+html[data-theme-transition="true"][data-motion="active"] main section,
+html[data-theme-transition="true"][data-motion="active"] .card,
+html[data-theme-transition="true"][data-motion="active"] .node,
+html[data-theme-transition="true"][data-motion="active"] .skill-panel,
+html[data-theme-transition="true"][data-motion="active"] .recruiter-sheet,
+html[data-theme-transition="true"][data-motion="active"] .orbit-facts,
+html[data-theme-transition="true"][data-motion="active"] .career-shell,
+html[data-theme-transition="true"][data-motion="active"] .career-metric{
+  transition:background-color .28s ease,color .24s ease,border-color .28s ease,box-shadow .28s ease
+}
+html[data-motion="paused"] .motion-counting{color:var(--motion-number-color)!important}
+html[data-motion="paused"] .motion-counting>.motion-number-overlay{display:none}
+@media (prefers-reduced-motion:reduce){
+  .motion-in-view,.motion-reactive{animation:none!important;transition:none!important;transform:none!important}
+  .orbital-card .orbital-svg,#projects .atlas-feature{transform:none!important;transition:none!important}
+  .motion-counting{color:var(--motion-number-color)!important}
+  .motion-counting>.motion-number-overlay{display:none!important}
+}
+@media print{
+  .motion-in-view,.motion-reactive{animation:none!important;transition:none!important;transform:none!important}
+  .motion-counting{color:var(--motion-number-color)!important}
+  .motion-counting>.motion-number-overlay{display:none!important}
+}

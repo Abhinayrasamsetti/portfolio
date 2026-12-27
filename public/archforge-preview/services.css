@@ -1,0 +1,57 @@
+#framesLayer,#wire{position:absolute;top:0;left:0;width:1px;height:1px;overflow:visible;pointer-events:none;z-index:2}
+#wire{z-index:50}
+body .node.frame{background:var(--frame)!important;box-shadow:none!important;color:#264465;padding:10px 14px;border-radius:12px;font-size:16px;border-color:var(--tone)!important}
+body .node.service-icon,body .node.image-node,body .node.text-node{border:none!important;box-shadow:none!important;background:none!important;padding:0;border-radius:0;overflow:visible}
+body .image-node img{border-radius:0;object-fit:contain}
+body .service-icon svg{display:block;pointer-events:none}
+body .text-node{font-size:27px;font-weight:700;white-space:nowrap;color:#182d4c}
+body .canvas.cleanBoard{background:#fefefe}
+body .canvas.cleanBoard:before{display:none}
+body .canvas.inkBoard{background:#090e19}
+.inkBoard .text-node{color:#edf5ff}
+body .edge-label{font:600 15px Arial;text-anchor:middle;stroke:#fff;stroke-width:6px;paint-order:stroke;fill:#29466a;cursor:grab;pointer-events:all}
+body .inkBoard .edge-label{stroke:#090e19;fill:#ddf7ff}
+.node.ready,.node.target{outline:3px dashed #1f8dff;outline-offset:2px}
+body .node .connection-port{top:auto;left:auto;bottom:auto;right:auto;width:14px;height:14px;background:#2575ed;border:2px solid white;cursor:crosshair;transform:scale(clamp(.6,var(--inv),2.2));z-index:200}
+body .node .connection-port.right{right:-9px;top:calc(50% - 7px)}
+body .node .connection-port.left{left:-9px;top:calc(50% - 7px)}
+body .node .connection-port.top{top:-9px;left:calc(50% - 7px)}
+body .node .connection-port.bottom{bottom:-9px;left:calc(50% - 7px)}
+body .node:hover .connection-port,body .node.selected .connection-port,body .node.ready .connection-port{visibility:visible;pointer-events:auto;opacity:1}
+body .node .connection-port:after{content:"";position:absolute;inset:-6px}
+body .node .resize-handle{transform:scale(clamp(.75,var(--inv),2))}
+body .node .resize-handle,body .node .connection-port{touch-action:none}
+body #context{gap:1px;padding:4px;font-size:12px}
+body #context button{padding:7px}
+body #context button:nth-of-type(2),body #findIcons{background:#edf3ff;color:#174fd3}
+body .connector-toolbar{gap:5px;flex-wrap:wrap;width:max-content;max-width:min(920px,78vw);justify-content:center;padding:7px 10px;top:74px}
+body .connector-toolbar label{display:flex;align-items:center;gap:4px}
+body .connector-toolbar #edgeLabel{width:135px}
+body .connector-toolbar .style-button{min-height:32px}
+body .connector-toolbar select{max-width:88px}
+body .connector-toolbar #applyEdgeStyle{display:none}
+body .palette-item{min-height:84px;height:auto}
+body .palette-panel .hint{margin:9px 0}
+body #plainIcons{margin:10px 5px 0 0}
+#cloudCards{display:grid;gap:8px;margin-bottom:14px}
+#cloudCards button{padding:11px;text-align:left;border-left:4px solid var(--accent)}
+#cloudCards small{display:block;font-weight:400;opacity:.7;margin-top:4px}
+body .canvas-empty{left:50%;top:46%;transform:translateX(-50%);max-width:400px;background:transparent}
+body .canvas-empty:before{content:"Start a diagram";display:block;font-size:24px;font-weight:bold;color:#344666;margin-bottom:10px}
+@media(max-width:1100px){body #saved{display:none}}
+@media(max-width:940px){body #examples{display:inline-flex}body .app-title{display:none}}
+@media(max-width:760px){body #rightTools{top:74px;right:10px}body .connector-toolbar{top:130px;max-height:130px;overflow:auto}}
+
+body .shape-ellipse{border-radius:50%}
+body .shape-node.shape-ellipse .shape-label{color:#113356}
+body .frame:before{z-index:0}
+body .frame.selected .resize-handle{z-index:2}
+body .canvas-dock button#libraryToggle{color:#215bdd;background:#ecf3ff}
+body .palette-panel #componentSearch{background:#fff}
+body .canvas .edge-control{cursor:move}
+body .canvas .node{touch-action:none}
+body .canvas .node input,body .canvas .node textarea{touch-action:auto}
+body .canvas .sticky-note textarea{cursor:text}
+@media(max-width:1100px){#context{font-size:11px}body .connector-toolbar{left:55%;max-width:80vw}}
+@media(max-width:770px){body .app-header #diagramName{width:88px}body .app-header #examples{font-size:11px}body #pages{left:4px}}
+

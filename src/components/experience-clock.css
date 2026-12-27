@@ -1,0 +1,19 @@
+.career-live{margin:0 0 26px;display:grid;grid-template-columns:minmax(250px,1.45fr) minmax(174px,1fr) minmax(174px,1fr);overflow:hidden;border:1px solid #315360;border-radius:12px;background:#0e2530d9;color:#e2f6f1;box-shadow:0 12px 32px #0002}
+.career-live>div{padding:13px 17px;min-width:0}
+.career-live>div+div{border-left:1px solid #315360}
+.career-live-label{display:flex;align-items:center;gap:6px;flex-wrap:wrap;color:#accfca;font-size:10px;font-weight:650;letter-spacing:1.1px;line-height:1.35}
+.career-live-label i{height:6px;width:6px;background:#81efce;border-radius:50%;display:inline-block}
+.career-live-label span{margin-left:auto;font-size:9px;color:#86a9aa;letter-spacing:.4px}
+.career-live-count{display:flex;gap:18px;flex-wrap:wrap;align-items:baseline;margin:7px 0 4px}
+.career-live-count>div{display:flex;gap:5px;align-items:baseline}
+.career-live-count strong,.career-live-clock time{font:650 29px/1.1 var(--display);letter-spacing:-.045em;color:#8cf2d4;font-variant-numeric:tabular-nums}
+.career-live-count small,.career-live-since{font-size:10px;color:#b5cecb}
+.career-live-clock time{display:block;margin:7px 0 4px}
+html[data-theme="light"] .career-live{background:#e7f3ee;color:#193e38;border-color:#bdd9ce;box-shadow:0 10px 30px #3e66551b}
+html[data-theme="light"] .career-live>div+div{border-color:#bdd9ce}
+html[data-theme="light"] .career-live-label,html[data-theme="light"] .career-live-label span{color:#426e63}
+html[data-theme="light"] .career-live-count strong,html[data-theme="light"] .career-live-clock time{color:#087965}
+html[data-theme="light"] .career-live-since,html[data-theme="light"] .career-live-count small{color:#41645a}
+html[data-theme="light"] .career-live-label i{background:#158069}
+@media(max-width:800px){.career-live{grid-template-columns:1fr 1fr}.career-live-tenure{grid-column:1/-1}.career-live>div:nth-child(2){border-left:0}.career-live-clock{border-top:1px solid #315360}.career-live-count{gap:15px}}
+@media(max-width:400px){.career-live>div{padding:10px 11px}.career-live-count{gap:13px}.career-live-count strong,.career-live-clock time{font-size:24px}.career-live-label span{margin-left:0}}

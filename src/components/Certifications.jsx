@@ -39,13 +39,13 @@ export default function Certifications() {
   return (
     <section id="certifications">
       <div className="wrap">
-        <div className="eyebrow">05 / certifications</div>
-        <h2 className="section-title">Verified credentials</h2>
+        <div className="eyebrow">04 / CREDENTIALS</div>
+        <h2 className="section-title">Continuous learning.</h2>
 
         <div className="card-grid" style={{ marginBottom: 64 }}>
           {CERTS.map((c) => (
             <div className="card" key={c.title}>
-              <span className="card-icon">[✓] VERIFIED</span>
+              <span className="card-icon">CREDENTIAL</span>
               <h3 className="card-title">{c.title}</h3>
               <div className="card-org">{c.org}</div>
               <p className="card-desc">{c.desc}</p>
@@ -57,7 +57,7 @@ export default function Certifications() {
         <div className="card-grid">
           {ACCOMPLISHMENTS.map((a) => (
             <div className="card" key={a.title}>
-              <span className="card-icon">[★] LOGGED</span>
+              <span className="card-icon">RECOGNITION</span>
               <h3 className="card-title">{a.title}</h3>
               <p className="card-desc">{a.desc}</p>
             </div>

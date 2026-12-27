@@ -1,0 +1,79 @@
+{
+  "update": "Natural face-preserving carets, eyelid traces, original-size/downward pupil movement (small 4.5 native px range), intermittent independent leg/hand articulation, cropped new wrist patches only, 8\u20139 px input-border clearance, unchanged exact six base sprites",
+  "unitTests": {
+    "pass": 390,
+    "fail": 0
+  },
+  "priorFocusedE2E": "MOTION-VERIFICATION.json: 20 PASS, 0 FAIL, optional live skipped before final micro-motion/clearance tuning",
+  "currentBrowserChecks": [
+    {
+      "viewport": "1280x720",
+      "motion": "active",
+      "result": "PASS",
+      "checks": [
+        "actual localhost keyboard caret start/end, arrow, backward selection, backspace and scrolled narrow input",
+        "blink sequence, independent lower-leg micro-motion keyframes, cropped hand wave/thumbs-up, unchanged original answering base",
+        "inline/modal geometry, 8\u20139 px gap, field height alignment, no horizontal overflow",
+        "terminal and hidden rig cleanup, static reduced/global pause",
+        "mock speech/no real audio except global-pause-only run",
+        "no JS errors, no failed local resources, zero provider requests"
+      ]
+    },
+    {
+      "viewport": "390x844",
+      "motion": "active",
+      "result": "PASS",
+      "checks": [
+        "actual localhost keyboard caret start/end, arrow, backward selection, backspace and scrolled narrow input",
+        "blink sequence, independent lower-leg micro-motion keyframes, cropped hand wave/thumbs-up, unchanged original answering base",
+        "inline/modal geometry, 8\u20139 px gap, field height alignment, no horizontal overflow",
+        "terminal and hidden rig cleanup, static reduced/global pause",
+        "mock speech/no real audio except global-pause-only run",
+        "no JS errors, no failed local resources, zero provider requests"
+      ]
+    },
+    {
+      "viewport": "320x720",
+      "motion": "active",
+      "result": "PASS",
+      "checks": [
+        "actual localhost keyboard caret start/end, arrow, backward selection, backspace and scrolled narrow input",
+        "blink sequence, independent lower-leg micro-motion keyframes, cropped hand wave/thumbs-up, unchanged original answering base",
+        "inline/modal geometry, 8\u20139 px gap, field height alignment, no horizontal overflow",
+        "terminal and hidden rig cleanup, static reduced/global pause",
+        "mock speech/no real audio except global-pause-only run",
+        "no JS errors, no failed local resources, zero provider requests"
+      ]
+    },
+    {
+      "viewport": "320x720",
+      "motion": "reduced",
+      "result": "PASS",
+      "checks": [
+        "actual localhost keyboard caret start/end, arrow, backward selection, backspace and scrolled narrow input",
+        "blink sequence, independent lower-leg micro-motion keyframes, cropped hand wave/thumbs-up, unchanged original answering base",
+        "inline/modal geometry, 8\u20139 px gap, field height alignment, no horizontal overflow",
+        "terminal and hidden rig cleanup, static reduced/global pause",
+        "mock speech/no real audio except global-pause-only run",
+        "no JS errors, no failed local resources, zero provider requests"
+      ]
+    },
+    {
+      "viewport": "390x844",
+      "motion": "global paused",
+      "result": "PASS",
+      "checks": [
+        "actual localhost keyboard caret start/end, arrow, backward selection, backspace and scrolled narrow input",
+        "blink sequence, independent lower-leg micro-motion keyframes, cropped hand wave/thumbs-up, unchanged original answering base",
+        "inline/modal geometry, 8\u20139 px gap, field height alignment, no horizontal overflow",
+        "terminal and hidden rig cleanup, static reduced/global pause",
+        "mock speech/no real audio except global-pause-only run",
+        "no JS errors, no failed local resources, zero provider requests"
+      ]
+    }
+  ],
+  "productionBuild": "PASS",
+  "providerRequestsReal": 0,
+  "physicalMicrophoneTested": false,
+  "newAssets": "six extra 512x512 motion reference WebPs, original six images unchanged; only hand crops displayed, no alternate full-face variant rendering"
+}

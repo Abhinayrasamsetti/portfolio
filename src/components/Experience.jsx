@@ -72,8 +72,8 @@ export default function Experience() {
   return (
     <section id="experience">
       <div className="wrap">
-        <div className="eyebrow">02 / experience</div>
-        <h2 className="section-title">Service history</h2>
+        <div className="eyebrow">02 / EXPERIENCE</div>
+        <h2 className="section-title">Delivery history.</h2>
         <div className="timeline">
           {ROLES.map((role) => (
             <div className={`node ${role.active ? 'active' : ''}`} key={role.title}>
@@ -83,7 +83,7 @@ export default function Experience() {
                 <span className="node-period">{role.period}</span>
               </div>
               <div className="node-company">{role.company}</div>
-              <ul>{role.bullets.map((bullet) => <li key={bullet}>{bullet}</li>)}</ul>
+              <ul>{role.bullets.slice(0,3).map((bullet) => <li key={bullet}>{bullet}</li>)}</ul>{role.bullets.length > 3 && <details><summary>See all responsibilities</summary><ul>{role.bullets.slice(3).map(bullet=><li key={bullet}>{bullet}</li>)}</ul></details>}
             </div>
           ))}
         </div>

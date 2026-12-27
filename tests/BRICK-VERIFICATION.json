@@ -1,0 +1,67 @@
+{
+  "update": "Six new illustrated 512x512 RGBA WebP poses; integrated red-brown brick wall, connected coping and right edge to text field; no duplicate CSS wall",
+  "priorRegression": "SEATED-VERIFICATION.json: 386 unit tests, 17 focused browser checks, 0 failures, optional live skipped. WALL-VERIFICATION.json: previous CSS-only support checks; superseded visually.",
+  "currentLayoutChecks": [
+    {
+      "viewport": "1280x720",
+      "result": "PASS",
+      "checks": [
+        "actual localhost inline and floating mock voice regression",
+        "editable topic selection only",
+        "six 512x512 poses decoded",
+        "visual opaque wall edge and coping alignment to field, no doubled CSS wall",
+        "composer and transcript geometry",
+        "no JS error or provider request"
+      ]
+    },
+    {
+      "viewport": "390x844",
+      "result": "PASS",
+      "checks": [
+        "actual localhost inline and floating mock voice regression",
+        "editable topic selection only",
+        "six 512x512 poses decoded",
+        "visual opaque wall edge and coping alignment to field, no doubled CSS wall",
+        "composer and transcript geometry",
+        "no JS error or provider request"
+      ]
+    },
+    {
+      "viewport": "320x720",
+      "result": "PASS",
+      "checks": [
+        "actual localhost inline and floating mock voice regression",
+        "editable topic selection only",
+        "six 512x512 poses decoded",
+        "visual opaque wall edge and coping alignment to field, no doubled CSS wall",
+        "composer and transcript geometry",
+        "no JS error or provider request"
+      ]
+    }
+  ],
+  "currentMockAI": [
+    {
+      "viewport": "1280x720",
+      "result": "PASS",
+      "checks": [
+        "two intercepted explicit opted-in mock requests",
+        "thinking then searching then answering on success",
+        "thinking then searching then unsure on quota fallback",
+        "zero real AI requests"
+      ]
+    },
+    {
+      "viewport": "390x844",
+      "result": "PASS",
+      "checks": [
+        "two intercepted explicit opted-in mock requests",
+        "thinking then searching then answering on success",
+        "thinking then searching then unsure on quota fallback",
+        "zero real AI requests"
+      ]
+    }
+  ],
+  "productionBuild": "PASS",
+  "realProviderRequests": 0,
+  "physicalMicrophoneTested": false
+}

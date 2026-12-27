@@ -1,0 +1,137 @@
+/* Original, lightweight constellation hero. All visual layers are authored SVG/CSS. */
+html .orbital-hero{background:radial-gradient(ellipse at 70% 42%,#0c3440 0%,transparent 44%),radial-gradient(ellipse at 18% 35%,#101d30 0%,transparent 50%),linear-gradient(125deg,#050d17,#071826 70%,#06131e);position:relative;padding:35px 0 32px;isolation:isolate;overflow:hidden}
+.orbit-background{position:absolute;inset:0;width:100%;height:100%;color:#88d4d4;opacity:.17;pointer-events:none;z-index:-1}
+.orbital-wrap{position:relative;z-index:1}
+.orbit-status{border-bottom:1px solid #2b4a53;padding:0 0 12px;margin:0 0 28px;color:#94b8bd;display:flex;justify-content:space-between;align-items:center;gap:10px;font:650 10px var(--display);letter-spacing:1.6px}
+.orbit-status>span,.orbital-top>span:first-child,.orbital-bottom>span:first-child{display:flex;align-items:center;gap:8px}
+.orbit-status i,.orbital-top i,.orbital-bottom i,.fact-strip-label i{display:inline-block;width:6px;height:6px;flex:none;background:#7ff0d0;border-radius:50%;box-shadow:0 0 11px #70eccb9c}
+.orbit-motion-toggle{display:flex;align-items:center;gap:8px;min-height:35px;background:#112937;border:1px solid #38565e;color:#bde3de;border-radius:6px;padding:6px 10px;cursor:pointer;font-size:11px;font-weight:650;letter-spacing:0}
+.orbit-motion-toggle:hover{border-color:#7ce5cc;color:white}
+.orbit-motion-toggle:disabled{cursor:default;opacity:.7}
+.orbit-pause-icon{width:10px;height:11px;border-left:3px solid currentColor;border-right:3px solid currentColor}
+.orbit-play-icon{width:0;height:0;border-top:6px solid transparent;border-bottom:6px solid transparent;border-left:8px solid currentColor}
+.orbital-hero .orbital-grid{grid-template-columns:1.01fr 1.04fr;gap:24px}
+.orbital-hero .hero-copy{padding:10px 0}
+.orbital-hero h1{font-size:clamp(50px,6vw,86px);line-height:.99;letter-spacing:-.069em;margin-bottom:22px}
+.orbital-hero .hero-actions{align-items:center;gap:10px;margin:25px 0 22px}
+.orbital-hero .orbit-ask{gap:10px}
+.orbit-ask svg{flex:none}
+.hero-recruiter-text{border:0;background:transparent;color:#a5d3ca;font-size:12px;font-weight:650;cursor:pointer;padding:11px 4px;text-align:left}
+.hero-recruiter-text:hover{text-decoration:underline;color:#e8fff8}
+.orbital-card{position:relative;overflow:hidden;border:1px solid #315360;border-radius:18px;background:radial-gradient(ellipse at 50% 47%,#133544 0%,#091724 60%);box-shadow:0 25px 60px #0006;min-width:0}
+.orbital-top,.orbital-bottom{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 17px;color:#88afba;font:600 10px var(--display);letter-spacing:1.1px;border-bottom:1px solid #29434d}
+.orbital-bottom{border-top:1px solid #29434d;border-bottom:0;font-size:9px}
+.orbital-stage{position:relative}
+.orbital-svg{width:100%;display:block;overflow:hidden;font-family:Geist,Arial,sans-serif}
+.orbital-links{position:absolute;inset:0;pointer-events:none}
+.orbital-link{position:absolute;pointer-events:auto;border:1px solid #466c73;background:linear-gradient(140deg,#142e3bf5,#0c1e2bf7);border-radius:10px;padding:10px 10px 11px;color:#edfdf9;text-decoration:none;display:flex;flex-direction:column;gap:5px;min-width:132px;width:24.4%;transition:transform .2s,border-color .2s,box-shadow .2s}
+.orbital-link:hover,.orbital-link:focus-visible{transform:translateY(-3px);border-color:#8df8d6;box-shadow:0 0 24px #61f5cc24}
+.orbital-link strong{font-size:13px;font-weight:650;letter-spacing:-.02em}
+.orbital-link small{font-size:10px;color:#9bbac1;line-height:1.25}
+.orbit-index{display:flex;gap:6px;align-items:center;color:#97edda;font:650 10px var(--display);letter-spacing:1px}
+.orbit-index i{width:5px;height:5px;display:block;flex:none;background:#80e7ce;border-radius:50%}
+.orbit-arrow{position:absolute;top:8px;right:9px;color:#91e1ce;font-size:12px}
+.orbit-work{left:2.2%;top:13.5%}
+.orbit-lab{right:2.2%;top:13.5%}
+.orbit-architecture{left:2.2%;bottom:14.2%}
+.orbit-career{right:2.2%;bottom:14.2%}
+.orbit-telemetry{animation:orbit-signal-flow 3.6s linear infinite}
+.orb-point-cloud{animation:orb-point-glow 6s ease-in-out infinite;transform-origin:300px 219px}
+.orbital-ring{animation:orb-drift 24s linear infinite;transform-origin:300px 219px}
+.orbiting-signal{animation:orb-drift 12s linear infinite;transform-origin:300px 219px}
+.reverse-orbit{animation-direction:reverse;animation-duration:17s}
+@keyframes orbit-signal-flow{to{stroke-dashoffset:-102}}
+@keyframes orb-point-glow{0%,100%{opacity:.67}50%{opacity:1}}
+@keyframes orb-drift{to{transform:rotate(360deg)}}
+.orbit-facts{display:grid;grid-template-columns:minmax(164px,.85fr) minmax(255px,1.35fr) minmax(350px,1.8fr);align-items:stretch;border:1px solid #34545d;border-radius:12px;background:#0f2430;margin-top:27px;overflow:hidden;min-height:93px}
+.fact-strip-label{padding:15px 17px;display:flex;justify-content:center;flex-direction:column;gap:8px;min-width:0;border-right:1px solid #35545b}
+.fact-strip-label span{font:650 10px var(--display);letter-spacing:1.25px;color:#9ad4ca;white-space:normal;display:flex;align-items:center;gap:7px}
+.fact-strip-label small{font-size:9px;letter-spacing:1px;color:#8aa6ac}
+.fact-current{display:flex;align-items:center;gap:13px;padding:12px 16px;border-right:1px solid #35545b;color:#e3fcf6;text-decoration:none;min-width:0;animation:fact-swap .36s ease both}
+.fact-current:hover{background:#173b43}
+.fact-current>strong{font-family:var(--display);font-size:clamp(31px,3vw,43px);line-height:1;letter-spacing:-.07em;color:#81efce;flex:none}
+.fact-current>span:not(.fact-current-arrow){display:flex;flex-direction:column;gap:5px;min-width:0}
+.fact-current b{font-size:13px;line-height:1.2}
+.fact-current small{color:#a3bec2;font-size:10px;line-height:1.3}
+.fact-current-arrow{margin-left:auto;color:#7be6ca}
+.fact-tabs{display:grid;grid-template-columns:repeat(4,1fr);align-items:stretch;min-width:0;padding:8px}
+.fact-tabs button{background:transparent;border:0;color:#a1c0c7;font-size:10px;text-align:left;padding:8px;cursor:pointer;border-radius:6px;display:flex;flex-direction:column;justify-content:center;gap:5px;min-width:0}
+.fact-tabs button b{font:650 19px var(--display);letter-spacing:-.05em;color:#c3e4e0}
+.fact-tabs button span{line-height:1.35}
+.fact-tabs button.selected{background:#1b3b44;box-shadow:inset 0 -2px #78e4c8}
+.fact-tabs button.selected b{color:#8af4d1}
+.fact-tabs button:hover{background:#1b3540}
+@keyframes fact-swap{from{opacity:.2;transform:translateY(3px)}to{opacity:1;transform:none}}
+
+/* Light theme keeps the technical diagram dark for clear luminous contrast. */
+html[data-theme="light"] .orbital-hero{background:radial-gradient(ellipse at 74% 38%,#d1e9e2 0%,transparent 52%),linear-gradient(135deg,#f2f8f5,#e5f0ed)}
+html[data-theme="light"] .orbit-background{color:#518c81;opacity:.17}
+html[data-theme="light"] .orbit-status{border-color:#bfd7cf;color:#567e76}
+html[data-theme="light"] .orbit-status i{background:#137e66;box-shadow:0 0 8px #1b89623a}
+html[data-theme="light"] .orbit-motion-toggle{background:#e6f2ef;border-color:#afcdc5;color:#225d52}
+html[data-theme="light"] .hero-recruiter-text{color:#176a58}
+html[data-theme="light"] .orbital-card{box-shadow:0 25px 56px #406d6e33}
+html[data-theme="light"] .orbit-facts{border-color:#b6d1c9;background:#e8f3ef}
+html[data-theme="light"] .fact-strip-label,html[data-theme="light"] .fact-current{border-color:#c3dcd3}
+html[data-theme="light"] .fact-strip-label span{color:#236958}
+html[data-theme="light"] .fact-strip-label i{background:#167e65;box-shadow:none}
+html[data-theme="light"] .fact-strip-label small,html[data-theme="light"] .fact-current small{color:#5c7972}
+html[data-theme="light"] .fact-current{color:#214b45}
+html[data-theme="light"] .fact-current strong,html[data-theme="light"] .fact-current-arrow{color:#087d68}
+html[data-theme="light"] .fact-current:hover{background:#d7eae2}
+html[data-theme="light"] .fact-tabs button{color:#526e6b}
+html[data-theme="light"] .fact-tabs button b{color:#315c52}
+html[data-theme="light"] .fact-tabs button.selected{background:#cfe5df;box-shadow:inset 0 -2px #168065}
+html[data-theme="light"] .fact-tabs button.selected b{color:#08705b}
+html[data-theme="light"] .fact-tabs button:hover{background:#d8eae5}
+
+@media(max-width:1180px){
+  .orbital-hero .orbital-grid{gap:20px}
+  .orbital-link{min-width:0;width:27%;padding:8px}
+  .orbital-link strong{font-size:12px}
+  .orbital-link small{font-size:9px}
+  .orbit-facts{grid-template-columns:minmax(150px,.72fr) minmax(245px,1.3fr) minmax(300px,1.55fr)}
+  .fact-tabs button{padding:7px 5px}
+}
+@media(max-width:940px){
+  .orbital-hero .orbital-grid{grid-template-columns:1fr 1fr;gap:17px}
+  .orbital-hero h1{font-size:clamp(47px,6.6vw,69px)}
+  .orbital-link{width:28%;gap:4px;padding:6px}
+  .orbital-link strong{font-size:11px}
+  .orbital-link small{font-size:8px}
+  .orbital-top,.orbital-bottom{font-size:8px;padding:12px}
+  .orbit-facts{grid-template-columns:1fr 1.5fr;min-height:86px}
+  .fact-current{border-right:0}
+  .fact-tabs{grid-column:1/-1;border-top:1px solid #34545d}
+  html[data-theme=light] .fact-tabs{border-color:#c3dcd3}
+}
+@media(max-width:760px){
+  html .orbital-hero{padding:25px 0}
+  .orbit-status{margin-bottom:24px;font-size:8px;letter-spacing:.8px}
+  .orbit-motion-toggle{min-height:34px;font-size:10px;white-space:nowrap}
+  .orbital-hero .orbital-grid{grid-template-columns:1fr}
+  .orbital-hero .hero-copy{padding:0}
+  .orbital-hero h1{font-size:clamp(48px,11vw,75px)}
+  .orbital-hero .hero-actions{gap:8px;justify-content:flex-start}
+  .hero-recruiter-text{padding:8px 1px}
+  .orbital-card{max-width:540px;width:100%;margin:auto}
+  .orbital-svg{max-height:300px}
+  .orbital-links{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0 12px 12px}
+  .orbital-link{position:relative;inset:auto!important;width:auto;padding:10px;min-height:77px}
+  .orbital-link strong{font-size:13px}
+  .orbital-link small{font-size:10px}
+  .orbital-top,.orbital-bottom{font-size:9px;padding:12px}
+  .orbit-facts{margin-top:20px;grid-template-columns:1fr}
+  .fact-strip-label{border-right:0;border-bottom:1px solid #35545b;padding:11px 12px;flex-direction:row;align-items:center;justify-content:space-between}
+  .fact-strip-label small{font-size:8px}
+  .fact-current{padding:15px 12px}
+  .fact-current strong{font-size:36px}
+  .fact-tabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}
+  .fact-tabs button{padding:8px}
+}
+@media(max-width:350px){.orbit-status>span{letter-spacing:.45px}.orbital-top,.orbital-bottom{font-size:8px}.orbital-link small{font-size:9px}}
+/* Shared motion state applies to every CSS animation (including other portfolio sections). */
+html[data-motion="paused"] *,html[data-motion="paused"] *::before,html[data-motion="paused"] *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+@media(prefers-reduced-motion:reduce){
+  .orbit-telemetry,.orb-point-cloud,.orbital-ring,.orbiting-signal,.fact-current{animation:none!important}
+}

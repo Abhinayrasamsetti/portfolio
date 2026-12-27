@@ -1,0 +1,34 @@
+# Copy this file to wrangler.toml, choose your own unique Worker name, and fill
+# in the model verified on your current Gemini free-tier account. No API key.
+name = "abhinay-portfolio-gemini"
+main = "worker.mjs"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["fetch_redirect_error"]
+workers_dev = true
+
+[vars]
+# Exact origin(s), without a URL path. Use only your own site origins.
+ALLOWED_ORIGINS = "https://abhinayrasamsetti.github.io,http://localhost:5173,http://127.0.0.1:5173"
+# Deliberately disabled until YOU verify a compatible text model is free.
+GEMINI_MODEL = ""
+GEMINI_FREE_TIER_CONFIRMED = "false"
+
+# Two approximate per-location edge limits. IDs must be unique in your account.
+[[ratelimits]]
+name = "IP_LIMIT"
+namespace_id = "72641001"
+[ratelimits.simple]
+limit = 2
+period = 60
+
+[[ratelimits]]
+name = "SHARED_LIMIT"
+namespace_id = "72641002"
+[ratelimits.simple]
+limit = 6
+period = 60
+
+# No code logs questions/keys. Keep Worker observability disabled rather than
+# capturing request detail; provider-level records have separate policies.
+[observability]
+enabled = false

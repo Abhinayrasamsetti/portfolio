@@ -1,0 +1,102 @@
+{
+  "started": "2026-12-27T08:26:46.599Z",
+  "finished": "2026-12-27T08:28:46.766Z",
+  "results": [
+    {
+      "name": "Offline unit regression tests",
+      "status": "PASS",
+      "details": "6 regression test files"
+    },
+    {
+      "name": "Default local-only production build",
+      "status": "PASS",
+      "details": "isolated build, no configured proxy or API key"
+    },
+    {
+      "name": "Optional mock-Gemini production build",
+      "status": "PASS",
+      "details": "isolated build, public mock URL only"
+    },
+    {
+      "name": "Desktop active / unified local chat and terminal",
+      "status": "PASS",
+      "details": "local-only responses, mascot, unsupported/private questions, shared chat/terminal history, safe commands, recall/navigation/clear"
+    },
+    {
+      "name": "Desktop active / speech and send motion",
+      "status": "PASS",
+      "details": "Explorer: eight topic nodes, editable selection only, composer mascot; mock microphone: draft, interim/final, cap, dedup, stop/cancel/error/unsupported, modal/terminal cleanup, composer geometry, entry motion; no real audio"
+    },
+    {
+      "name": "Desktop active / browser integrity",
+      "status": "PASS",
+      "details": "no console errors, local HTTP failures, or unintended outbound requests"
+    },
+    {
+      "name": "Mobile paused / unified local chat and terminal",
+      "status": "PASS",
+      "details": "local-only responses, mascot, unsupported/private questions, shared chat/terminal history, safe commands, recall/navigation/clear"
+    },
+    {
+      "name": "Mobile paused / speech and send motion",
+      "status": "PASS",
+      "details": "Explorer: eight topic nodes, editable selection only, composer mascot; mock microphone: draft, interim/final, cap, dedup, stop/cancel/error/unsupported, modal/terminal cleanup, composer geometry, entry motion; no real audio"
+    },
+    {
+      "name": "Mobile paused / browser integrity",
+      "status": "PASS",
+      "details": "no console errors, local HTTP failures, or unintended outbound requests"
+    },
+    {
+      "name": "Narrow reduced motion / unified local chat and terminal",
+      "status": "PASS",
+      "details": "local-only responses, mascot, unsupported/private questions, shared chat/terminal history, safe commands, recall/navigation/clear"
+    },
+    {
+      "name": "Narrow reduced motion / speech and send motion",
+      "status": "PASS",
+      "details": "Explorer: eight topic nodes, editable selection only, composer mascot; mock microphone: draft, interim/final, cap, dedup, stop/cancel/error/unsupported, modal/terminal cleanup, composer geometry, entry motion; no real audio"
+    },
+    {
+      "name": "Narrow reduced motion / browser integrity",
+      "status": "PASS",
+      "details": "no console errors, local HTTP failures, or unintended outbound requests"
+    },
+    {
+      "name": "Mock Gemini desktop / response states and fallback",
+      "status": "PASS",
+      "details": "opt-in, typing/thinking/searching/answering/unsure, success and quota/bad response/network/cancel fallbacks; no real API"
+    },
+    {
+      "name": "Mock Gemini desktop / browser integrity",
+      "status": "PASS",
+      "details": "all remote responses intercepted; no real Gemini requests"
+    },
+    {
+      "name": "Mock Gemini mobile / response states and fallback",
+      "status": "PASS",
+      "details": "opt-in, typing/thinking/searching/answering/unsure, success and quota/bad response/network/cancel fallbacks; no real API"
+    },
+    {
+      "name": "Mock Gemini mobile / browser integrity",
+      "status": "PASS",
+      "details": "all remote responses intercepted; no real Gemini requests"
+    },
+    {
+      "name": "Chromium browser runner",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "name": "Optional live Gemini health",
+      "status": "SKIP",
+      "details": "Not requested; no real provider request"
+    }
+  ],
+  "counts": {
+    "PASS": 17,
+    "FAIL": 0,
+    "SKIP": 1
+  },
+  "realProviderRequests": "None"
+}

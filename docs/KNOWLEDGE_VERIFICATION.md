@@ -1,0 +1,56 @@
+# Ask Abhinay public knowledge grounding
+
+This is evidence grounding, not model fine-tuning. The latest authorized resume and public portfolio were reviewed to curate professional facts, skill evidence levels, public project distinctions, and concise general technology context. Raw resume files, personal contacts, credentials, customer identities and confidential details are not included in the model prompt or portable bundle.
+
+The shared catalog (gemini-proxy/portfolio-knowledge.mjs) maps names, variants and acronyms to evidence, concepts and limitations. public-facts.mjs adds role history, professional outcomes, project scope and instructions; portfolioAssistantData.js provides curated fallback; portfolioGeminiClient.js uses the same topic allowlist as the Worker. Unknown or private facts are not invented. HCI explanation was verified against Nutanix's public overview: https://www.nutanix.com/hyperconverged-infrastructure.
+
+## Validation
+
+- 96 Node regression tests passed on Windows (84 additional varied recruiter/knowledge/approved-interest test cases and 12 existing architecture/proxy/security tests).
+- 49 shared allowed topics with 27 technology groups, all tested for client forwarding and prompt grounding.
+- Production Vite build passed; contained configured public endpoint and no obvious provider key or private resume PDF.
+- Earlier full browser run passed 29 checks, zero failures, one intentionally skipped optional live check; desktop/mobile/narrow, motion, character, architecture, incident lab, terminal and mock Gemini states.
+- After knowledge update and approved Worker deployment, exact Nutanix question worked offline without network; three actual browser Gemini questions returned HTTP 200 (two professional, then one user-approved personal-interest question after a separate Worker update). No retries or extra real provider calls.
+- Live question 1: 'Do you know how nutanix works ?' returned 20 Nutanix hosts, 950+ servers, about 2,000 users, 99.9% professional infrastructure SLA and explained clustered compute/storage/networking/virtualization. No specific hypervisor or certification claimed.
+- Live question 2: 'How does RAG work and what was his ServiceNow experience?' described OpenSearch RAG and ServiceNow 900+ active users, 20–30 requirements/month, workflows and integration scope; no unsupported certification.
+
+Mocks establish routing, safety and deterministic cases, not live model accuracy for every possible question. Three real examples verify end-to-end Gemini behavior for those sample prompts. Free-tier limits remain in force and on-device guide remains available.
+
+- Live question 3: 'Is Abhinay an actor and what does he enjoy outside work?' described the explicitly approved interests, actor self-description without verified credits, diverse cuisines, and past college NSS participation (not present volunteering); no invented favourite dishes, titles or private motivations.
+
+
+## Final UI-only facts strip regression
+
+After the model tests, the rotating "Did you know?" facts strip was added for both chat instances without Worker redeployment or another Gemini request. All 96 Node regression tests passed again and the production Vite build passed. The targeted actual localhost browser checks verified all 10 facts in both chat views across desktop/mobile/reduced-motion, composer visibility, no overflow, local Nutanix answer, terminal/chat switching, shared fact index, modal autoplay/pause/resume and global motion controls. Zero runtime errors and zero external/model calls were observed.
+
+
+## Final Smart Chat
+
+One conservative local-first routing module (src/components/portfolioSmartRouting.js) controls the same composer used for local and optional AI-assisted answers. Consent is off by default; simple verified public facts, greetings, obvious private/secret requests and clearly unrelated trivia stay local. With consent, mixed/comparative/deeper questions and unknown or insufficiently evidenced plausible questions may reach Gemini for an honest evidence-limited answer rather than a rigid keyword refusal. Unknown inputs are not discarded solely because a predefined alias is missing. The routing is heuristic, not a guarantee that every possible question or model answer is correct. The server continues to enforce its public-only instructions, rate limits and guarded request validation. No Worker redeployment was required for this UI change.
+
+All 165 unit tests passed, including 69 Smart Chat routing tests (direct facts, consent-off, unavailable service, mixed/compare, unrecognized skills and implicit questions, exact-detail questions, privacy/trivia blocks and follow-up context), and the production build passed. The focused browser verifier passed 14 checks, zero failures, one optional live skipped; local desktop, mobile and reduced-motion chat/terminal plus two mocked assisted profiles. After routing refinements, targeted actual Vite browser checks confirmed exact acting question, local known facts, opt-in/opt-out, shared consent, unknown/mixed intercepted calls, fact strip and composer geometry at all three widths. An authorized single real browser question verified that "Which acting films did Abhinay act in?" used the AI-assisted route, HTTP 200, and explicitly stated acting credits are not verified. "does he know how to act" stayed local even with consent, returning the self-described actor fact and no invented acting credits or training. No retries, no further live calls.
+
+
+## Final copy and user-specific movie-credit rule
+
+The final revision keeps a genuine AI-assisted handoff pending message, and gives transparent consent-off guidance for insufficient public answers without inviting AI for private or clearly unrelated asks. Provider fallback retains verified facts. The user explicitly wants direct movie/acting-credit questions (including "Which acting films did Abhinay act in?") to return exactly "Movie details are not listed in this portfolio." locally, even when assistance is enabled. This overrides the earlier example that used Gemini for acting-film details. The general actor question still answers from approved self-description; favorite films and mixed questions are not conflated with movie-credit requests. No film roles or credits are invented.
+
+Final total: 172 Node tests passed, zero failed, and production Vite build passed. Targeted real localhost mobile checks confirmed consent-off title/note, no private invitation, three exact movie-credit variations returned just the short answer and made zero POST requests despite opt-in, enabled handoff copy during an actual mocked pending state, successful mocked answer and quota fallback retaining portfolio facts. All two assisted test requests were intercepted locally; no extra real Gemini call or Worker redeployment.
+
+
+## Expanded release: first-person cooking, explicit AI routing and voice
+
+The user approved cooking as a public interest. Direct questions such as "does he know how to cook" or "do you like cookng?" now answer in first person from approved facts with zero provider calls. Specific dishes, training, skill level and professional cooking are not claimed. If consent is enabled and the visitor explicitly requests "provide AI response", "ask Gemini", or "answer using AI" for an in-scope question, the smart router strips that preference and sends the public question with an allowlisted topic. Privacy, actual credentials, unrelated trivia/procedures and the exact user-defined movie-credit sentence take precedence even when AI is explicitly requested. Unknown plausible personal/technical questions and mixed/detail-specific inquiries can use AI; clearly unrelated generic queries do not.
+
+All base responses and 27 technology evidence templates use a deliberately authored first-person voice, not automatic pronoun substitution. The interface and identity answers make clear this is a digital portfolio guide, not Abhinay speaking live. The Worker system instruction likewise requests first person and explicit evidence limits; occasional model phrasing may still differ. The first cooking live test returned accurate third-person evidence, so the final output-style instruction was strengthened. One subsequent real HTTP 200 response answered the exact screenshot query in first person: "Yeah, I love cooking, food, and exploring cuisines from different cultures! I haven't listed any specific dishes, recipes, or professional culinary training in my profile, though." No unsupported dishes or cooking claims. Direct cooking and bounded typo variant were verified locally without a POST. Rate limits were unchanged.
+
+The release includes the independent SMART-CHAT-QA-MATRIX.md, expanded first-person technology/intent tests, privacy guards on both client and Worker, and speech controller plus browser fixtures. Automated speech tests simulate recognition only; physical mic accuracy/permissions in an actual visitor browser are not asserted. The live model samples are finite representative checks, not a promise of correctness for every possible prompt.
+
+
+## Final release results
+
+- 386 Node checks passed (six regression test files), zero failures. The systematic first-person technology/consent suite covers all 27 documented technology groups with four natural phrasing variants each, in local, opted-in and unavailable states, plus base topics, model scope, privacy, explicit AI preference, identity and exact movie exception.
+- Full production-build and Chromium verifier: 32 PASS, zero FAIL, one optional live-health check SKIP (no live request in offline verifier). Desktop active, mobile paused, narrow reduced-motion, projects, recruiter, architecture, Atlas incident lab, terminal, chat, speech/send motion, mock provider success/quota/invalid/network/cancel and browser integrity all passed. See tests/RELEASE-VERIFICATION.json for actual sanitized results, and tests/SMART-CHAT-QA-MATRIX.md for independent QA cases and observed retests.
+- Independent laptop read-only adversarial probes and speech controller unit checks passed the final scope and privacy corrections; generic trivia and secret requests stay local. Real localhost 1280/390/320 speech/animation checks passed with a mock recognition class, no actual mic capture or vendor speech call. Actual mic behavior on a visitor's browser/device remains unverified.
+- Two final actual Gemini response samples after the first-person prompt improvement returned HTTP 200: the exact cooking question, and the complex Nutanix/AIOps comparison. The latter linked 20 Nutanix hosts and over 950 Windows/Linux servers to L1-L3 troubleshooting, patching, AIOps orchestration and CMDB-based incident correlation, in first person, without inventing a Nutanix certification. A prior live cooking response was factually correct but third person, prompting correction; the final two representative answers were first person. No guarantee of all possible model phrasing or answers.
+- Existing Worker deployed and verified with final version 2012d503-6038-4bfc-ab1e-1baf6811a820, existing rate limits and confirmed free-tier setting. No GitHub publication; source and production artifacts are for the owner's manual deployment/hosting choice.

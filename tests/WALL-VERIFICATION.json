@@ -1,0 +1,52 @@
+{
+  "update": "Decorative 3D wall CSS and geometry assertions only; same six seated sprites and unchanged chat logic",
+  "priorSeatedVerification": "SEATED-VERIFICATION.json: 386 unit tests, 17 focused browser checks, 0 failures, optional live skipped",
+  "finalWallChecks": [
+    {
+      "viewport": "1280x720",
+      "result": "PASS",
+      "checks": [
+        "actual localhost inline and floating mock voice regression",
+        "editable topic selection only",
+        "six 512x512 poses decoded",
+        "wall top alignment and front face dimension, separated from input",
+        "composer and transcript geometry",
+        "no JS error or provider request"
+      ]
+    },
+    {
+      "viewport": "390x844",
+      "result": "PASS",
+      "checks": [
+        "actual localhost inline and floating mock voice regression",
+        "editable topic selection only",
+        "six 512x512 poses decoded",
+        "wall top alignment and front face dimension, separated from input",
+        "composer and transcript geometry",
+        "no JS error or provider request"
+      ]
+    },
+    {
+      "viewport": "320x720",
+      "result": "PASS",
+      "checks": [
+        "actual localhost inline and floating mock voice regression",
+        "editable topic selection only",
+        "six 512x512 poses decoded",
+        "wall top alignment and front face dimension, separated from input",
+        "composer and transcript geometry",
+        "no JS error or provider request"
+      ]
+    },
+    {
+      "result": "PASS",
+      "checks": [
+        "visual inspection of all six seated pose images against the wall in an isolated browser QA-only view",
+        "final Vite build",
+        "desktop and mobile preview screenshots"
+      ]
+    }
+  ],
+  "realProviderRequests": 0,
+  "physicalMicrophoneTested": false
+}

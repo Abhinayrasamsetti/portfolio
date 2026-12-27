@@ -1,0 +1,77 @@
+{
+  "update": "Equal-height extension sampled from approved idle sprite brick artwork, exact input bounds via ResizeObserver including scaled modal entrance, inline activity dots after status text, unchanged six sprites and provider logic",
+  "unitTests": {
+    "pass": 386,
+    "fail": 0
+  },
+  "layoutChecks": [
+    {
+      "viewport": "1280x720",
+      "result": "PASS",
+      "checks": [
+        "actual localhost inline and floating voice, editable Explorer draft, six loaded poses",
+        "wall outer top/bottom match input, right meets input left",
+        "activity dots positioned after text with no overlap",
+        "composer and transcript geometry",
+        "no JS error or provider request"
+      ]
+    },
+    {
+      "viewport": "390x844",
+      "result": "PASS",
+      "checks": [
+        "actual localhost inline and floating voice, editable Explorer draft, six loaded poses",
+        "wall outer top/bottom match input, right meets input left",
+        "activity dots positioned after text with no overlap",
+        "composer and transcript geometry",
+        "no JS error or provider request"
+      ]
+    },
+    {
+      "viewport": "320x720",
+      "result": "PASS",
+      "checks": [
+        "actual localhost inline and floating voice, editable Explorer draft, six loaded poses",
+        "wall outer top/bottom match input, right meets input left",
+        "activity dots positioned after text with no overlap",
+        "composer and transcript geometry",
+        "no JS error or provider request"
+      ]
+    }
+  ],
+  "mockPending": [
+    {
+      "viewport": "1280x720",
+      "result": "PASS",
+      "checks": [
+        "intercepted explicit opted-in AI request",
+        "thinking/searching/answering states",
+        "visible separated dots and pixel-aligned wall during pending state",
+        "zero real AI requests"
+      ]
+    },
+    {
+      "viewport": "390x844",
+      "result": "PASS",
+      "checks": [
+        "intercepted explicit opted-in AI request",
+        "thinking/searching/answering states",
+        "visible separated dots and pixel-aligned wall during pending state",
+        "zero real AI requests"
+      ]
+    },
+    {
+      "viewport": "320x720",
+      "result": "PASS",
+      "checks": [
+        "intercepted explicit opted-in AI request",
+        "thinking/searching/answering states",
+        "visible separated dots and pixel-aligned wall during pending state",
+        "zero real AI requests"
+      ]
+    }
+  ],
+  "productionBuild": "PASS",
+  "realProviderRequests": 0,
+  "physicalMicrophoneTested": false
+}
