@@ -1,0 +1,24 @@
+Architecture Builder v4.5 — Coffee Break Catalyst
+
+This distribution retains the repository's MIT software license. Third-party
+diagram assets have separate terms; see licenses/ for complete license texts.
+
+Lucide / Feather icon assets — ISC and MIT:
+https://github.com/lucide-icons/lucide
+https://github.com/feathericons/feather
+Devicon assets — MIT:
+https://github.com/devicons/devicon
+Kubernetes community diagram icons — Apache 2.0:
+https://github.com/kubernetes/community/tree/main/icons
+
+The offline catalog uses these assets via the Iconify icon-set data and
+the upstream Kubernetes community icons. Product names and marks belong
+to their respective owners and are used for identification, not endorsement.
+
+Official proprietary Azure, AWS and Google Cloud vendor catalog bundles
+are NOT included in this public distribution. Do not publish a private
+vendor.js or private board containing artwork without proper authorization.
+Optional online Lucide search transmits only your explicit search query to
+Iconify; it matches locally bundled artwork. No remote icon file is executed.
+Optional AI is disabled by default and requires a separately configured Worker,
+consent and verification. Diagrams and file handles remain local by default.
