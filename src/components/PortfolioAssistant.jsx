@@ -265,6 +265,37 @@ function ChatBody({prefix,history,aiConsent,onConsent,question,setQuestion,pendi
     {form}
   </div>
 }
+const LAUNCHER_GREETINGS=[
+  {text:'Hi! Want to know more about me?',pose:'wave'},
+  {text:'Curious about DiagramMint? Ask me how it works.',pose:'explain'},
+  {text:'Want to explore Atlas with me?',pose:'thumbs-up'},
+  {text:'Ask me about my experience and skills.',pose:'wave'},
+]
+function LauncherGreeting({visible,motionPaused,onOpen}) {
+  const [index,setIndex]=useState(0)
+  const [dismissed,setDismissed]=useState(false)
+  const [reduced,setReduced]=useState(()=>Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches))
+  useEffect(()=>{
+    const media=window.matchMedia?.('(prefers-reduced-motion: reduce)')
+    const update=()=>setReduced(Boolean(media?.matches))
+    media?.addEventListener?.('change',update)
+    return ()=>media?.removeEventListener?.('change',update)
+  },[])
+  useEffect(()=>{
+    if(!visible||dismissed||motionPaused||reduced)return
+    const timer=setInterval(()=>{if(document.visibilityState==='visible')setIndex(i=>(i+1)%LAUNCHER_GREETINGS.length)},6000)
+    return ()=>clearInterval(timer)
+  },[visible,dismissed,motionPaused,reduced])
+  if(!visible||dismissed)return null
+  const greeting=LAUNCHER_GREETINGS[index]
+  return <aside className="pa-launcher-greeting" data-greeting-index={index} aria-label="Portfolio guide greeting">
+    <button type="button" className="pa-greeting-open" aria-label="Start a conversation with Abhinay's portfolio guide" onClick={onOpen}>
+      <span className="pa-greeting-avatar" aria-hidden="true"><img key={greeting.pose} src={publicAsset('assistant-character/motions/'+greeting.pose+'.webp')} alt="" draggable={false} decoding="async"/></span>
+      <span className="pa-greeting-text" key={index}>{greeting.text}</span>
+    </button>
+    <button className="pa-greeting-dismiss" type="button" aria-label="Dismiss portfolio greeting" title="Dismiss greeting" onClick={()=>setDismissed(true)}>×</button>
+  </aside>
+}
 export default function PortfolioAssistant({motionPaused=false}) {
   const [history,setHistory]=useState(initialHistory)
   const [question,setQuestion]=useState('')
@@ -522,6 +553,7 @@ export default function PortfolioAssistant({motionPaused=false}) {
         </div>
       </div>
     </div>
+    <LauncherGreeting visible={!open&&!inlineInView} motionPaused={motionPaused} onOpen={openChat}/>
     <button className="pa-launcher" ref={launcher} type="button" aria-label="Open Ask Abhinay chat" aria-haspopup="dialog" aria-expanded={open} aria-controls="pa-dialog" onClick={openChat}>
       <span className="pa-launcher-icon"><GuideIcon/></span><span>{PROXY_URL?'Ask my AI':'Ask Abhinay'}<small>Chat or Terminal</small></span>
     </button>

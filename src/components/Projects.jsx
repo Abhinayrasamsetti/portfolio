@@ -191,7 +191,7 @@ function ArchitectureBuilderCase({project}) {
   const demo=standalonePreview()?(window.__PORTFOLIO_ASSETS__?.['archforge-preview/standalone.html']||project.href):base+'archforge-preview/'
   return <article className="atlas-feature archforge-feature">
     <div className="atlas-copy">
-      <div className="feature-label"><span className="online-dot"/> INDEPENDENT PROJECT <span className="version">V4.5.4 · LIVE</span></div>
+      <div className="feature-label"><span className="online-dot"/> INDEPENDENT PROJECT <span className="version portfolio-live-badge">V4.5.4 · <i className="portfolio-live-dot" aria-hidden="true"/>LIVE</span></div>
       <h3 className="diagrammint-heading"><img className="diagrammint-logo" src={publicAsset("projects/diagrammint-logo.svg")} alt="" aria-hidden="true"/><span className="diagrammint-wordmark">{ARCHITECTURE_PRODUCT_NAME}<br/><span>Architecture in motion.</span></span></h3>
       <p>Design, explain and refine systems with an editable local-first canvas, motion storytelling and an optional AI-assisted drafting workflow.</p>
       <div className="feature-stack">{project.technologies.map(t=><span key={t}>{t}</span>)}</div>

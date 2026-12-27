@@ -14,3 +14,11 @@ main section{padding:76px 0;border-bottom:1px solid #dce6e3}.section-no{padding:
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
 
 .preview-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}.preview-controls button{background:transparent;border:1px solid #48636d;color:#b8ced0;cursor:pointer;border-radius:6px;padding:6px 10px;font-size:11px}.preview-controls button[aria-pressed=true]{background:#77edcd;color:#092b27;border-color:#77edcd;font-weight:650}.preview-controls span{margin-left:auto;color:#a7bec4;font-size:10px}.browser-frame img{aspect-ratio:1.6;object-fit:contain;background:#0b1013}.browser-frame a{display:block}.browser-frame a:focus-visible{outline-offset:-3px}
+
+/* Calm green status beacon; keep the visible LIVE text and respect reduced motion. */
+.portfolio-live-badge{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.portfolio-live-badge .portfolio-live-dot{display:inline-block;width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#38d98b;box-shadow:0 0 0 3px #38d98b26;animation:portfolio-live-pulse 1.8s ease-out infinite}
+html[data-theme="light"] .career-live-label .portfolio-live-dot{background:#07894d;box-shadow:0 0 0 3px #07894d24}
+@keyframes portfolio-live-pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.8)}}
+@media(prefers-reduced-motion:reduce){.portfolio-live-badge .portfolio-live-dot{animation:none!important;opacity:1;transform:none}}
+html[data-motion="paused"] .portfolio-live-badge .portfolio-live-dot{animation:none!important}

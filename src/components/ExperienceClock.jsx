@@ -14,7 +14,7 @@ export default function ExperienceClock(){
   const units=[[tenure.years,'yrs'],[tenure.months,'mo'],[tenure.days,'days'],[tenure.hours,'hrs']]
   return <section className="career-live" aria-label="Live professional experience and world clocks">
     <div className="career-live-tenure">
-      <div className="career-live-label"><i/> PROFESSIONAL EXPERIENCE <span>LIVE</span></div>
+      <div className="career-live-label">PROFESSIONAL EXPERIENCE <span className="portfolio-live-badge"><i className="portfolio-live-dot" aria-hidden="true"/>LIVE</span></div>
       <div className="career-live-count" aria-label={`${tenure.years} years, ${tenure.months} months, ${tenure.days} days, ${tenure.hours} hours`}>{units.map(([n,label])=><div key={label}><strong>{n}</strong><small>{label}</small></div>)}</div>
       <small className="career-live-since">Since 27 Sep 2023 · 09:00 IST</small>
     </div>
