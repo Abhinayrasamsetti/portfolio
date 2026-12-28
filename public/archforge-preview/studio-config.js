@@ -1,3 +1,3 @@
 window.studioWorker = "";
 window.studioTurnstileSiteKey = "";
-// Portfolio preview: no external AI configuration.
+// Portfolio offline preview: remote AI deliberately disabled.

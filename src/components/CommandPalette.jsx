@@ -4,7 +4,7 @@ import './portfolio-tools.css'
 import {ARCHITECTURE_PRODUCT_NAME} from '../../gemini-proxy/architecture-project.mjs'
 
 const PROJECTS=[
-  {key:'project-atlas',label:'Atlas 3.0',description:'Independent enterprise DevOps platform',keywords:'atlas kubernetes platform local devops incident',target:'projects',project:'atlas',type:'Project'},
+  {key:'project-atlas',label:'Atlas 4.1',description:'Independent enterprise DevOps platform',keywords:'atlas kubernetes platform local devops incident',target:'projects',project:'atlas',type:'Project'},
   {key:'project-archforge',label:ARCHITECTURE_PRODUCT_NAME,description:'Independent architecture builder with animated flows',keywords:'architecture diagram builder diagrammint diagram mint arch forge flow motion preview',target:'projects',project:'architecture-builder',type:'Project'},
   {key:'project-irun',label:'IRUN',description:'Modular Agentic AIOps architecture experience',keywords:'irun aiops orchestration professional',target:'projects',project:'irun',type:'Project'},
   {key:'project-blueverse',label:'BlueVerse Tech',description:'Enterprise incident intelligence and knowledge systems',keywords:'blueverse rag knowledge agentic professional',target:'projects',project:'blueverse',type:'Project'},

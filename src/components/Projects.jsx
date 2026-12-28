@@ -14,10 +14,10 @@ const CASES = [
     title: 'Enterprise DevOps Platform / Atlas',
     type: 'Independent portfolio project',
     problem: 'Bring infrastructure state, incident evidence and safe recovery into one workspace, without requiring a paid cloud or AI service.',
-    architecture: 'Kubernetes + Helm, Python, PostgreSQL, Prometheus, WebAuthn and optional local Qwen through Ollama. The dashboard reads operational signals, groups related events and provides an approval-gated recovery workflow.',
-    contribution: 'Built and iterated the platform, including signal correlation, local monitoring, controlled remediation, role-based access, persistent state migration and a grounded operations assistant.',
-    result: 'Demonstrated incident detection, reviewed remediation and verified closure locally. The database cutover preserved 2 users, 2 passkey credentials, 581 retained metric samples, 27 chat turns and 56 audit entries.',
-    scope: 'Full application verified in a local lab. The public standalone demo uses synthetic data and cannot access infrastructure. External connector probes are read-only; production cloud deployment and continuous external ingestion were not validated.',
+    architecture: 'Kubernetes + Helm, Python, persistent storage, Prometheus, WebAuthn and optional local Ollama. Core Orchestrator routes intent and evidence to 18 curated agent skill contracts; the Model Gateway selects AI models, and MCP Hub manages connector boundaries.',
+    contribution: 'Built and iterated the platform: Issues with active/history filters, separate Incident Tickets tracking, role-aware Workspace/Admin/Super Admin controls, independent probes, correlation and approval-gated recovery.',
+    result: 'Atlas 4.1 passed cloud and local lab validation. Eight observed HTTP 503 errors produced a detected issue; Core Orchestrator investigated, scoped recovery required a fresh test passkey assertion, replay was rejected, and the same issue resolved after observed HTTP 200 and 2/2 ready replicas.',
+    scope: 'Public standalone demo uses synthetic data and cannot access infrastructure. The local 4.1 release was verified; the owner’s personal authenticator sign-in is a separate check. ServiceNow live synchronization remains unconfigured; production cloud deployment and unrestricted automation are not claimed.',
     repo: 'https://abhinayrasamsetti.github.io/Atlas-demo/',
     technologies: ['Kubernetes','Helm','Python','PostgreSQL','Prometheus','WebAuthn','Ollama'],
   },
@@ -31,7 +31,7 @@ const CASES = [
     problem: 'Static diagrams often show where components sit but not how requests and events travel. Architects need an editable design, reusable controls, dependency context and an effective presentation of the system.',
     architecture: 'A local-first JavaScript/SVG design canvas with precision editing, cloud templates, animated flows and an optional Gemini assistant backed by a separate protected Cloudflare Worker.',
     contribution: 'Defined the product concept, directed iterative design and AI-assisted implementation, compared diagramming workflows, prioritized precision editing and usability, and requested end-to-end regression validation.',
-    result: 'Public v4.5.4 deployment verified. The latest release passed 68 targeted browser regression check rows, including connector reconnection, object locks, diagram layout, animation, template and official icon import workflows. Live Gemini draft generation was confirmed by the owner; microphone input was simulated in tests.',
+    result: 'Public v4.6.2 deployment verified. This release covers free-form anchors, independent arrows, searchable emojis, nested menus and the Mint AI Assist experience. 835 overlapping browser assertions/scenarios and seven mocked Worker groups were recorded; live Gemini generation was confirmed on an earlier release.',
     scope: 'Independent publicly hosted project. Motion illustrates designed flows, not live network traffic. Browser recovery is local; no cross-device sync, continuous infrastructure connectivity, or multi-user collaboration is claimed. Native file permissions and voice support depend on the browser.',
     repo: null,
     href: 'https://diagrammint.pages.dev/',
@@ -163,9 +163,9 @@ function CaseDetails({project, dark=false}) {
 function AtlasCase({project}) {
   return <article className="atlas-feature">
     <div className="atlas-copy">
-      <div className="feature-label"><span className="online-dot"/> INDEPENDENT PROJECT <span className="version portfolio-live-badge">ATLAS 3.0 · <i className="portfolio-live-dot" aria-hidden="true"/>LIVE DEMO</span></div>
+      <div className="feature-label"><span className="online-dot"/> INDEPENDENT PROJECT <span className="version portfolio-live-badge">ATLAS 4.1 · <i className="portfolio-live-dot" aria-hidden="true"/>LIVE DEMO</span></div>
       <h3>Enterprise DevOps<br/>Platform <span> / Atlas.</span></h3>
-      <p>A local Kubernetes operations platform that brings infrastructure visibility, evidence-led incident investigation, guided recovery and human-controlled change into one secure workspace.</p>
+      <p>A local-first Agentic AIOps workspace combining Core Orchestrator, specialized agent skills, model selection, connector governance, evidence-led issue investigation and controlled recovery.</p>
       <div className="feature-stack">{project.technologies.map(t=><span key={t}>{t}</span>)}</div>
       <div className="case-study-actions">
         <a className="btn btn-primary" href={project.repo} target="_blank" rel="noreferrer">Launch Atlas demo</a>
@@ -178,11 +178,11 @@ function AtlasCase({project}) {
     <div className="atlas-workflow">{steps.map(([n,h,d])=><div key={n}><span>{n}</span><strong>{h}</strong><p>{d}</p></div>)}</div>
     <CaseDetails project={project} dark/>
     <div className="case-study-verified">
-      <div className="case-study-verified-head"><span className="case-study-overline">LOCAL MIGRATION EVIDENCE</span><span className="case-study-badge">Verified test</span></div>
+      <div className="case-study-verified-head"><span className="case-study-overline">HISTORICAL LOCAL MIGRATION EVIDENCE</span><span className="case-study-badge">Verified test</span></div>
       <div className="case-study-metrics">{[['2','Users'],['2','Passkeys'],['581','Metric samples'],['27','Chat turns'],['56','Audit entries']].map(([value,label])=><div key={label}><strong>{value}</strong><span>{label}</span></div>)}</div>
       <p>Preserved records from the verified local SQLite-to-PostgreSQL cutover; not production throughput or performance metrics.</p>
     </div>
-    <div className="case-study-scope"><strong>Scope &amp; safeguards</strong><p>{project.scope} Viewer/admin roles, allowlisted operations and passkey step-up constrain recovery actions.</p></div>
+    <div className="case-study-scope"><strong>Scope &amp; safeguards</strong><p>{project.scope} Viewer, Admin, Super Admin and integration-user scopes, allowlisted operations and fresh approval constrain recovery actions.</p></div>
   </article>
 }
 
@@ -191,29 +191,29 @@ function ArchitectureBuilderCase({project}) {
   const demo=standalonePreview()?(window.__PORTFOLIO_ASSETS__?.['archforge-preview/standalone.html']||project.href):base+'archforge-preview/'
   return <article className="atlas-feature archforge-feature">
     <div className="atlas-copy">
-      <div className="feature-label"><span className="online-dot"/> INDEPENDENT PROJECT <span className="version portfolio-live-badge">V4.5.4 · <i className="portfolio-live-dot" aria-hidden="true"/>LIVE</span></div>
+      <div className="feature-label"><span className="online-dot"/> INDEPENDENT PROJECT <span className="version portfolio-live-badge">V4.6.2 · <i className="portfolio-live-dot" aria-hidden="true"/>LIVE</span></div>
       <h3 className="diagrammint-heading"><img className="diagrammint-logo" src={publicAsset("projects/diagrammint-logo.svg")} alt="" aria-hidden="true"/><span className="diagrammint-wordmark">{ARCHITECTURE_PRODUCT_NAME}<br/><span>Architecture in motion.</span></span></h3>
       <p>Design, explain and refine systems with an editable local-first canvas, motion storytelling and an optional AI-assisted drafting workflow.</p>
       <div className="feature-stack">{project.technologies.map(t=><span key={t}>{t}</span>)}</div>
       <div className="case-study-actions">
         <a className="btn btn-primary" href={project.href} target="_blank" rel="noreferrer">Launch DiagramMint ↗</a>
-        <a className="case-study-outline" href={demo} target="_blank" rel="noreferrer">Try offline editor v4.5.4 →</a>
+        <a className="case-study-outline" href={demo} target="_blank" rel="noreferrer">Try offline editor v4.6.2 →</a>
       </div>
-      <small>Independent personal project · v4.5.4 live on Cloudflare Pages · Source repository private</small>
+      <small>Independent personal project · v4.6.2 live on Cloudflare Pages · Source repository private</small>
     </div>
     <GuidedProductDemo variant="architecture" productName={ARCHITECTURE_PRODUCT_NAME}/>
     <div className="af-difference" aria-label="Product features and advantages">
       {[
-        ['01 / Design with precision','Layers, frames, swimlanes, draggable arrow endpoints and routes, object locks, alignment and smart labels keep complex diagrams organized.'],
+        ['01 / Design with precision','Layers, frames, swimlanes, free-form connector attachment, movable independent arrows, object locks, alignment, and smart labels keep diagrams organized.'],
         ['02 / Explain the flow','Twelve detailed architecture studies and four starters with one-click Play Flow, animated icons and editable sequential timelines.'],
-        ['03 / Move from intent to canvas','Local explicit-flow assistant, browser voice dictation and optional live Gemini prompt-to-diagram with review-before-apply.'],
-        ['04 / Review the architecture','Component inventory, dependencies and review findings support structured discussion before implementation.'],
+        ['03 / Move from intent to canvas','Mint AI Assist, local explicit-flow drafting, browser voice dictation and optional Gemini prompt-to-diagram with review-before-apply.'],
+        ['04 / Review the architecture','Component inventory, searchable 209-emoji picker, consistent nested menus, dependencies and review findings make the canvas easier to navigate.'],
         ['05 / Keep files under control','Local recovery, .arch import/export and opt-in linked-file autosave where supported, instead of requiring cloud storage.'],
         ['06 / Share the story','Native .arch, JSON, static SVG/PNG, animated SVG and offline HTML playback support design handover and stakeholder presentations.'],
       ].map(([h,d])=><div key={h}><strong>{h}</strong><p>{d}</p></div>)}
     </div>
     <CaseDetails project={project} dark/>
-    <div className="case-study-verified"><div className="case-study-verified-head"><span className="case-study-overline">RELEASE QUALIFICATION</span><span className="case-study-badge">Verified public deployment</span></div><div className="case-study-metrics af-qa-metrics"><div><strong>68</strong><span>Latest check rows</span></div><div><strong>16</strong><span>Animated use cases</span></div><div><strong>4.5.4</strong><span>Latest release</span></div></div><p>Regression tests cover real browser workflows and simulated voice/AI integrations; not a claim of zero bugs. Production Gemini generation was confirmed separately. The offline portfolio editor does not use Gemini.</p></div>
+    <div className="case-study-verified"><div className="case-study-verified-head"><span className="case-study-overline">RELEASE QUALIFICATION</span><span className="case-study-badge">Verified public deployment</span></div><div className="case-study-metrics af-qa-metrics"><div><strong>835</strong><span>Browser checks*</span></div><div><strong>16</strong><span>Animated use cases</span></div><div><strong>4.6.2</strong><span>Latest release</span></div></div><p>*Overlapping browser assertions and scenarios, not unique tests or a claim of zero bugs. Seven mocked Worker groups also passed. Live Gemini generation was confirmed on an earlier release; the offline portfolio editor does not use Gemini.</p></div>
     <div className="case-study-scope"><strong>Evidence &amp; boundaries</strong><p>{project.scope}</p></div>
   </article>
 }

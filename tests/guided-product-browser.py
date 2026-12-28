@@ -36,6 +36,8 @@ with sync_playwright() as p:
  seek(11400);assert d.locator('[data-guide-panel=export]').count()==1
  seek(14000);assert d.get_by_text('Animation HTML ready to share',exact=False).count()==1
  log('Motion guide selects style, reveals pulses and demonstrates animated export')
+ d.get_by_role('tab',name='Free-form control').click();seek(8200);assert d.locator('[data-guide-panel=precision]').count()==1
+ log('DiagramMint free-form anchor and independent arrow illustrated')
  assert t.locator('#case-panel-architecture-builder .af-preview-figure').count()==0
  # Atlas scenario
  t.locator('#case-tab-atlas').click();d=t.locator('.guided-product-demo');d.scroll_into_view_if_needed();seek(12000)
@@ -49,6 +51,9 @@ with sync_playwright() as p:
  d.get_by_role('tab',name='Verify & close').click();seek(7600);assert d.locator('[data-guide-panel=verification]').count()==1
  seek(12000);assert d.get_by_text('Incident closed',exact=False).count()==1
  log('Atlas Assist, simulated authorization, fresh verification and closure')
+ d.get_by_role('tab',name='Route & govern').click();seek(12000);assert d.get_by_text('18 curated skill contracts',exact=True).count()==1
+ assert d.get_by_text('Incident Tickets: not configured',exact=True).count()==1
+ log('Atlas 4.1 agent, model, connector and role governance illustrated')
  assert t.locator('#case-panel-atlas .atlas-media').count()==0
  assert not errors,errors
  # Portable file: test both scenarios using reduced-motion and mobile viewport.
@@ -69,7 +74,7 @@ with sync_playwright() as p:
  assert md.get_attribute('data-expanded')=='false'
  mobile.screenshot(path='/tmp/guide-mobile-ai.png')
  assert mobile.evaluate('document.documentElement.scrollWidth<=innerWidth+2')
- with mobile.expect_popup() as pop:mobile.get_by_role('link',name='Try offline editor v4.5.4').click()
+ with mobile.expect_popup() as pop:mobile.get_by_role('link',name='Try offline editor v4.6.2').click()
  editor=pop.value;editor.locator('#files').wait_for();assert editor.locator('.node').count()>0
  log('Portable mobile guide, reduced-motion manual steps, no horizontal overflow, embedded editor loads')
  assert not em,em

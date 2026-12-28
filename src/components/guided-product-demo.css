@@ -5,7 +5,7 @@
 .guide-demo-header h4{font:700 clamp(25px,3.2vw,39px)/1.12 var(--display,system-ui);letter-spacing:-.045em;margin:7px 0 5px;color:#e9faf7}
 .guide-demo-header p,.guide-narration p,.guide-notice{font-size:13px;line-height:1.5;color:#bdd1d4!important;margin:0!important}
 .guide-demo-badge{padding:6px 9px;background:#173b42;color:#9befd5;border:1px solid #44756e;border-radius:6px;font-size:10px;font-weight:700;letter-spacing:.07em}
-.guide-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 12px}
+.guide-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 12px}
 .guide-tabs button{min-width:0;display:flex;text-align:left;align-items:center;gap:9px;border:1px solid #365760;border-radius:10px;padding:11px 10px;background:#162e3a;color:#cfe6e4;cursor:pointer;font:inherit}
 .guide-tabs button[aria-selected="true"]{border-color:#75e7cc;background:#214b49;color:#baf8e4;box-shadow:inset 0 -2px #84f0d1}
 .guide-tabs button b,.guide-tabs button small{display:block;line-height:1.35}
@@ -45,3 +45,5 @@
 .guided-product-demo[data-expanded="true"]>.guide-notice{max-width:960px;margin-inline:auto!important}
 .guided-product-demo[data-expanded="true"] .guide-browser{max-width:min(960px,calc((100vh - 180px)*1.36));min-width:min(100%,340px)}
 @media(max-width:640px){.guided-product-demo[data-expanded="true"] .guide-browser{max-width:100%;min-width:0}.guided-product-demo[data-expanded="true"] .guide-tabs{margin-top:8px}.guided-product-demo .guide-browser{margin-inline:-3px}}
+
+@media(max-width:640px){.guide-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}

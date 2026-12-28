@@ -42,3 +42,9 @@ test('client forwards current approved architecture topic without history',async
   assert.deepEqual(body,{question:'Can he create architecture diagrams?',contextTopic:'architecture'})
   assert.match(answer,/Documented/)
 })
+
+test('Atlas 4.1 agent and model gateway facts are grounded',()=>{
+ for (const q of ['What agents does Atlas offer?','How does the Atlas model gateway work?']){const r=answerPortfolio(q);assert.equal(r.topic,'atlasAI');assert.match(r.text,/Core Orchestrator/);assert.match(r.text,/Model Gateway/)}
+ assert.match(answerPortfolio('What is Atlas?').text,/18 curated agent skill contracts/);
+ assert.match(answerPortfolio('What is DiagramMint?').details,/v4.6.2/);
+})

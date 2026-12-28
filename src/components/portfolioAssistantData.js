@@ -42,8 +42,8 @@ const T = {
   },
   atlas: {
     title: 'Atlas · independent project',
-    text: "Atlas 3.0 is my independent Enterprise DevOps Platform project. I built it as a local Kubernetes operations workspace, with monitoring, evidence-led incident investigation and reviewed recovery. I demonstrated detection, remediation review and verified closure in my lab, not a commercial or production cloud deployment.",
-    details: "I used Kubernetes, Helm, Python, PostgreSQL, Prometheus, Grafana, WebAuthn and optional local Ollama. External connections are read-only probes, not continuous ingestion or live ticket synchronization.",
+    text: "Atlas 4.1 is my independent Enterprise DevOps Platform project. I built it as a local Kubernetes operations workspace, with monitoring, evidence-led incident investigation and reviewed recovery. The locally verified 4.1 release adds Core Orchestrator, 18 curated agent skill contracts, Model Gateway, MCP Hub, Issues filters, Incident Tickets and Super Admin controls. The local lab verified HTTP 503 detection, investigation, fresh test passkey authorization, replay rejection and 2/2 replica recovery, not a commercial or production cloud deployment.",
+    details: "I used Kubernetes, Helm, Python, PostgreSQL, Prometheus, Grafana, WebAuthn and optional local Ollama. MCP Hub scopes connector access; Incident Tickets live ServiceNow synchronization is not configured. The public demo is illustrative, separate from the local runtime.",
     links: [source.projects, source.lab, source.github],
   },
   atlasCorrelation: {
@@ -54,25 +54,25 @@ const T = {
   },
   atlasSecurity: {
     title: 'Atlas · security and storage',
-    text: "I designed Atlas with passwordless passkeys, server-enforced Viewer/Admin roles, allowlisted Kubernetes actions, fresh approval for writes and audit logs. PostgreSQL communication was verified over TLS with scoped application and reader access.",
+    text: "I designed Atlas with passwordless passkeys, server-enforced Viewer/Admin/Super Admin and integration-user scopes, allowlisted Kubernetes actions, fresh approval for writes and audit logs. PostgreSQL communication was verified over TLS with scoped application and reader access.",
     details: "I migrated SQLite state to PostgreSQL locally and preserved identity/passkey records. I don’t claim production hardening or vendor certification for the lab.",
     links: [source.architecture, source.projects],
   },
   atlasAI: {
     title: 'Atlas · local model assistance',
-    text: "I built Atlas Assist for bounded investigation and advice, using optional local Ollama Qwen2.5 1.5B. It surfaces evidence and suggestions, while any controlled infrastructure action requires an authorized human decision.",
+    text: "I built Atlas Assist for bounded investigation and advice. Core Orchestrator interprets intent and selects skill contracts (triage, correlation, analysis, resolution and reporting among 18), while Model Gateway chooses an approved model through an LLM adapter, including optional local Ollama. It surfaces evidence and suggestions, while any controlled infrastructure action requires an authorized human decision.",
     details: "Atlas Assist is separate from this digital portfolio chat. Neither local answers nor optional AI assistance interact with my cluster or provide unrestricted shell or kubectl access.",
     links: [source.projects, source.architecture],
   },
   archforge: {
     title: ARCHITECTURE_PRODUCT_NAME+' · architecture design workspace',
     text: "My independent "+ARCHITECTURE_PRODUCT_NAME+" project is a browser-first architecture editor. It lets you build editable diagrams, visualize request and event paths with animated arrows/icons, organize layers and frames, and export static or animated diagrams. Its local assistant drafts explicit flows and previews them before application.",
-    details: "DiagramMint v4.5.4 is publicly hosted and the latest release recorded 68 targeted passing check rows. It includes smart layout, direct connector reconnection, individual locks, 16 animated use cases, voice dictation where supported, cloud SVG imports, and optional Gemini through a protected Worker. The owner confirmed live generation; browser speech was simulated in tests. Diagrams stay local by default.",
+    details: "DiagramMint v4.6.2 is publicly hosted. It includes free-form anchors, movable independent arrows, 209 searchable emojis, nested menus, smart layout, locks, 16 animated use cases, browser voice dictation and optional Gemini-backed Mint AI Assist. Live Gemini generation was confirmed on an earlier release; browser speech was simulated in tests. Diagrams stay local by default.",
     links: [link('DiagramMint case study','#diagrammint'),link('Live DiagramMint','https://diagrammint.pages.dev/')],
   },
   projects: {
     title: 'Independent project versus enterprise experience',
-    text: "My independent projects are Atlas 3.0 / Enterprise DevOps Platform, an operations lab I tested locally, and " + ARCHITECTURE_PRODUCT_NAME + ", a browser-first architecture builder. IRUN and BlueVerse Tech are enterprise Agentic AIOps platforms I worked on professionally at LTIMindtree, not independent products I authored.",
+    text: "My independent projects are Atlas 4.1 / Enterprise DevOps Platform, an operations lab I tested locally, and " + ARCHITECTURE_PRODUCT_NAME + ", a browser-first architecture builder. IRUN and BlueVerse Tech are enterprise Agentic AIOps platforms I worked on professionally at LTIMindtree, not independent products I authored.",
     details: "My contributions include multi-agent orchestration, integration architecture, OpenSearch RAG, CMDB context, incident intelligence and human-approved automation.",
     links: [source.projects, source.experience],
   },
@@ -272,7 +272,7 @@ function routeSingle(raw, lastTopic = '') {
   let key
   if ((atlasMention || (contextualAtlas && !explicitProject && !technology.length)) && /\b(correlation|correlat\w*|signals?|alert grouping|incident|recover\w*|runbook|remediat\w*|verify|verification|workflow|scenarios?)\b/.test(q)) key = 'atlasCorrelation'
   else if ((atlasMention || (contextualAtlas && !explicitProject && !technology.length)) && /\b(secur\w*|postgres(?:ql)?|sqlite|data migration|storage|database|rbac|tls|auth\w*|passkeys?|audit|permission\w*)\b/.test(q)) key = 'atlasSecurity'
-  else if ((atlasMention || (contextualAtlas && !explicitProject && !technology.length)) && /\b(ollama|qwen|model|llm|assist|assistant|local ai|genai)\b/.test(q)) key = 'atlasAI'
+  else if ((atlasMention || (contextualAtlas && !explicitProject && !technology.length && !architectQuery)) && /\b(ollama|qwen|models?|llm|assist|assistant|local ai|genai|agents?|orchestrat\w*|skill contracts?|gateway|mcp)\b/.test(q)) key = 'atlasAI'
   else if (atlasMention && /\b(projects?|irun|blueverse|company|enterprise experience|personal|independent)\b/.test(q) && /\b(vs|versus|difference|compare|other|which|separate)\b/.test(q)) key = 'projects'
   else if (atlasMention) key = 'atlas'
   else if (/\b(irun|i run)\b/.test(q) && /\bblueverse\b/.test(q)) key = 'projects'

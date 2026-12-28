@@ -806,7 +806,7 @@ document.querySelectorAll("[data-connector]").forEach(b=>b.addEventListener("cli
  connector=b.dataset.connector;
  if(selectedEdge){
  const edge=getEdge(selectedEdge)
- if(edge?.from&&edge.to){commit();edge.type=connector;delete edge.midX;delete edge.points;delete edge.bend;delete edge.controls;delete edge.waypoints
+ if(edge?.from&&edge.to){commit();edge.type=connector;delete edge.arrow52;delete edge.pathOps52;delete edge.midX;delete edge.points;delete edge.bend;delete edge.controls;delete edge.waypoints
  if(connector==='freeform'){const a=getItem(edge.from),b=getItem(edge.to);edge.points=[portPoint(a,edge.fromPort),portPoint(b,edge.toPort)]}if(connector==='curved'){const [x,y]=centerOf(getItem(edge.from)),[u,v]=centerOf(getItem(edge.to));edge.controls=[[(x+u)/2,y],[(x+u)/2,v]]}
  render()}
  }
@@ -967,7 +967,7 @@ $("inspectorClose").onclick=()=>$("inspectorPanel").classList.add("is-collapsed"
 const polygons=Object.assign(Object.create(null),{diamond:'50,0 100,50 50,100 0,50',hexagon:'18,0 82,0 100,50 82,100 18,100 0,50',parallelogram:'15,0 100,0 85,100 0,100'})
 const $all=q=>[...document.querySelectorAll(q)]
 const visible=n=>n&&!(model.hidden||[]).includes(n.layer||'Architecture')
-const shown=e=>visible(e)&&(!e.from||visible(getItem(e.from)))&&(!e.to||visible(getItem(e.to)))
+const shown=e=>visible(e)&&(!e.from||visible(getItem(e.from)))&&(!e.to||visible(getItem(e.to)))&&(!e.from52||visible(getItem(e.from52)))&&(!e.to52||visible(getItem(e.to52)))
 const grid=x=>$('snapGrid').checked?Math.round(x/10)*10:x
 const key='portfolio.archforge.demo.v45'
 function save(){workspace44();browserRecovery45();scheduleFile44()}
@@ -977,6 +977,7 @@ function validFile(m,child=false){
  if(m.workspace44!=null&&(typeof m.workspace44!=='string'||!/^[-\w]{1,100}$/.test(m.workspace44)))return false
  if(m.pageId!=null&&(typeof m.pageId!=='string'||!/^[-\w]+$/.test(m.pageId)))return false
  if(m.notes!=null&&typeof m.notes!=='string')return false
+ if(m.emoji50!=null&&(typeof m.emoji50!=='string'||m.emoji50.length>12||/[<>]/.test(m.emoji50)))return false
 
  if(!Array.isArray(m.items)||!Array.isArray(m.edges)||m.items.length>1500||m.edges.length>4000||!Array.isArray(m.hidden||[])||!validTimeline45(m))return false
  const ids=new Set(),edgeSet=new Set(m.edges)
@@ -1248,7 +1249,7 @@ canvas.addEventListener('pointerdown',e=>{
  pinch={z:zoom,d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)||1,p:canvasPoint((a.clientX+b.clientX)/2,(a.clientY+b.clientY)/2)}
  drag=panning=marquee=drawing=null;box.hidden=true;render();e.stopPropagation();return
  }}
- if(space||tool==='pan'||e.button===1||e.pointerType==='touch'&&tool==='select'&&!e.target.closest('[data-id]')){
+ if(space||tool==='pan'||e.button===1||e.pointerType==='touch'&&tool==='select'&&!e.target.closest('[data-id],[data-edge-id],.edge-control,.endpoint49,.moveArrow52,.pathControl52,.lockBadge49')){
  panning=[e.clientX-tx,e.clientY-ty];canvas.classList.add('moving');e.stopPropagation();e.preventDefault()
  }
 },true)
@@ -1326,7 +1327,14 @@ function liveMove(){
  const paths=new Map()
  for(const el of edgesEl.querySelectorAll('[data-edge-id]')){
  const id=el.dataset.edgeId,e=getEdge(id)
- if(!moved.has(e.from)&&!moved.has(e.to))continue
+ if(!e)continue
+ if(!moved.has(e.from)&&!moved.has(e.to)&&!moved.has(e.from52)&&!moved.has(e.to52)){
+  const a=getItem(e.from),b=getItem(e.to);if(e.type!=='elbow'||!a||!b||e.waypoints?.length||e.points?.length||e.bend)continue
+  // Re-route nearby automatic elbows when a third object moves through their corridor.
+  const l=Math.min(a.x,b.x)-150,r=Math.max(a.x+a.width,b.x+b.width)+150,t=Math.min(a.y,b.y)-150,bt=Math.max(a.y+a.height,b.y+b.height)+150
+  const near=[...moved.keys()].some(id=>{const q=getItem(id);return q&&q.kind!=='frame'&&q.x<r&&q.x+q.width>l&&q.y<bt&&q.y+q.height>t})
+  if(!near)continue
+ }
  if(!paths.has(id)){paths.set(id,edgePath(e));const label=edgesEl.querySelector('[data-label-id="'+id+'"]');if(label){const [x,y]=edgeLabelPos(e,paths.get(id));label.setAttribute('x',x);label.setAttribute('y',y)}}
  el.setAttribute('d',paths.get(id))
  }
@@ -1721,7 +1729,7 @@ function printBoard(){
  document.body.append(img);img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(vector())
 }
 async function local(path,body){
- throw Error('Live infrastructure is disabled in this portfolio demo')
+ if(!['127.0.0.1','localhost'].includes(location.hostname))throw Error('Loopback only')
  const r=await fetch('/_studio/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),redirect:'error',signal:AbortSignal.timeout(9000)})
  if(!r.ok)throw Error('Local bridge unavailable or access denied. See README.')
  return r.json()
@@ -2099,8 +2107,8 @@ function example(index){
  const db=node(1030,220,'Database','db','#c4e4e6',145,95)
  const q=node(1030,540,'Event queue','queue','#ade4d6',145,95)
  const worker=node(1350,540,'Worker','server','#a4d5ee',145,95)
- const monitor=node(700,120,'Monitoring','monitor','#b7d7eb',145,95)
- const e1=link(client,gate,'HTTPS','#62808d'),e2=link(gate,api,'Request','#62808d'),e3=link(api,db,'Query','#62808d','rl'),e4=link(api,q,'Publish','#62808d','rl'),e5=link(q,worker,'Consume','#62808d'),e6=link(api,monitor,'Metrics','#62808d','tt','dashed')
+ const monitor=node(700,680,'Monitoring','monitor','#b7d7eb',145,95)
+ const e1=link(client,gate,'HTTPS','#62808d'),e2=link(gate,api,'Request','#62808d'),e3=link(api,db,'Query','#62808d','rl'),e4=link(api,q,'Publish','#62808d','rl'),e5=link(q,worker,'Consume','#62808d'),e6=link(api,monitor,'Metrics','#62808d','bt','dashed')
  const step=(label,kind,list,effect,color,duration,gap=0)=>({id:uid(),label,kind,ids:list.map(x=>x.id),effect,color,duration,gap,reverse:false})
  p.timeline45=[step('Incoming request','edge',[e1,e2],'Comet','#65f0cd',2),step('API processing','node',[api],'Glow','#8efde1',1),step('Read and publish','edge',[e3,e4],'Reveal','#70e2f6',2),step('Queue processing','edge',[e5],'Pulse','#b2f6ce',1.5),step('Observe service','edge',[e6],'Dashes','#c5e5fb',1.5)]
  p.timelineLoop45=true;p.timelineRate45=1
@@ -2287,7 +2295,7 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Escape'){if(!menu4.hidden||!pack4.hidden){menu4.hidden=pack4.hidden=true;close41();e.stopImmediatePropagation();return}cancel4()}
  if((e.key==='ContextMenu'||e.shiftKey&&e.key==='F10')&&!e.target.matches('input,textarea,select,[contenteditable]')&&!document.querySelector('dialog[open]')){e.preventDefault();e.stopImmediatePropagation();const r=selectionRect42();contextual4(r?clamp(r.left+r.width/2,8,innerWidth-8):innerWidth/2,r?clamp(r.bottom+8,8,innerHeight-8):innerHeight/2)}
  if(!menu4.hidden&&['ArrowDown','ArrowUp','Home','End'].includes(e.key)){e.preventDefault();e.stopImmediatePropagation();const a=[...menu4.querySelectorAll("button:enabled")];if(a.length)(e.key==='Home'?a[0]:e.key==='End'?a.at(-1):a[(a.indexOf(document.activeElement)+(e.key==='ArrowUp'?-1:1)+a.length)%a.length]).focus()}
- if(e.ctrlKey&&e.key==='k'){e.preventDefault();guide()}
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&!e.target.closest('input,textarea,select,[contenteditable]')){e.preventDefault();guide()}
 },true)
 
 
@@ -2699,8 +2707,8 @@ window.addEventListener('pointerdown',e=>{if(!child41.contains(e.target)&&!menu4
 window.addEventListener('keydown',e=>{
  if(child41.hidden)return
  if(e.key==='Escape'||e.key==='ArrowLeft'){close41();owner41?.focus();if(e.key==='Escape')menu4.hidden=true;e.stopImmediatePropagation();e.preventDefault()}
- else if(child41.contains(e.target)&&['ArrowUp','ArrowDown'].includes(e.key)){
- const a=[...child41.querySelectorAll('button:enabled')];a[(a.indexOf(e.target)+(e.key==='ArrowUp'?-1:1)+a.length)%a.length]?.focus();e.preventDefault();e.stopImmediatePropagation()
+ else if(child41.contains(e.target)&&['ArrowUp','ArrowDown','Home','End'].includes(e.key)){
+ const a=[...child41.querySelectorAll('button:enabled')].filter(b=>!b.hidden&&b.getClientRects().length);a[e.key==='Home'?0:e.key==='End'?a.length-1:(a.indexOf(e.target)+(e.key==='ArrowUp'?-1:1)+a.length)%a.length]?.focus();e.preventDefault();e.stopImmediatePropagation()
  }
 },true)
 
@@ -2793,7 +2801,7 @@ function positionContext42(){
  if(!b.firstElementChild)b.insertAdjacentHTML('afterbegin',b===toggle42?icon42(n?.iconOnly?'Card':'Icon'):b.dataset.glyph)
  }
  const r=selectionRect42(),gap=8;if(!r||r.right<0||r.left>innerWidth||r.bottom<0||r.top>innerHeight){context.hidden=true;return}
- const chrome=['.app-header','#rightTools','.canvas-dock','#history','#pages','.zoom-controls','.connector-toolbar','#map','#pack4','.sidebar:not(.is-collapsed)']
+ const chrome=['#boardIdentity50','#aiRailSection50','#taskbar50','.app-header','#rightTools','.canvas-dock','#history','#pages','.zoom-controls','.connector-toolbar','#map','#pack4','.sidebar:not(.is-collapsed)']
  const blocks=chrome.flatMap(q=>[...document.querySelectorAll(q)]).map(rect42).filter(Boolean)
  // Favor open canvas, not another element or a link between objects. Ignore frame
  // interiors: they are backgrounds designed to contain other elements.
@@ -2927,8 +2935,8 @@ function routePoints43(e,a,b){
  const exit=outside(a,start,fp),entry=outside(b,end,tp)
  const endpoints=[pad43(a,6),pad43(b,6)]
  const bounds={l:Math.min(start[0],end[0])-420,r:Math.max(start[0],end[0])+420,t:Math.min(start[1],end[1])-420,b:Math.max(start[1],end[1])+420}
- const obs=model.items.filter(n=>n!==a&&n!==b&&visible(n)&&n.kind!=='frame'&&ranks41.get(n.id)>ranks41.get(e.id)).map(n=>pad43(n)).filter(o=>o.l<bounds.r&&o.r>bounds.l&&o.t<bounds.b&&o.b>bounds.t)
- // Only nearby foreground obstacles are considered in very dense diagrams.
+ const obs=model.items.filter(n=>n!==a&&n!==b&&visible(n)&&n.kind!=='frame').map(n=>pad43(n)).filter(o=>o.l<bounds.r&&o.r>bounds.l&&o.t<bounds.b&&o.b>bounds.t)
+ // Nearby obstacles at every z-order are considered in very dense diagrams.
  const dist=o=>Math.max(0,o.l-Math.max(exit[0],entry[0]),Math.min(exit[0],entry[0])-o.r)+Math.max(0,o.t-Math.max(exit[1],entry[1]),Math.min(exit[1],entry[1])-o.b)
  obs.sort((a,b)=>dist(a)-dist(b))
  const all=[...endpoints,...obs.slice(0,26)]
@@ -3409,7 +3417,7 @@ function validTimeline45(m){
 function timelineSteps45(){return Array.isArray(model.timeline45)?model.timeline45:[]}
 function tidyTimeline45(){
  if(!model.timeline45)return
- const e=new Set(model.edges.filter(x=>x.from&&x.to).map(x=>x.id)),n=new Set(model.items.filter(x=>x.kind!=='frame').map(x=>x.id))
+ const e=new Set(model.edges.filter(x=>x.from&&x.to||independentArrow52(x)).map(x=>x.id)),n=new Set(model.items.filter(x=>x.kind!=='frame').map(x=>x.id))
  model.timeline45=model.timeline45.map(s=>({...s,ids:s.ids.filter(id=>(s.kind==='edge'?e:n).has(id))})).filter(s=>s.ids.length)
 }
 function schedule45(steps=timelineSteps45()){
@@ -3417,7 +3425,7 @@ function schedule45(steps=timelineSteps45()){
 }
 function total45(rows=schedule45()){return rows.at(-1)?.end||0}
 function targetLabel45(id,kind){
- if(kind==='edge'){const e=getEdge(id);return e?(getItem(e.from)?.label||'Source')+' → '+(getItem(e.to)?.label||'Target')+(e.label?' · '+e.label:''):'Removed connector'}
+ if(kind==='edge'){const e=getEdge(id);return e?independentArrow52(e)?'Independent arrow'+(e.label?' - '+e.label:''):(getItem(e.from)?.label||'Source')+' → '+(getItem(e.to)?.label||'Target')+(e.label?' · '+e.label:''):'Removed connector'}
  const n=getItem(id);return n?.label||n?.text||n?.kind||'Removed item'
 }
 function defaultStep45(kind,ids,options={}){
@@ -3428,7 +3436,7 @@ function addStep45(kind,ids,options={}){
  commit();model.timeline45??=[];model.timeline45.push(defaultStep45(kind,ids,options));render();return true
 }
 function selectedMotionIds45(kind){
- if(kind==='edge')return model.edges.filter(e=>e.from&&e.to&&!locked41(e)&&shown(e)&&(e.id===selectedEdge||selected.has(e.from)&&selected.has(e.to))).map(e=>e.id)
+ if(kind==='edge')return model.edges.filter(e=>(e.from&&e.to||independentArrow52(e))&&!locked41(e)&&shown(e)&&(e.id===selectedEdge||selected.has(e.from)&&selected.has(e.to))).map(e=>e.id)
  return targets4().filter(n=>n.kind!=='frame'&&!locked41(n)&&visible(n)).map(n=>n.id)
 }
 function applyStepFromSelection45(){
@@ -3477,7 +3485,7 @@ function timelineEditor45(editId=null){
  let checked=new Set(previous?.ids||selectedMotionIds45(kind.value))
  function setEffects(){const choices=kind.value==='edge'?edgeEffects45:nodeEffects45;effect.replaceChildren(...choices.map(v=>new Option(v,v)));if(previous?.kind===kind.value&&choices.includes(previous.effect))effect.value=previous.effect;reverse.disabled=kind.value!=='edge'}
  function targets(){
- box.replaceChildren();const q=search.value.trim().toLowerCase(),available=kind.value==='edge'?model.edges.filter(e=>e.from&&e.to&&shown(e)&&!locked41(e)):model.items.filter(n=>n.kind!=='frame'&&visible(n)&&!locked41(n))
+ box.replaceChildren();const q=search.value.trim().toLowerCase(),available=kind.value==='edge'?model.edges.filter(e=>(e.from&&e.to||independentArrow52(e))&&shown(e)&&!locked41(e)):model.items.filter(n=>n.kind!=='frame'&&visible(n)&&!locked41(n))
  for(const o of available.filter(o=>targetLabel45(o.id,kind.value).toLowerCase().includes(q))){
  const input=document.createElement('input');input.type='checkbox';input.value=o.id;input.checked=checked.has(o.id);const name=targetLabel45(o.id,kind.value)
  input.setAttribute('aria-label','Target '+name);input.onchange=()=>{if(input.checked){if(checked.size>=40){input.checked=false;status('Choose at most 40 targets.');return}checked.add(o.id)}else checked.delete(o.id)};box.append(lab(name,input))
@@ -3486,7 +3494,7 @@ function timelineEditor45(editId=null){
  }
  kind.onchange=()=>{checked=new Set(selectedMotionIds45(kind.value));setEffects();targets()};search.oninput=targets;setEffects();targets()
  action(previous?'Save step':'Add step',()=>{
- const ids=[...checked],validSet=new Set(kind.value==='edge'?model.edges.filter(e=>e.from&&e.to&&!locked41(e)&&shown(e)).map(e=>e.id):model.items.filter(n=>n.kind!=='frame'&&!locked41(n)&&visible(n)).map(n=>n.id))
+ const ids=[...checked],validSet=new Set(kind.value==='edge'?model.edges.filter(e=>(e.from&&e.to||independentArrow52(e))&&!locked41(e)&&shown(e)).map(e=>e.id):model.items.filter(n=>n.kind!=='frame'&&!locked41(n)&&visible(n)).map(n=>n.id))
  const choices=ids.filter(id=>validSet.has(id));if(!choices.length){status('Choose one or more visible, editable targets.');return}
  const s=defaultStep45(kind.value,choices,{label:fields.label.value,effect:effect.value,color:fields.color.value,duration:fields.duration.value,gap:fields.gap.value,reverse:reverse.checked})
  if(previous){commit();s.id=previous.id;model.timeline45=model.timeline45.map(n=>n.id===s.id?s:n);render()}
@@ -3638,7 +3646,7 @@ function animatedVector45(){
  }
  if(timelineMode){const total=total45(rows),loop=model.timelineLoop45!==false;for(const s of rows)for(const id of s.ids){if(s.kind==='edge')edgeAnim(id,s,total,s.start,s.end,loop,false);else nodeAnim(id,s,total,s.start,s.end,loop,false)}}
  else{
- for(const e of model.edges.filter(e=>e.from&&shown(e)&&edgeEffects45.includes(e.motion))){
+ for(const e of model.edges.filter(e=>(e.from||independentArrow52(e))&&shown(e)&&edgeEffects45.includes(e.motion))){
  const duration=clamp(+e.seconds||3,.25,60),span=clamp(+e.span||1,1,80),start=span>1?duration*clamp(+e.step||0,0,span-1):0,total=duration*span
  edgeAnim(e.id,{effect:e.motion,color:/^#[a-f0-9]{6}$/i.test(e.light||'')?e.light:'#20cda8',reverse:!!e.reverse},total,start,start+duration,!e.once,!!e.hold)
  }
@@ -3816,7 +3824,7 @@ $('closeDesk').title='Close panel';$('dismiss').setAttribute('aria-label','Close
 document.querySelector('.app-header').setAttribute('aria-label','Document toolbar')
 $('rightTools').setAttribute('aria-label','Workspace toolbar')
 const wbAbout45=$('studio').onclick
-$('studio').onclick=()=>{wbAbout45();const group=document.createElement('section');group.className='wbGroup45';const h=document.createElement('h2');h.textContent='About DiagramMint v4.5.4';group.append(h);action('User guide & shortcuts',guide,group);action('Licenses and notices',()=>{window.open(new URL('THIRD-PARTY-NOTICES.txt',document.baseURI),'_blank','noopener,noreferrer')},group);content.append(group)}
+$('studio').onclick=()=>{wbAbout45();const group=document.createElement('section');group.className='wbGroup45';const h=document.createElement('h2');h.textContent='About DiagramMint v4.6.0';group.append(h);action('User guide & shortcuts',guide,group);action('Licenses and notices',()=>{window.open(new URL('THIRD-PARTY-NOTICES.txt',document.baseURI),'_blank','noopener,noreferrer')},group);content.append(group)}
 
 // Faster selection/pan/drawing: do not rebuild all routed geometry merely to
 // display selection handles, move a label, or update the minimap viewport.
@@ -4071,7 +4079,10 @@ function plan47(items,edges){
 let planCache47=null,planModel47=null;
 const oldPath47=edgePath,oldLabel47=edgeLabelPos,oldRender47=renderEdges;
 function signature47(e){const a=getItem(e.from),b=getItem(e.to);return a&&b?[a.x,a.y,a.width,a.height,a.rotation,b.x,b.y,b.width,b.height,b.rotation,e.fromPort,e.toPort,e.label].join('|'):''}
-function cached47(e){return planModel47===model&&planCache47?.signatures.get(e.id)===signature47(e)}
+// During a drag or resize other visible objects may change, even when a
+// connector's endpoints are unchanged. Use current obstacle geometry rather
+// than a stale occupied-track plan; a complete plan is rebuilt on release.
+function cached47(e){return !drag?.saved&&!edgeDrag?.before&&planModel47===model&&planCache47?.signatures.get(e.id)===signature47(e)}
 edgePath=function(e){if(eligible47(e)&&cached47(e)&&planCache47.routes.has(e.id))return path47(planCache47.routes.get(e.id));return oldPath47(e)};
 edgeLabelPos=function(e,d=null){if(eligible47(e)&&!Number.isFinite(e.lx)&&cached47(e)&&planCache47.labels.has(e.id))return planCache47.labels.get(e.id);return oldLabel47(e,d)};
 renderEdges=function(){if(model.edges.some(eligible47)){const es=model.edges.filter(shown),ns=model.items.filter(visible);planCache47=plan47(ns,es);planCache47.signatures=new Map(es.filter(eligible47).map(e=>[e.id,signature47(e)]));planModel47=model}else{planCache47=null;planModel47=null}return oldRender47()};
@@ -4192,7 +4203,7 @@ example=function(i){
  if(i>=8)return detail48(i);
  const p=origExample48(i);p.name=meta48[i][0];
  if(i===0){p.background='paper';for(const e of p.edges){if(e.color==='#56d2f5')e.color=blue48;if(e.color==='#bce55b')e.color=teal48}for(const n of p.items)if(n.kind==='shape'&&n.shape==='ellipse'){n.fill='#e6faeb';n.stroke='#16845b'}frame48(p,-25,65,235,750,'MANAGED FLEET','#eef6ff','#9bb7dc');frame48(p,325,65,840,605,'GITOPS CONTROL & WORKLOADS','#f5f9ff','#b1c7e5');frame48(p,1225,65,280,605,'SOURCE CONTROL','#eff9f5','#9bc7b8')}
- if(i===7){p.background='paper';for(const n of p.items)if(n.kind==='node')n.tint=/database|queue/i.test(n.label)?teal48:/monitor/i.test(n.label)?warm48:blue48;for(const e of p.edges){e.color=e.label==='Metrics'?warm48:e.label==='Publish'||e.label==='Consume'?teal48:'#426a91';e.smart47=true}frame48(p,275,55,550,425,'SERVICE MESH / INGRESS & API','#f1f7ff','#9bb7dc');frame48(p,910,135,560,490,'DATA & EVENT WORKERS','#eff9f5','#9bc7b8')}
+ if(i===7){p.background='paper';for(const n of p.items)if(n.kind==='node')n.tint=/database|queue/i.test(n.label)?teal48:/monitor/i.test(n.label)?warm48:blue48;for(const e of p.edges){e.color=e.label==='Metrics'?warm48:e.label==='Publish'||e.label==='Consume'?teal48:'#426a91';e.smart47=true}frame48(p,275,55,550,425,'SERVICE MESH / INGRESS & API','#f1f7ff','#9bb7dc');frame48(p,910,135,560,490,'DATA & EVENT WORKERS','#eff9f5','#9bc7b8');frame48(p,590,565,220,180,'METRICS','#fff9ed','#d8bd8c')}
  if(i===5||i===6)frame48(p,55,95,1180,630,i===5?'ORDER DOMAIN MODEL':'RELATIONAL ORDER SCHEMA','#f7f9fc','#c5d0de');
  sequence48(p,seq48[i]);return p
 };
@@ -4221,7 +4232,7 @@ const officialProviders48={
  GCP:{name:'Google Cloud',url:'https://cloud.google.com/icons'}
 };
 let officialRows48=[],officialDB48=null,officialReady48=null;
-function db48(){if(officialReady48)return officialReady48;officialReady48=new Promise((resolve,reject)=>{if(!window.indexedDB){reject(Error('Browser storage unavailable'));return}const r=indexedDB.open('portfolio.diagrammint-official-icons',1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('icons'))r.result.createObjectStore('icons',{keyPath:'id'})};r.onsuccess=()=>{officialDB48=r.result;const q=officialDB48.transaction('icons','readonly').objectStore('icons').getAll();q.onsuccess=()=>{officialRows48=q.result.filter(x=>Object.hasOwn(officialProviders48,x.provider)&&typeof x.label==='string'&&typeof x.src==='string'&&safeAsset45(x.src));resolve(officialDB48)};q.onerror=()=>reject(q.error)};r.onerror=()=>reject(r.error)});return officialReady48}
+function db48(){if(officialReady48)return officialReady48;officialReady48=new Promise((resolve,reject)=>{if(!window.indexedDB){reject(Error('Browser storage unavailable'));return}const r=indexedDB.open('portfolio.archforge.official-icons',1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('icons'))r.result.createObjectStore('icons',{keyPath:'id'})};r.onsuccess=()=>{officialDB48=r.result;const q=officialDB48.transaction('icons','readonly').objectStore('icons').getAll();q.onsuccess=()=>{officialRows48=q.result.filter(x=>Object.hasOwn(officialProviders48,x.provider)&&typeof x.label==='string'&&typeof x.src==='string'&&safeAsset45(x.src));resolve(officialDB48)};q.onerror=()=>reject(q.error)};r.onerror=()=>reject(r.error)});return officialReady48}
 function encodeSVG48(bytes){let b='';for(let i=0;i<bytes.length;i+=8192)b+=String.fromCharCode(...bytes.subarray(i,i+8192));return 'data:image/svg+xml;base64,'+btoa(b)}
 function nameSVG48(name){return name.replace(/\.svg$/i,'').replace(/^\d{3,}-icon-service-/i,'').replace(/^(Arch|Res|Cat)_/i,'').replace(/_(16|24|32|48|64|96|128|256)$/i,'').replace(/[-_]+/g,' ').replace(/\s+/g,' ').trim().slice(0,100)||'Cloud service'}
 async function readSVG48(file,provider){if(!Object.hasOwn(officialProviders48,provider)||!file.name.toLowerCase().endsWith('.svg')||file.size<10||file.size>250000)return null;const src=encodeSVG48(new Uint8Array(await file.arrayBuffer()));if(!safeAsset45(src))return null;const label=nameSVG48(file.name);return{id:provider+' '+label.toLowerCase(),provider,label,src}}
@@ -4258,7 +4269,7 @@ const ghost49=document.createElementNS(ns45,'svg');ghost49.classList.add('connec
 function boardPos49(el,x,y){el.style.left=x+'px';el.style.top=y+'px'}
 function preview49(d,valid=true){ghost49.hidden=false;ghostPath49.setAttribute('d',d);ghost49.classList.toggle('invalid49',!valid)}
 function resetTarget49(){if(targetEl49){targetEl49.classList.remove('endpointTarget49');targetEl49.querySelectorAll('.pointTarget49').forEach(p=>p.classList.remove('pointTarget49'));targetEl49=null}}
-function clearGesture49(){const g=gesture49;gesture49=null;resetTarget49();ghost49.hidden=true;ghostPath49.removeAttribute('d');if(g)try{canvas.releasePointerCapture(g.pointer)}catch{};if(g)syncEndpoint49()}
+function clearGesture49(){const g=gesture49;gesture49=null;resetTarget49();ghost49.hidden=true;ghostPath49.removeAttribute('d');ghostPath49.removeAttribute('marker-start');ghostPath49.removeAttribute('marker-end');if(g){touches.delete(g.pointer);try{canvas.releasePointerCapture(g.pointer)}catch{}};if(g)syncEndpoint49()}
 function edgePort49(e,which){const node=getItem(e[which]);if(!node)return null;return portPoint(node,e[which+'Port']||(which==='from'?'right':'left'))}
 function candidate49(e,which,x,y){
  const p=canvasPoint(x,y),other=e[which==='from'?'to':'from'],usable=n=>n&&n.id!==other&&visible(n)&&!locked41(n)&&['node','shape','image','text'].includes(n.kind);
@@ -4274,36 +4285,49 @@ function reattach49(e,which,c){
  // Freeform connectors keep the authored interior points; edgePath snaps the ends.
  render();status('Connector '+(which==='from'?'start':'end')+' reattached. Undo is available.');return true
 }
-function bodyRoute49(g,p){const e=structuredClone(g.original),dx=p[0]-g.origin[0],dy=p[1]-g.origin[1],move=q=>[q[0]+dx,q[1]+dy];
- if(e.type==='freeform'&&e.points?.length){e.points=e.points.map(move);if(e.from&&e.to&&e.points.length===2)e.points.splice(1,0,move(g.anchor))}
- else if(e.type==='curved'){const a=edgePort49(e,'from'),b=edgePort49(e,'to');if(a&&b)e.controls=(e.controls?.length===2?e.controls:[[a[0]+(b[0]-a[0])*.35,a[1]],[a[0]+(b[0]-a[0])*.65,b[1]]]).map(move)}
- else{const existing=e.type==='elbow'&&(e.waypoints?.length?e.waypoints:e.points?.length?e.points:null);e.type='elbow';e.waypoints=existing?existing.map(move):[move(g.anchor)];delete e.points;delete e.bend;delete e.midX;delete e.controls}
- if(!e.from&&Number.isFinite(e.lx)){e.lx+=dx;e.ly+=dy}return e
+function bodyRoute49(g,p){
+ const e=structuredClone(g.original),dx=p[0]-g.origin[0],dy=p[1]-g.origin[1];
+ const shape=g.shape52||captureArrowShape52(e);
+ if(!shape) return e;
+ if(e.from&&e.to||e.from52||e.to52){
+  e.arrow52=true;stripArrowAttachment52(e);e.type='freeform';
+  delete e.waypoints;delete e.controls;delete e.bend;delete e.midX;delete e.smart47;
+ }
+ e.points=shape.points.map(([x,y])=>[x+dx,y+dy]);
+ if(shape.ops)e.pathOps52=shape.ops;else delete e.pathOps52;
+ if(shape.label){e.lx=shape.label[0]+dx;e.ly=shape.label[1]+dy}
+ return e
 }
 function startEndpoint49(ev,e,which){
  if(ev.button!==0||locked41(e)||document.body.classList.contains('presenting'))return;
  ev.preventDefault();ev.stopImmediatePropagation();gesture49={kind:'end',id:e.id,which,pointer:ev.pointerId,client:[ev.clientX,ev.clientY],moved:false,model};
  try{canvas.setPointerCapture(ev.pointerId)}catch{};context.hidden=true;status('Drag to a visible, unlocked component port. Escape cancels.')
 }
-function selectArrow49(ev,e){selectedEdge=e.id;selected.clear();renderSelection45();status('Drag arrow endpoints to reconnect; drag the line to bend, or Lock to protect it.')}
-edgesEl.addEventListener('pointerdown',ev=>{
- if(tool!=='select'||ev.button!==0||document.body.classList.contains('presenting')||!(ev.target.classList.contains('edge')||ev.target.classList.contains('edge-hit')))return;
- const e=getEdge(ev.target.dataset.edgeId);if(!e||locked41(e))return;
+function selectArrow49(ev,e){selectedEdge=e.id;selected.clear();renderSelection45();status(e.from?'Drag end handles to reconnect. Drag the body or center to move and detach; use a waypoint to bend.':'Drag the body or center to move the whole arrow. Lock to protect it.')}
+function startBody49(ev,e){
+ if(tool!=='select'||ev.button!==0||!e||locked41(e)||document.body.classList.contains('presenting'))return;
+ const shape=captureArrowShape52(e);if(!shape)return;
  ev.preventDefault();ev.stopImmediatePropagation();selectArrow49(ev,e);
- const pt=canvasPoint(ev.clientX,ev.clientY),anchor=nearestPath43(e,...pt)||pt;
- gesture49={kind:'body',id:e.id,pointer:ev.pointerId,client:[ev.clientX,ev.clientY],origin:pt,anchor,original:structuredClone(e),moved:false,model};
+ const pt=canvasPoint(ev.clientX,ev.clientY);
+ gesture49={kind:'body',id:e.id,pointer:ev.pointerId,client:[ev.clientX,ev.clientY],origin:pt,original:structuredClone(e),shape52:shape,moved:false,model};
  try{canvas.setPointerCapture(ev.pointerId)}catch{}
+}
+edgesEl.addEventListener('pointerdown',ev=>{
+ if(!(ev.target.classList.contains('edge')||ev.target.classList.contains('edge-hit')||ev.target.dataset.edgeMid))return;
+ // The center is a move handle, not a bend handle. Explicit waypoint and
+ // curve-control handles continue to reshape the attached connector.
+ const e=getEdge(ev.target.dataset.edgeId||ev.target.dataset.edgeMid);startBody49(ev,e)
 },true);
 document.addEventListener('pointermove',ev=>{
  const g=gesture49;if(!g||ev.pointerId!==g.pointer)return;
  ev.preventDefault();ev.stopImmediatePropagation();if(g.model!==model){clearGesture49();return}
  const e=getEdge(g.id);if(!e||locked41(e)){clearGesture49();return}
- if(!g.moved&&Math.hypot(ev.clientX-g.client[0],ev.clientY-g.client[1])<4)return;g.moved=true;context.hidden=true;
+ if(!g.moved&&Math.hypot(ev.clientX-g.client[0],ev.clientY-g.client[1])<(g.kind==='body'?6:4))return;g.moved=true;context.hidden=true;
  const point=canvasPoint(ev.clientX,ev.clientY);
  if(g.kind==='end'){
   const c=candidate49(e,g.which,ev.clientX,ev.clientY);resetTarget49();if(c){targetEl49=nodesEl.querySelector('[data-id="'+CSS.escape(c.n.id)+'"]');if(targetEl49){targetEl49.classList.add('endpointTarget49');targetEl49.querySelector('[data-port="'+c.port+'"]')?.classList.add('pointTarget49')}}
   const fixed=edgePort49(e,g.which==='from'?'to':'from'),mov=c?.point||point;if(fixed){const a=g.which==='from'?mov:fixed,b=g.which==='from'?fixed:mov,m=(a[0]+b[0])/2;preview49('M'+a.join(' ')+' L'+m+' '+a[1]+' L'+m+' '+b[1]+' L'+b.join(' '),!!c)}
- }else preview49(edgePath(bodyRoute49(g,point)));
+ }else{const moved=bodyRoute49(g,point);preview49(edgePath(moved));previewArrowHeads52(moved)}
 },true);
 document.addEventListener('pointerup',ev=>{
  const g=gesture49;if(!g||ev.pointerId!==g.pointer)return;
@@ -4311,7 +4335,7 @@ document.addEventListener('pointerup',ev=>{
  const c=g.kind==='end'&&g.moved&&g.model===model&&e?candidate49(e,g.which,ev.clientX,ev.clientY):null;
  clearGesture49();if(!g.moved||!e||g.model!==model||locked41(e)){positionContext();return}
  if(g.kind==='end'){if(!reattach49(e,g.which,c)){renderSelection45();status('Connector unchanged. Drop on another visible unlocked port.')}return}
- const next=bodyRoute49(g,p);commit();for(const key of ['type','points','waypoints','controls','bend','midX','lx','ly']){if(next[key]===undefined)delete e[key];else e[key]=next[key]}render();status(e.from?'Connector route moved; endpoints remain attached.':'Freeform object moved.')
+ const next=bodyRoute49(g,p);commit();for(const key of ['type','points','waypoints','controls','bend','midX','lx','ly','from','to','fromPort','toPort','pathOps52','arrow52','smart47','from52','to52','fromPort52','toPort52']){if(next[key]===undefined)delete e[key];else e[key]=next[key]}render();status((g.original.from&&g.original.to||g.original.from52||g.original.to52)?'Arrow moved and detached. Undo restores both original connections.':'Whole arrow or stroke moved.')
 },true);
 document.addEventListener('pointercancel',ev=>{if(gesture49&&ev.pointerId===gesture49.pointer){clearGesture49();status('Connector edit cancelled.')}},true);
 document.addEventListener('keydown',ev=>{if(gesture49&&ev.key==='Escape'){ev.preventDefault();ev.stopImmediatePropagation();clearGesture49();renderSelection45();status('Connector edit cancelled.')}},true);
@@ -4336,6 +4360,1816 @@ const oldItem49=renderItem;renderItem=function(n){oldItem49(n);if(n.kind==='stic
 const oldDelete49=deleteSelected;deleteSelected=function(){if(selectedEdge&&locked41(getEdge(selectedEdge))||model.items.some(n=>selected.has(n.id)&&locked41(n))||model.edges.some(e=>locked41(e)&&(selected.has(e.from)||selected.has(e.to)))){status('Unlock the object or attached locked connector before deleting.');return}return oldDelete49()};
 $('deleteSelected').onclick=deleteSelected;edgeDelete42.onclick=deleteSelected;
 document.title='DiagramMint · Architecture Studio v4.5.4';
+
+// DiagramMint 4.6.0 editor usability; keep board persistence origin compatible.
+const ui50Colors=['#ffffff','#f8fafc','#e6f7f0','#a7f3d0','#10b981','#047857','#dbeafe','#60a5fa','#2563eb','#1e3a8a','#ede9fe','#a78bfa','#7c3aed','#fce7f3','#f472b6','#be185d','#fee2e2','#f87171','#dc2626','#fff7ed','#fdba74','#ea580c','#fef3c7','#fbbf24','#92400e','#e2e8f0','#64748b','#334155','#111827','#000000'];
+const make50=(tag,cls,txt)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(txt!=null)el.textContent=txt;return el};
+function fillObjects50(color){if(!/^#[\da-f]{6}$/i.test(color))return;const a=targets4().filter(n=>!locked41(n));if(!a.length)return;commit();for(const n of a){if(n.iconOnly&&!n.src)n.tint=color;else {n.fill=color;n.filled50=true}}render();status('Fill applied. Undo is available.')}
+function palette50(container,paint,value='#10b981'){
+ const panel=make50('div','colorGrid50');
+ for(const col of ui50Colors){const b=make50('button','color50');b.type='button';b.style.setProperty('--swatch50',col);b.title=col;b.setAttribute('aria-label','Apply color '+col);b.onclick=()=>paint(col);panel.append(b)}
+ const label=make50('label','customColor50','Custom color'),pick=make50('input');pick.type='color';pick.value=/^#[\da-f]{6}$/i.test(value)?value:'#10b981';pick.setAttribute('aria-label','Custom color');pick.onchange=()=>paint(pick.value);label.append(pick);panel.append(label);container.append(panel);
+}
+function openFill50(owner){
+ close41();owner41=owner;owner.setAttribute('aria-expanded','true');child41.replaceChildren();child41.hidden=false;
+ const edge=getEdge(selectedEdge);const h=make50('strong','submenuTitle50',edge?'Stroke color':'Paint fill');child41.append(h);
+ palette50(child41,c=>{close41();menu4.hidden=true;if(edge&&!locked41(edge)){commit();edge.color=c;render()}else fillObjects50(c)},edge?.color||targets4()[0]?.fill);
+ const r=menu4.getBoundingClientRect(),a=owner.getBoundingClientRect();placeMenu42(child41,r.left-child41.offsetWidth-4>=8?r.left-child41.offsetWidth-4:r.right+4,a.top);
+}
+Object.assign(glyph42,{'Bring to front':'front42','Bring forward':'forward42','Send backward':'backward42','Send to back':'back42','Paint fill':'grid42','Stroke color':'draw',Cut:'trash42',Copy:'copy42',Paste:'copy42',Learn:'book41',Design:'props',Analyze:'search41',Exchange:'folder42',Workspace:'menu','Component inventory':'grid42','Architecture validation':'help41',Dependencies:'group42','Locked objects':'layers42'});
+const zLabels50={'Bring to front':'Front','Bring forward':'Forward','Send backward':'Backward','Send to back':'Back'};
+function clipboard50(mode,payload=null){
+ const chosenItems=targets4().filter(n=>!locked41(n));
+ const ids=new Set(chosenItems.flatMap(n=>[n.id,...(n.kind==='frame'?children41(n.id).filter(q=>!locked41(q)).map(q=>q.id):[])]));
+ if(mode==='copy'||mode==='cut'){
+ const edge=getEdge(selectedEdge);
+ const ns=model.items.filter(n=>ids.has(n.id)),es=model.edges.filter(e=>!locked41(e)&&(ids.has(e.from)&&ids.has(e.to)||e===edge&&!e.from)).map(e=>{if(independentArrow52(e)&&(e.from52||e.to52)){const q=structuredClone(e);q.points=resolvedArrowPoints52(e);stripArrowAttachment52(q);return q}return e});
+ if(!ns.length&&!es.length){status('Select diagram objects or a freehand stroke to copy.');return}
+ try{localStorage.setItem('portfolio.archforge.clip50',JSON.stringify({name:'Clipboard',items:ns,edges:es}))}catch{}
+ localClip50=structuredClone({name:'Clipboard',items:ns,edges:es});navigator.clipboard?.writeText('DiagramMint selection\n'+JSON.stringify(localClip50)).catch(()=>{});status('Copied diagram selection.');
+ if(mode==='cut')deleteSelected();return
+ }
+ let clip=payload||localClip50;try{clip??=JSON.parse(localStorage.getItem('portfolio.archforge.clip50')||'null')}catch{}
+ if(!clip||!validFile(clip)){status('No valid DiagramMint selection on the clipboard. Use Ctrl+C first.');return}
+ const m=new Map(clip.items.map(n=>[n.id,uid()])),base=bounds(clip.items.length?clip.items:clip.edges.flatMap(e=>(e.points||[]).map(([x,y])=>({x,y,width:1,height:1}))));
+ const rect=canvas.getBoundingClientRect(),[cx,cy]=lastCanvas50||canvasPoint(rect.left+rect.width/2,rect.top+rect.height/2),dx=cx-(base.x+base.w/2)+22,dy=cy-(base.y+base.h/2)+22;
+ const groups=new Map(),a=clip.items.map(n=>{const q=structuredClone(n);q.id=m.get(n.id);q.x+=dx;q.y+=dy;q.parent=m.get(n.parent)||null;if(q.group){if(!groups.has(q.group))groups.set(q.group,uid());q.group=groups.get(q.group)}delete q.locked49;delete q.link;q.z=Math.max(10,...stack41().map(n=>n.z||0))+1;return q});
+ const es=clip.edges.map(e=>{const q=structuredClone(e);q.id=uid();if(q.from){q.from=m.get(q.from);q.to=m.get(q.to)}for(const k of ['from52','to52'])if(q[k])q[k]=m.get(q[k]);for(const k of ['points','controls','waypoints'])if(q[k])q[k]=q[k].map(([x,y])=>[x+dx,y+dy]);if(Number.isFinite(q.lx)){q.lx+=dx;q.ly+=dy}delete q.locked49;return q});
+ commit();model.items.push(...a);model.edges.push(...es);selected.clear();for(const n of a)selected.add(n.id);selectedEdge=!a.length?es[0]?.id:null;render();status('Pasted editable copy. Internal connections preserved.');
+}
+let localClip50=null,lastCanvas50=null;
+canvas.addEventListener('pointermove',e=>{lastCanvas50=canvasPoint(e.clientX,e.clientY)});
+function group50(ungroup=false){const a=targets4().filter(n=>!locked41(n));if(ungroup){if(!a.some(n=>n.group))return status('No group selected.');commit();for(const n of a)delete n.group}else{if(a.length<2)return status('Shift-click two or more objects to group.');commit();const id=uid();for(const n of a)n.group=id}render()}
+const alignOriginal50=arrange43;
+arrange43=function(cmd){
+ const a=selectedRoots43();
+ if(a.length!==1||cmd.startsWith('Distribute'))return alignOriginal50(cmd);
+ const n=a[0];if(!canTranslate43(n))return status('Unlock nested content before arranging this frame.');
+ const f=getItem(n.parent),v=canvas.getBoundingClientRect(),r=visualBounds43(n),margin=42/zoom;
+ const [l,t]=canvasPoint(v.left+100,v.top+100),[right,bottom]=canvasPoint(v.right-100,v.bottom-100);
+ const b=f?{left:f.x+16,top:f.y+34,right:f.x+f.width-16,bottom:f.y+f.height-16}:{left:l+margin,top:t,right:right-margin,bottom:bottom-margin};
+ let dx=0,dy=0;
+ if(cmd==='Left')dx=b.left-r.left;else if(cmd==='Right')dx=b.right-r.right;else if(cmd==='Center')dx=(b.left+b.right-r.left-r.right)/2;
+ else if(cmd==='Top')dy=b.top-r.top;else if(cmd==='Bottom')dy=b.bottom-r.bottom;else if(cmd==='Middle')dy=(b.top+b.bottom-r.top-r.bottom)/2;else return;
+ commit();moveRoot43(n,dx,dy);attach41(n);render();status(cmd+' aligned to '+(f?'containing frame':'visible canvas')+'.');
+}
+tools.onclick=e=>{const b=e.target.closest('button[id^="do"]');if(!b)return;const cmd=b.textContent.trim();if(cmd==='Group'||cmd==='Ungroup')group50(cmd==='Ungroup');else arrange43(cmd)};
+function detailPage50(n){if(!n)return;const p=pages();if(n.link&&p.some(q=>q.pageId===n.link)){openPage(n.link);return}const id=uid();commit();n.link=id;model={name:n.label+' - detail',items:[],edges:[],pages:pages(),pageId:id,workspace44:workspace44()};clearSelection();render();focusItems([],false)}
+function saveStencil50(n){if(!n)return;try{const q=structuredClone(n);delete q.group;delete q.link;localStorage.setItem('portfolio.archforge.stencil.'+uid(),JSON.stringify(q));status('Saved under Workbench > Stencils.')}catch{status('Browser storage unavailable.')}}
+function selectionMore50(n){return {'Save as stencil':n?()=>saveStencil50(n):null,'Simulate failure':n?.kind==='node'?()=>simulate(n):null,'Open detail page':n?()=>detailPage50(n):null,'Review component':n?.kind==='node'?()=>record(n):null,'Lock selection':(selected.size||selectedEdge)?()=>toggleLock49(selectedEdge?[getEdge(selectedEdge)]:targets4(),true):null}}
+const orderGroup50=()=>Object.fromEntries(Object.entries(zLabels50).map(([label,cmd])=>[label,()=>order4(cmd)]));
+const arrangeGroup50=()=>({...orderGroup50(),...Object.fromEntries(['Left','Center','Right','Top','Middle','Bottom','Distribute horizontal','Distribute vertical'].map(cmd=>[cmd,()=>arrange43(cmd)]))});
+function attachFillMenu50(){
+ const b=[...menu4.children].find(b=>['Paint fill >','Stroke color >'].includes(b.textContent.trim()));if(!b)return;
+ b.setAttribute('aria-haspopup','true');b.dataset.submenu='true';b.onpointerenter=e=>{if(e.pointerType==='mouse'){clearTimeout(hover41);clearTimeout(leave41);hover41=setTimeout(()=>openFill50(b),105)}};b.onclick=e=>{e.stopPropagation();openFill50(b)};b.onkeydown=e=>{if(e.key==='ArrowRight'){e.preventDefault();openFill50(b);child41.querySelector('button')?.focus()}}
+}
+contextual4=function(x,y,waypointIndex=null){
+ if(document.querySelector('dialog[open]')||document.activeElement?.matches('#inline'))return;
+ const a=targets4(),n=a[0],edge=getEdge(selectedEdge),single=a.length===1,has=a.length||edge;
+ const groups={Arrange:arrangeGroup50(),More:selectionMore50(single?n:null)};
+ let ops={'Properties':()=>{ins.classList.remove('is-collapsed');positionContext()}};
+ if(single){ops['Edit label']=()=>inlineLabel(n);if(['node','shape','image','text','notepad','table'].includes(n.kind))ops.Connect=startLink}
+ if(has){
+ Object.assign(ops,{'Cut':()=>clipboard50('cut'),'Copy':()=>clipboard50('copy'),'Paste':()=>clipboard50('paste'),'Duplicate':duplicateSelected});
+ if(edge)ops['Stroke color >']=()=>{};
+ if(a.length){ops['Paint fill >']=()=>{};ops.Group=a.length>1?()=>group50():null;ops.Ungroup=a.some(n=>n.group)?()=>group50(true):null}
+ Object.assign(ops,orderGroup50());ops['Arrange >']=()=>showMenu4(x,y,{'< Main menu':()=>contextual4(x,y),...groups.Arrange},'Arrange');
+ if(edge?.from||independentArrow52(edge)){ops['Flow animation']=()=>motion41([edge]);ops['Add to timeline']=applyStepFromSelection45;if(edge.from&&edge.type==='elbow'){ops['Add waypoint here']=()=>addWaypoint43(edge,...canvasPoint(x,y));if(Number.isInteger(waypointIndex))ops['Remove waypoint']=()=>removeWaypoint43(edge,waypointIndex);if(edge.waypoints?.length)ops['Clear waypoints']=()=>{commit();delete edge.waypoints;render()}}}
+ if(a.length){ops['Add to timeline']=applyStepFromSelection45;if(n.kind==='frame')ops['Select contents']=()=>contents43(n)}
+ ops['More actions >']=()=>showMenu4(x,y,{'< Main menu':()=>contextual4(x,y),...groups.More},'More actions');ops.Delete=deleteSelected
+ }else Object.assign(ops,{'Paste':()=>clipboard50('paste'),'Undo':undoStack.length?undo:null,'Redo':redoStack.length?redo:null,'Fit board':()=>$('fitView').click(),'User Guide':guide});
+ showMenu4(x,y,ops,edge?independentArrow52(edge)?'Independent arrow':edge.from?'Connector':'Freehand stroke':a.length>1?a.length+' elements':n?.kind||'Canvas');hoverMenus41(groups);attachFillMenu50();
+};
+
+function contextHover50(b){if(!b)return;let timer; b.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')timer=setTimeout(()=>{const r=context.getBoundingClientRect();const n=chosen();showMenu4(r.left,r.bottom+5,selectionMore50(n),'More actions')},180)});b.addEventListener('pointerleave',()=>clearTimeout(timer))}
+contextHover50(more42);contextHover50(edgeMore42);
+function workbench50(){
+ const groups={
+ Learn:{'User Guide':guide,'Keyboard shortcuts':()=>shortcutHelp(true)},
+ Design:{Stencils:stencils,'Frames & lanes':()=>$('frameTool').click(),'Compare & history':compare,'Review component':chosen()?()=>record(chosen()):null,'Failure simulation':chosen()?()=>simulate(chosen()):null},
+ Analyze:{'Component inventory':inventory44,'Architecture validation':reviewDashboard44,Dependencies:dependencies44,'Explain & review':()=>output('Architecture report',report(),'architecture.md'),'Inventory & costs':()=>output('Cost worksheet',report().split('## Inventory and traceability')[1].split('## Data flows')[0],'costs.txt'),'Kubernetes topology':topology,'Local review room':room},
+ Motion:{'Motion timeline':timelineEditor45,'Present diagram':()=>$('present').click(),'Export animated SVG':()=>downloadAnimated45('svg'),'Export animation HTML':()=>downloadAnimated45('html')},
+ Exchange:{'Import text or XML':exchange,Mermaid:()=>output('Mermaid',mermaid(),'graph.mmd'),'draw.io':()=>sendFile(drawio(),'diagram.drawio'),Scaffolds:scaffolds,'Print / PDF':printBoard},
+ Workspace:{'Locked objects':locksDesk49,Layers:manager41,Settings:options4,'Privacy & saving':privacy44,'Licenses and notices':()=>window.open(new URL('THIRD-PARTY-NOTICES.txt',document.baseURI),'_blank','noopener,noreferrer')}
+ };
+ const r=$('studio').getBoundingClientRect();showMenu4(r.left,r.bottom+6,Object.fromEntries(Object.entries(groups).map(([key,group])=>[key+' >',()=>showMenu4(r.left,r.bottom+6,{'< Workbench':workbench50,...group},key)])),'Workbench',r);hoverMenus41(groups);
+}
+function hoverTop50(b,fn){
+ let wait,leave;const clear=()=>{clearTimeout(wait);clearTimeout(leave)};
+ b.onclick=()=>{clear();fn()};
+ b.addEventListener('pointerenter',e=>{if(e.pointerType!=='mouse')return;clear();wait=setTimeout(fn,120)});
+ b.addEventListener('pointerleave',e=>{if(e.pointerType!=='mouse')return;clearTimeout(wait);leave=setTimeout(()=>{if(!menu4.matches(':hover')&&!child41.matches(':hover')&&!b.matches(':hover')){menu4.hidden=true;close41()}},420)});
+ for(const el of [menu4,child41])el.addEventListener('pointerenter',clear);
+}
+hoverTop50($('studio'),workbench50);hoverTop50($('prefs4'),()=>top4());
+function placeCanvas50(kind,x,y,o={}){
+ commit();const n=addItem(kind,x,y,o);setTool('select');return n
+}
+// Existing shape buttons now support native drag-and-drop anywhere on canvas.
+for(const b of document.querySelectorAll('[data-shape]')){
+ b.draggable=true;b.addEventListener('dragstart',e=>{e.dataTransfer.effectAllowed='copy';e.dataTransfer.setData('application/x-shape50',b.dataset.shape)})
+}
+for(const b of quick.querySelectorAll('button')){if(!b.title||!['rectangle','ellipse','diamond','rounded','hexagon','parallelogram'].includes(b.title))continue;b.draggable=true;b.addEventListener('dragstart',e=>{e.dataTransfer.effectAllowed='copy';e.dataTransfer.setData('application/x-shape50',b.title)})}
+canvas.addEventListener('dragover',e=>{if(e.dataTransfer?.types.includes('application/x-shape50')){e.preventDefault();e.dataTransfer.dropEffect='copy'}},true);
+canvas.addEventListener('drop',e=>{const shape=e.dataTransfer?.getData('application/x-shape50');if(!['rectangle','rounded','ellipse','diamond','hexagon','parallelogram','cylinder','cloud'].includes(shape))return;e.preventDefault();e.stopImmediatePropagation();canvas.classList.remove('drop-target');const p=canvasPoint(e.clientX,e.clientY);placeCanvas50('shape',p[0]-85,p[1]-50,{shape,label:shape[0].toUpperCase()+shape.slice(1)});quick.hidden=true;status('Shape dropped. Overlapping objects are allowed.')},true);
+// Hover cursor reflects active mode even when another object is being hovered.
+function cursor50(){canvas.dataset.tool50=place?'place':tool;canvas.classList.toggle('drag50',!!drag||!!panning||!!gesture49)}
+const oldTool50=setTool;setTool=function(t){const q=oldTool50(t);cursor50();return q};
+document.addEventListener('pointermove',cursor50,true);document.addEventListener('pointerup',()=>requestAnimationFrame(cursor50),true);
+document.addEventListener('pointerdown',e=>{
+ if(e.button!==0||!canvas.contains(e.target)||document.querySelector('dialog[open]')||space||document.body.classList.contains('presenting')||e.target.closest('button,input,select,textarea,[contenteditable]'))return
+ if(!['text','sticky'].includes(tool)||place)return;
+ e.preventDefault();e.stopImmediatePropagation();const [x,y]=canvasPoint(e.clientX,e.clientY),kind=tool,n=placeCanvas50(kind,x,y,kind==='text'?{text:'Text'}:{});
+ requestAnimationFrame(()=>inlineLabel(n));
+},true);
+const oldInline50=inlineLabel;
+inlineLabel=function(n){
+ if(!n||locked41(n))return;const field=['comment','text','sticky','notepad'].includes(n.kind)?'text':'label';
+ if(n.kind==='comment'||n.kind==='pin'||n.kind==='notepad'||n.kind==='table')return oldInline50(n);
+ if($('inline50'))$('inline50').remove();
+ const wrap=make50('section','inline50');wrap.id='inline50';wrap.setAttribute('role','group');wrap.setAttribute('aria-label','Edit selected element');const label=make50('label','',n.kind==='text'?'Edit text':n.kind==='sticky'?'Edit note':'Edit label'),input=make50('textarea');input.rows=n.kind==='sticky'?3:2;input.maxLength=5000;input.value=n[field]||'';input.id='inline';input.setAttribute('aria-label','Label');label.htmlFor='inline';
+ const apply=make50('button','apply50','Apply'),cancel=make50('button','','Cancel');const actions=make50('div','inlineActions50');actions.append(apply,cancel);wrap.append(label,input,actions);document.body.append(wrap);
+ function close(save){if(save&&input.value!==n[field]&&getItem(n.id)===n&&!locked41(n)){commit();n[field]=input.value;render()}wrap.remove()}
+ apply.onclick=()=>close(true);cancel.onclick=()=>close(false);wrap.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();close(false)}if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();close(true)}});
+ input.focus();input.select();
+};
+function editKeys50(e){
+ if(e.target.closest?.('input,textarea,select,[contenteditable]')||document.querySelector('dialog[open]')||document.body.classList.contains('presenting'))return;
+ const mod=e.ctrlKey||e.metaKey,k=e.key.toLowerCase();let fn;
+ if(mod){fn=({c:()=>clipboard50('copy'),x:()=>clipboard50('cut'),g:()=>group50(e.shiftKey),b:e.shiftKey?null:()=>formatToggle50('bold'),i:()=>formatToggle50('italic'),u:()=>formatToggle50('underline'),z:e.shiftKey?redo:undo,y:redo,o:()=>$('loadDiagram').click(),n:()=>$('newDiagram').click(),s:()=>$(e.shiftKey?'saveAs44':'saveDiagram')?.click()})[k]}
+ if(!fn)return;e.preventDefault();e.stopImmediatePropagation();fn();
+}
+function formatToggle50(field){const a=targets4().filter(n=>!locked41(n));if(!a.length)return;commit();const on=!a.every(n=>n[field]);for(const n of a)n[field]=on;render()}
+document.addEventListener('keydown',editKeys50,true);
+document.addEventListener('paste',e=>{
+ if(e.target.closest?.('input,textarea,select,[contenteditable]')||document.querySelector('dialog[open]')||document.body.classList.contains('presenting'))return;
+ if([...e.clipboardData?.files||[]].some(f=>f.type.startsWith('image/')))return;
+ const text=e.clipboardData?.getData('text/plain')||'';
+ if(text.startsWith('DiagramMint selection\n')){try{const payload=JSON.parse(text.slice(22));if(validFile(payload)){e.preventDefault();e.stopImmediatePropagation();clipboard50('paste',payload);return}}catch{}}
+ if(text){e.preventDefault();e.stopImmediatePropagation();const [x,y]=lastCanvas50||canvasPoint(innerWidth/2,innerHeight/2);placeCanvas50('text',x,y,{text:text.slice(0,5000)});return}
+ e.preventDefault();e.stopImmediatePropagation();clipboard50('paste');
+},true);
+// Settings groups and clear checkbox labels.
+options4=function(){
+ sheet('Settings');content.classList.add('settings50');
+ for(const [title,entries] of [['Appearance',{dark:'Dark theme',contrast:'High contrast'}],['Canvas controls',{pause:'Pause motion',toolbar:'Hide contextual toolbar',intersect:'Select intersecting objects',snap:'Snap to grid'}],['Saving',{manual:'Disable browser recovery'}]]){
+ const sec=make50('section','settingsGroup50'),h=make50('h3','',title);sec.append(h);
+ for(const [k,name] of Object.entries(entries)){const lab=make50('label','settingsRow50'),span=make50('span','',name),input=make50('input');input.type='checkbox';input.checked=k==='snap'?$('snapGrid').checked:!!prefs[k];input.onchange=()=>{if(k==='snap'){$('snapGrid').checked=input.checked;prefs.snap=input.checked;apply4()}else toggle4(k);save()};lab.append(span,input);sec.append(lab)}
+ content.append(sec)
+ }
+ action('Reset preferences',()=>{prefs={snap:true};apply4();save();options4()})
+};
+const oldOrganize50=organizeInspector42;
+organizeInspector42=function(kind){
+ oldOrganize50(kind);
+ const items=targets4(),obj=items[0];
+ if(items.length){
+ const details=make50('details','inspectSection42 align50');details.open=true;details.append(make50('summary','','Align & distribute'));const body=make50('div','inspectBody42 alignGrid50');
+ for(const cmd of ['Left','Center','Right','Top','Middle','Bottom','Distribute horizontal','Distribute vertical']){const b=action(cmd,()=>arrange43(cmd),body);b.disabled=cmd.startsWith('Distribute')&&items.length<3}
+ const gb=action('Group',()=>group50(),body);gb.disabled=items.length<2;const ub=action('Ungroup',()=>group50(true),body);ub.disabled=!items.some(n=>n.group);
+ body.append(make50('p','alignHint50',items.length===1?'Align to containing frame, or visible canvas.':'Align to selection bounds. Distribute needs 3 objects.'));
+ details.append(body);format4.append(details);
+ if(obj.kind!=='pin'){const section=make50('details','inspectSection42');section.append(make50('summary','','Paint fill'));const body=make50('div','inspectBody42');palette50(body,fillObjects50,obj.tint||obj.fill);section.append(body);format4.append(section)}
+ }
+};
+const inspectBefore50=syncFormat;syncFormat=function(){inspectBefore50();extendArrowInspector52();const details=[...format4.querySelectorAll('details')];for(const d of details)d.dataset.section50=d.querySelector('summary')?.textContent||'';
+ if(details.length>1){const nav=make50('nav','inspectNav50');nav.setAttribute('aria-label','Jump to inspector section');const groups=[['All',()=>true],['Style',d=>/Style|Paint fill/.test(d.dataset.section50)],['Text',d=>/Text/.test(d.dataset.section50)],['Arrange',d=>/Arrange|Align/.test(d.dataset.section50)],['Motion',d=>/Motion/.test(d.dataset.section50)],['Organize',d=>/Organization|workspace/.test(d.dataset.section50)]];for(const [label,match] of groups){if(!details.some(match))continue;const b=action(label,()=>{for(const q of nav.children)q.setAttribute('aria-pressed',String(q===b));for(const d of details)d.open=match(d);const first=details.find(match);if(label!=='All')first?.scrollIntoView({block:'nearest'})},nav);b.setAttribute('aria-pressed',String(label==='All'))}format4.querySelector('h3')?.after(nav)}};
+const insHeader50=ins.querySelector('.drawer-heading');insHeader50.querySelector('strong').textContent='Inspector';
+const railIcons50={icons4:'M4 3h7v7H4zM14 3h6v6h-6zM4 14h7v7H4zM17 13l5 8h-10z',temps4:'M3 4h18v16H3zM3 10h18M11 10v10',frameTool:'M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6M8 8h8v8H8z',libraryToggle:'M3 4h5v16H3zM10 4h4v16h-4zM16 5l4-1 3 15-4 1z'};
+Object.assign(icons,railIcons50);for(const [id,text] of [['icons4','Icon library'],['temps4','Browse templates'],['frameTool','Frame / swimlanes'],['libraryToggle','Component library']])icon($(id),id,text);
+function labelRail50(){
+ for(const b of dock.querySelectorAll('button')){if(b.id==='railCollapse'||b.querySelector('.railLabel50'))continue;const text=b.title||b.getAttribute('aria-label')||b.dataset.tool||b.id;if(!text)continue;b.append(make50('span','railLabel50',text))}
+}
+const railToggle=$('railCollapse');railToggle.onclick=()=>{dock.classList.toggle('expanded50');railToggle.setAttribute('aria-expanded',String(dock.classList.contains('expanded50')));railToggle.textContent=dock.classList.contains('expanded50')?'‹':'›'};
+railToggle.setAttribute('aria-label','Show or hide tool names');railToggle.setAttribute('aria-expanded','false');railToggle.textContent='›';dock.classList.remove('compact');
+const aiRail50=make50('div','railAI50');aiRail50.id='aiRailSection50';document.body.append(aiRail50);aiRail50.append(railAI);icon(railAI,'spark41','Mint AI Assist');
+railAI.append(make50('span','','Mint AI'));
+const history50=$('history');document.body.append(history50);history50.setAttribute('aria-label','Edit history');labelRail50();
+new MutationObserver(labelRail50).observe(dock,{childList:true,subtree:false});
+const assistantBtn=$('assist');assistantBtn.title='Mint AI Assist';assistantBtn.setAttribute('aria-label','Mint AI Assist');
+const aSpan=assistantBtn.querySelector('span');if(aSpan)aSpan.textContent='Mint AI Assist';
+// Editable board emoji stored with the .arch, separate from title.
+const emoji50=make50('button','boardEmoji50','◇');emoji50.type='button';emoji50.id='emoji50';emoji50.title='Change board emoji';emoji50.setAttribute('aria-label',emoji50.title);$('diagramName').before(emoji50);
+const emojiList50=['◇','🏗️','🧩','🖥️','☁️','⚡','🔐','📊','🎯','🌐','🗺️','🔗','📌','🧠','📝'];
+emoji50.onclick=()=>{const r=emoji50.getBoundingClientRect();showMenu4(r.left,r.bottom+6,Object.fromEntries(emojiList50.map(x=>[x,()=>{commit();model.emoji50=x;render()}])),'Board icon',r)};
+const syncBefore50=syncBoard;syncBoard=function(){syncBefore50();emoji50.textContent=model.emoji50||'◇';history50.querySelector('#undoBtn').disabled=!undoStack.length;history50.querySelector('#redoBtn').disabled=!redoStack.length};
+$('prefs4').querySelector('path')?.setAttribute('d',icons.menu);$('prefs4').title='Workspace menu';$('prefs4').setAttribute('aria-label','Workspace menu');
+// Native dialog hide/restore uses .close() only on explicit close, preserving pending UI when minimized.
+const parkedClose50=new WeakSet();
+const taskbar50=make50('aside','taskbar50');taskbar50.id='taskbar50';taskbar50.setAttribute('aria-label','Minimized panels');document.body.append(taskbar50);const parked50=new Map();
+function parkWindow50(d,title){
+ if(!d.open||parked50.has(d))return;
+ if(d===dialog&&busy44){status('Finish or cancel the active AI request before minimizing.');return}
+ // Close triggers old handlers, so use non-modal hide via removeAttribute; DOM content remains.
+ parkedClose50.add(d);d.dataset.parked50='true';d.close();d.classList.remove('maximized50');
+ const entry=make50('div','parked50'),restore=make50('button','',title),close=make50('button','','×');close.title='Close '+title;close.setAttribute('aria-label',close.title);
+ restore.onclick=()=>{entry.remove();parked50.delete(d);delete d.dataset.parked50;if(!d.open)d.showModal()};
+ close.onclick=()=>{entry.remove();parked50.delete(d);delete d.dataset.parked50;if(!d.open)d.showModal();d.close()};
+ entry.append(restore,close);taskbar50.append(entry);parked50.set(d,entry);status(title+' minimized. Restore from bottom-left.');
+}
+function decorateWindow50(d,header,close,titleFn){
+ if(!header||!close||header.querySelector('.windowControls50'))return;
+ d.addEventListener('close',e=>{if(parkedClose50.has(d)){parkedClose50.delete(d);e.stopImmediatePropagation()}},true);
+ const cluster=make50('div','windowControls50');const min=make50('button','winMin50','−'),max=make50('button','winMax50','□');min.type=max.type='button';min.title='Minimize';max.title='Maximize / restore';min.setAttribute('aria-label',min.title);max.setAttribute('aria-label',max.title);
+ min.onclick=()=>parkWindow50(d,titleFn());max.onclick=()=>{d.classList.toggle('maximized50');max.textContent=d.classList.contains('maximized50')?'❐':'□';max.setAttribute('aria-pressed',String(d.classList.contains('maximized50')))};
+ close.textContent='×';close.classList.add('winClose50');cluster.append(min,max,close);header.append(cluster);
+}
+const oldSheet50=sheet;sheet=function(title,html=''){const parked=parked50.get(desk);if(parked){parked.remove();parked50.delete(desk);delete desk.dataset.parked50}oldSheet50(title,html)};
+decorateWindow50(desk,desk.querySelector('header'),$('closeDesk'),()=>$('heading').textContent||'Workbench');
+decorateWindow50(dialog,aiHeader46,$('dismiss'),()=> 'Mint AI Assist');
+const assistOpen50=$('assist').onclick;$('assist').onclick=()=>{if(parked50.has(dialog)){parked50.get(dialog).querySelector('button')?.click();return}assistOpen50()};
+const known50=$('boards');if(known50){const heading=make50('header','windowHead50');const name=known50.querySelector('h1');if(name)heading.append(name);known50.prepend(heading);decorateWindow50(known50,heading,$('closeBoards'),()=> 'Local boards')}
+for(const id of ['libraryClose','inspectorClose','packClose4']){const b=$(id);if(b){b.title='Close panel';b.setAttribute('aria-label','Close panel')}}
+const shortcutPanel=$('shortcutHelp');shortcutPanel.replaceChildren(make50('header','shortcutHead50','Keyboard shortcuts'));const shortcutClose=action('×',()=>shortcutHelp(false),shortcutPanel.firstChild);shortcutClose.id='shortcutClose';shortcutClose.setAttribute('aria-label','Close shortcuts');
+for(const [group,rows] of [['File & history',[['Ctrl+S','Save .arch'],['Ctrl+Shift+S','Save As'],['Ctrl+O','Open file'],['Ctrl+N','New board'],['Ctrl+Z','Undo'],['Ctrl+Y / Ctrl+Shift+Z','Redo']]],['Edit',[['Ctrl+A','Select all'],['Ctrl+C / X / V','Copy / cut / paste'],['Ctrl+D','Duplicate'],['Ctrl+G / Shift+G','Group / ungroup (with Ctrl)'],['Ctrl+B / I / U','Bold / italic / underline'],['Del','Delete'],['Arrow / Shift+arrow','Nudge 1 / 10 units']]],['Canvas',[['1 / 2 / 3','Select / connect / sticky'],['T / D / G','Text / draw / pan'],['Space + drag','Pan'],['F / + / − / 0','Fit / zoom / reset'],['Shift+L / I','Library / inspector'],['Shift+F10','Context menu'],['Ctrl+K','User guide'],['Esc','Cancel / clear']]]]){
+ const h=make50('strong','shortcutGroup50',group);shortcutPanel.append(h);for(const [k,d] of rows){const row=make50('div','shortcutRow50');row.append(make50('kbd','',k),make50('span','',d));shortcutPanel.append(row)}
+}
+document.title='DiagramMint – Architecture Studio v4.6.0';
+
+const boardIdentity50=make50('div','boardIdentity50');boardIdentity50.id='boardIdentity50';boardIdentity50.setAttribute('aria-label','Board identity and workspace menu');
+document.body.append(boardIdentity50);boardIdentity50.append(emoji50,$('diagramName'),$('saved'),$('prefs4'));
+const paintBefore50=decorate;decorate=function(el,n){paintBefore50(el,n);if(n.filled50&&n.fill&&!polygons[n.shape]&&!(n.iconOnly&&!n.src)){el.style.setProperty('background',n.fill,'important');if(n.kind==='text')el.style.setProperty('border-radius','4px','important')}};
+const vectorBefore50=svgObject4;svgObject4=function(n,fn){const out=vectorBefore50(n,fn);if(!n.filled50||!['text','image'].includes(n.kind)&&!(n.kind==='node'&&n.iconOnly&&n.src))return out;return '<g><rect x="'+n.x+'" y="'+n.y+'" width="'+n.width+'" height="'+n.height+'" fill="'+esc(n.fill)+'" rx="4"/>'+out+'</g>'};
+function panelWindow50(panel,close,title,heading){
+ if(!panel||!close||close.closest('.windowControls50'))return;
+ const row=heading||make50('header','windowHead50');
+ if(!heading){const existing=panel.querySelector('h2');row.append(existing||make50('strong','',title));panel.prepend(row)}
+ const group=make50('div','windowControls50');group.classList.add('panelControls50');
+ const min=make50('button','winMin50','−'),max=make50('button','winMax50','□');min.type=max.type='button';min.title='Minimize '+title;max.title='Maximize / restore '+title;min.setAttribute('aria-label',min.title);max.setAttribute('aria-label',max.title);
+ min.onclick=()=>{if(parked50.has(panel))return;const entry=make50('div','parked50'),restore=make50('button','',title),end=make50('button','','×');end.setAttribute('aria-label','Close '+title);const hidden=panel===pack4; if(hidden)panel.hidden=true;else panel.classList.add('is-collapsed');panel.classList.remove('maximized50');entry.append(restore,end);taskbar50.append(entry);parked50.set(panel,entry);restore.onclick=()=>{entry.remove();parked50.delete(panel);if(hidden)panel.hidden=false;else panel.classList.remove('is-collapsed')};end.onclick=()=>{entry.remove();parked50.delete(panel);if(hidden)panel.hidden=true;else panel.classList.add('is-collapsed')}};
+ max.onclick=()=>{panel.classList.toggle('maximized50');max.textContent=panel.classList.contains('maximized50')?'❐':'□';max.setAttribute('aria-pressed',String(panel.classList.contains('maximized50')))};
+ close.textContent='×';close.classList.add('winClose50');group.append(min,max,close);row.append(group)
+}
+panelWindow50(side,$('libraryClose'),'Component library',side.querySelector('.drawer-heading'));
+panelWindow50(ins,$('inspectorClose'),'Inspector',ins.querySelector('.drawer-heading'));
+new MutationObserver(()=>{const b=pack4.querySelector('#packClose4,#officialClose48,#dismiss41,[data-close-assets50]');if(b&&!b.closest('.windowControls50'))panelWindow50(pack4,b,pack4.querySelector('h2')?.textContent||'Library',pack4.querySelector('.assetHeader50'))}).observe(pack4,{childList:true,subtree:true});
+
+// Touch long-press mirrors the desktop context menu, with a movement threshold.
+let longPress50=null,longConsumed50=null;
+function clearLong50(){if(longPress50){clearTimeout(longPress50.timer);longPress50=null}}
+document.addEventListener('pointerdown',e=>{longConsumed50=null;if(e.pointerType!=='touch'||e.button!==0||tool!=='select'||!canvas.contains(e.target)||e.target.closest('textarea,input,button,[data-port],[data-resize]'))return;const el=e.target.closest('[data-id]'),n=el&&getItem(el.dataset.id);if(!n||locked41(n))return;clearLong50();const p={x:e.clientX,y:e.clientY,id:e.pointerId};p.timer=setTimeout(()=>{if(longPress50!==p)return;longPress50=null;if(drag?.saved)return;drag=null;longConsumed50={x:p.x,y:p.y,id:p.id,until:Date.now()+1200};selectItem(n.id,false,true);contextual4(p.x,p.y)},520);longPress50=p},true);
+document.addEventListener('pointermove',e=>{if(longPress50&&e.pointerId===longPress50.id&&Math.hypot(e.clientX-longPress50.x,e.clientY-longPress50.y)>9)clearLong50()},true);
+for(const k of ['pointerup','pointercancel'])document.addEventListener(k,e=>{if(longPress50?.id===e.pointerId)clearLong50();if(longConsumed50?.id===e.pointerId){e.preventDefault();e.stopImmediatePropagation();drag=null;marquee=null;box.hidden=true;touches.delete(e.pointerId);pinch=panning=null}},true);
+document.addEventListener('click',e=>{if(longConsumed50&&Date.now()<longConsumed50.until&&Math.hypot(e.clientX-longConsumed50.x,e.clientY-longConsumed50.y)<24){e.preventDefault();e.stopImmediatePropagation();longConsumed50=null}},true);
+
+document.addEventListener('contextmenu',e=>{if(longConsumed50&&Date.now()<longConsumed50.until){e.preventDefault();e.stopImmediatePropagation()}},true);
+
+const credit50=$('developerCredit47');if(credit50)credit50.textContent='Developed by Abhinay | v4.6.0';
+
+
+// v4.6 local object tools: anchored discussion, notepad, mind map, spreadsheet and laser.
+const obj50=(tag,cls,text)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(text!=null)el.textContent=String(text);return el};
+const clean50=(v,max=5000)=>String(v??'').replace(/[^\t\n\r\x20-\uFFFF]/g,'').slice(0,max);
+const isThread50=n=>['comment','pin'].includes(n?.kind);
+const isNote50=n=>n?.kind==='text'&&n.type==='notepad50';
+const isTable50=n=>n?.kind==='shape'&&n.type==='table50';
+const validRows50=rows=>Array.isArray(rows)&&rows.length>=1&&rows.length<=80&&rows.every(r=>Array.isArray(r)&&r.length===rows[0].length&&r.length>=1&&r.length<=20&&r.every(x=>typeof x==='string'&&x.length<=500))&&JSON.stringify(rows).length<=150000;
+const validThread50=a=>Array.isArray(a)&&a.length<=60&&a.every(m=>m&&Object.keys(m).length===3&&typeof m.author==='string'&&m.author.length>0&&m.author.length<=80&&typeof m.text==='string'&&m.text.length>0&&m.text.length<=1000&&typeof m.at==='string'&&m.at.length<=40&&Number.isFinite(Date.parse(m.at)));
+const baseValid50=validFile;
+validFile=function(m,child=false){
+ if(!m||typeof m!=='object'||Array.isArray(m)||!Array.isArray(m.items))return baseValid50(m,child);
+ const checked=m.items.map(n=>{
+  if(!n||typeof n!=='object')return n;
+  const hasTable=Object.hasOwn(n,'table50'),hasThread=Object.hasOwn(n,'thread50');
+  if(hasTable&&(!isTable50(n)||!validRows50(n.table50))||hasThread&&(!isThread50(n)||!validThread50(n.thread50)))return null;
+  if(isTable50(n)&&!hasTable)return null;
+  if(!hasTable&&!hasThread)return n;
+  const {table50,thread50,...rest}=n;return rest;
+ });
+ if(checked.some(n=>n===null))return false;
+ return baseValid50({...m,items:checked},child);
+};
+let localAuthor50='Guest';
+try{localAuthor50=clean50(localStorage.getItem('portfolio.archforge.author50')||'Guest',80).trim()||'Guest'}catch{}
+function name50(v){localAuthor50=clean50(v,80).trim()||'Guest';try{localStorage.setItem('portfolio.archforge.author50',localAuthor50)}catch{}return localAuthor50}
+function initial50(v){return [...String(v||'Guest').trim()][0]?.toUpperCase()||'G'}
+function message50(text){return {author:localAuthor50,at:new Date().toISOString(),text:clean50(text,1000).trim()}}
+function thread50(n){return n.thread50||((n.text&&n.text!=='Comment')?[{author:clean50(n.owner||'Guest',80)||'Guest',at:'1970-01-01T00:00:00.000Z',text:clean50(n.text,1000)}]:[])}
+const pop50=obj50('section','commentPop50');pop50.id='commentPop50';pop50.hidden=true;pop50.setAttribute('aria-label','Local comment thread');document.body.append(pop50);
+const commentLine50=obj50('div','commentLine50');commentLine50.hidden=true;commentLine50.setAttribute('aria-hidden','true');document.body.append(commentLine50);
+let openComment50=null;
+function closeComment50(){openComment50=null;pop50.hidden=true;commentLine50.hidden=true;pop50.replaceChildren()}
+function placeComment50(){
+ const n=getItem(openComment50);if(!n||!visible(n)||!isThread50(n)||document.body.classList.contains('presenting')){closeComment50();return}
+ const el=nodesEl.querySelector('[data-id="'+CSS.escape(n.id)+'"]');if(!el){closeComment50();return}
+ const r=el.getBoundingClientRect(),gap=13,pw=pop50.offsetWidth||330,ph=pop50.offsetHeight||260;
+ const right=r.right+gap+pw<=innerWidth-8,below=r.bottom+gap+ph<=innerHeight-8;
+ let x=right?r.right+gap:r.left-pw-gap,y=r.top+r.height/2-20;
+ if(innerWidth<560){x=clamp(r.left,8,Math.max(8,innerWidth-pw-8));y=below?r.bottom+gap:r.top-ph-gap;pop50.dataset.arrow=below?'top':'bottom'}else pop50.dataset.arrow=right?'left':'right';
+ pop50.style.left=clamp(x,8,Math.max(8,innerWidth-pw-8))+'px';pop50.style.top=clamp(y,8,Math.max(8,innerHeight-ph-8))+'px';
+ const q=pop50.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,ex=clamp(cx,q.left,q.right),ey=clamp(cy,q.top+8,q.bottom-8),dist=Math.hypot(ex-cx,ey-cy);commentLine50.hidden=dist<3;Object.assign(commentLine50.style,{left:cx+'px',top:cy+'px',width:dist+'px',transform:'rotate('+Math.atan2(ey-cy,ex-cx)+'rad)'});
+ pop50.style.setProperty('--tail50',clamp(r.top+r.height/2-pop50.getBoundingClientRect().top,12,Math.max(12,ph-12))+'px');
+}
+function showComment50(n){
+ if(!n||!isThread50(n))return;
+ openComment50=n.id;pop50.replaceChildren();pop50.hidden=false;
+ const head=obj50('header','threadHead50'),avatar=obj50('span','avatar50',initial50(thread50(n)[0]?.author||n.owner||localAuthor50)),title=obj50('strong','',n.kind==='pin'?'Pin thread':'Comment thread'),close=obj50('button','','×');close.type='button';close.setAttribute('aria-label','Close comment');close.onclick=closeComment50;head.append(avatar,title,close);
+ const hint=obj50('p','threadHint50','Local board only • replies are stored in this .arch file, not shared live.');
+ const nameRow=obj50('label','threadName50','Posting as '),name=obj50('input');name.setAttribute('aria-label','Your display name');name.maxLength=80;name.value=localAuthor50;name.onchange=()=>name50(name.value);nameRow.append(name);
+ const list=obj50('div','threadList50');const entries=thread50(n);
+ if(!entries.length)list.append(obj50('p','threadHint50','Add the first comment at this point.'));
+ for(const m of entries){const row=obj50('article','threadMessage50'),badge=obj50('span','avatar50',initial50(m.author)),meta=obj50('div','threadMeta50');meta.append(obj50('strong','',m.author),obj50('time','',m.at.startsWith('1970-01-01')?'Earlier comment (time unavailable)':new Date(m.at).toLocaleString()),obj50('p','',m.text));row.append(badge,meta);list.append(row)}
+ const draft=obj50('textarea','');draft.placeholder='Write a comment or reply…';draft.setAttribute('aria-label','Comment or reply');draft.maxLength=1000;draft.rows=3;
+ const post=obj50('button','threadPost50',entries.length?'Post reply':'Post comment');post.type='button';post.disabled=locked41(n)||entries.length>=60;
+ post.onclick=()=>{const text=clean50(draft.value,1000).trim();if(!text)return;name50(name.value);const fresh=getItem(n.id);if(!fresh||locked41(fresh))return;const old=thread50(fresh);if(old.length>=60)return;commit();fresh.thread50=[...old,message50(text)];fresh.owner=fresh.thread50[0].author;fresh.text=fresh.thread50[0].text;render();showComment50(fresh);list.scrollTop=list.scrollHeight;status('Comment saved to this local board.')};
+ pop50.append(head,hint,nameRow,list,draft,post);placeComment50();
+}
+function addThread50(kind,p){
+ commit();const n={id:uid(),kind,type:'app',label:kind==='pin'?'Pin':'Comment',text:'',owner:localAuthor50,thread50:[],x:p[0]-18,y:p[1]-18,width:36,height:36,z:Math.max(10,...stack41().map(q=>(q.z||0)+1)),fill:'#e7f8f2',stroke:'#168770',layer:model.active||'Architecture'};
+ model.items.push(n);clearSelection();selected.add(n.id);setTool('select');render();showComment50(n);pop50.querySelector('textarea')?.focus();return n;
+}
+document.addEventListener('pointerdown',e=>{
+ if(e.button!==0||!canvas.contains(e.target)||document.body.classList.contains('presenting')||!['comment','pin'].includes(tool))return;
+ e.preventDefault();e.stopImmediatePropagation();addThread50(tool,canvasPoint(e.clientX,e.clientY));
+},true);
+document.addEventListener('pointerdown',e=>{if(openComment50&&!pop50.contains(e.target)&&!e.target.closest('.commentBadge50')&&tool!=='comment'&&tool!=='pin')closeComment50()},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&openComment50){e.preventDefault();e.stopImmediatePropagation();closeComment50()}},true);
+function add50(item,p=canvasPoint(innerWidth/2,innerHeight/2)){
+ const n={id:uid(),kind:'shape',shape:'rounded',type:'app',label:'Object',text:'',owner:'',description:'',x:p[0],y:p[1],width:180,height:90,z:Math.max(10,...stack41().map(q=>(q.z||0)+1)),fill:'#f5fbf9',stroke:'#659f92',layer:model.active||'Architecture',rotation:0,...item};model.items.push(n);return n;
+}
+function editNote50(n){
+ sheet('Notepad • '+(n.label||'Untitled note'),'<p>Local editable document. Indentation and alignment are retained in the board.</p>');
+ const title=obj50('input','');title.value=n.label||'Notepad';title.maxLength=160;title.setAttribute('aria-label','Notepad title');
+ const bar=obj50('div','notepadBar50'),area=obj50('textarea','notepadInput50',n.text||'');area.maxLength=5000;area.rows=13;area.setAttribute('aria-label','Notepad content');
+ const align=obj50('select');align.setAttribute('aria-label','Text alignment');for(const x of ['left','center','right'])align.add(new Option(x,x));align.value=n.align||'left';area.style.textAlign=align.value;align.onchange=()=>area.style.textAlign=align.value;
+ function indent(delta){const start=area.selectionStart,end=area.selectionEnd,v=area.value,from=v.lastIndexOf('\n',Math.max(0,start-1))+1,seg=v.slice(from,end),next=seg.split('\n').map(l=>delta>0?'    '+l:l.replace(/^( {1,4}|\t)/,'')).join('\n');area.setRangeText(next,from,end,'select');area.focus()}
+ const inBtn=action('Indent',()=>indent(1),bar),outBtn=action('Outdent',()=>indent(-1),bar);inBtn.type=outBtn.type='button';bar.append(align);
+ area.onkeydown=e=>{if(e.key==='Tab'){e.preventDefault();if(e.shiftKey)indent(-1);else if(area.selectionStart!==area.selectionEnd)indent(1);else area.setRangeText('    ',area.selectionStart,area.selectionEnd,'end')}};
+ content.append(title,bar,area);action('Save note',()=>{const fresh=getItem(n.id);if(!fresh||locked41(fresh))return;commit();fresh.label=clean50(title.value,160).trim()||'Notepad';fresh.text=clean50(area.value,5000);fresh.align=align.value;desk.close();render();status('Notepad updated.')});area.focus();
+}
+function noteDesk50(){commit();const p=canvasPoint(innerWidth/2,innerHeight/2),n=add50({kind:'text',shape:null,type:'notepad50',label:'Notepad',text:'Start typing here…',width:340,height:240,align:'left',fill:'#fffef5',stroke:'#b9ae79'},[p[0]-170,p[1]-120]);clearSelection();selected.add(n.id);render();editNote50(n)}
+function csv50(source){
+ const raw=String(source||'').replace(/^\uFEFF/,'');if(raw.length>2000000)throw Error('CSV is too large.');
+ const result=[];let row=[],field='',quote=false,started=false;
+ for(let i=0;i<=raw.length;i++){const c=raw[i];if(quote){if(c===undefined)throw Error('Unclosed quoted CSV field.');if(c==='"'){if(raw[i+1]==='"'){field+='"';i++}else quote=false}else field+=c;continue}
+  if(c==='"'&&!started){quote=true;started=true;continue}if(c===','||c==='\n'||c==='\r'||c===undefined){if(c===undefined&&!started&&!row.length&&!field)break;row.push(clean50(field,500));field='';started=false;if(row.length>20)throw Error('Maximum 20 columns.');if(c!==','){result.push(row);row=[];if(result.length>80)throw Error('Maximum 80 rows.');if(c==='\r'&&raw[i+1]==='\n')i++}}else{field+=c;started=true}}
+ if(!result.length)throw Error('No spreadsheet cells found.');
+ const cols=Math.max(...result.map(r=>r.length));return result.map(r=>Array.from({length:cols},(_,i)=>r[i]||''));
+}
+function xml50(raw){if(/<!DOCTYPE|<!ENTITY/i.test(raw))throw Error('Unsafe XML document.');const x=new DOMParser().parseFromString(raw,'application/xml');if(x.querySelector('parsererror'))throw Error('Invalid spreadsheet XML.');return x}
+const tags50=(el,name)=>[...el.getElementsByTagNameNS('*',name)];
+async function unzip50(file){
+ const bytes=new Uint8Array(await file.arrayBuffer()),d=new DataView(bytes.buffer),size=bytes.length;if(size>8*1024*1024||size<22)throw Error('Choose an .xlsx file under 8 MB.');
+ let end=-1;for(let i=size-22;i>=Math.max(0,size-65557);i--)if(d.getUint32(i,true)===0x06054b50&&i+22+d.getUint16(i+20,true)===size){end=i;break}
+ if(end<0||d.getUint16(end+4,true)||d.getUint16(end+6,true))throw Error('Invalid or split XLSX archive.');
+ const count=d.getUint16(end+10,true),off=d.getUint32(end+16,true),length=d.getUint32(end+12,true);if(!count||count>1500||off+length>end)throw Error('Invalid XLSX archive.');
+ const records=new Map(),decoder=new TextDecoder('utf-8',{fatal:true});let pos=off,total=0;
+ for(let i=0;i<count;i++){if(pos+46>off+length||d.getUint32(pos,true)!==0x02014b50)throw Error('Invalid XLSX entry.');
+ const flags=d.getUint16(pos+8,true),method=d.getUint16(pos+10,true),compressed=d.getUint32(pos+20,true),plain=d.getUint32(pos+24,true),nl=d.getUint16(pos+28,true),xl=d.getUint16(pos+30,true),cl=d.getUint16(pos+32,true),local=d.getUint32(pos+42,true);
+ if(pos+46+nl+xl+cl>off+length||local+30>off||plain>12*1024*1024||flags&1||![0,8].includes(method))throw Error('Unsupported or oversized XLSX entry.');
+ const name=decoder.decode(bytes.subarray(pos+46,pos+46+nl));if(name.includes('..')||name.includes('\\')||name.startsWith('/')||records.has(name))throw Error('Invalid XLSX path.');
+ total+=plain;if(total>48*1024*1024)throw Error('Expanded workbook exceeds 48 MB.');
+ records.set(name,{method,compressed,plain,local});pos+=46+nl+xl+cl}
+ return async name=>{
+ const item=records.get(name);if(!item)return '';
+ const {method,compressed,plain,local}=item;if(d.getUint32(local,true)!==0x04034b50)throw Error('Invalid XLSX local entry.');
+ const start=local+30+d.getUint16(local+26,true)+d.getUint16(local+28,true);if(start+compressed>off||plain>8*1024*1024)throw Error('Spreadsheet worksheet is too large.');
+ let value=bytes.subarray(start,start+compressed);
+ if(method===8){const reader=new Blob([value]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader(),parts=[];let len=0;try{for(;;){const r=await reader.read();if(r.done)break;len+=r.value.length;if(len>plain||len>8*1024*1024){await reader.cancel();throw Error('Expanded worksheet is too large.')}parts.push(r.value)}}finally{reader.releaseLock()}value=new Uint8Array(len);let at=0;for(const part of parts){value.set(part,at);at+=part.length}}
+ if(value.length!==plain)throw Error('Invalid XLSX expanded size.');return decoder.decode(value);
+ };
+}
+function sheetPath50(target){const v=String(target||'');if(!v||v.includes('..')||v.includes('\\')||v.includes(':')||v.startsWith('//'))throw Error('Unsupported Excel worksheet path.');const path=v.startsWith('/')?v.slice(1):'xl/'+v;if(!/^xl\/worksheets\/[\w .-]+\.xml$/.test(path))throw Error('Unsupported Excel worksheet path.');return path}
+async function xlsx50(file){
+ const read=await unzip50(file),book=xml50(await read('xl/workbook.xml')),rels=xml50(await read('xl/_rels/workbook.xml.rels')),sst=await read('xl/sharedStrings.xml');
+ const shared=sst?tags50(xml50(sst),'si').map(si=>clean50(tags50(si,'t').map(t=>t.textContent).join(''),500)):[];
+ if(shared.length>200000)throw Error('Shared string table too large.');
+ const relationships=new Map(tags50(rels,'Relationship').filter(r=>!r.getAttribute('TargetMode')&&/\/worksheet$/.test(r.getAttribute('Type')||'')).map(r=>[r.getAttribute('Id'),r.getAttribute('Target')]));
+ const sheets=tags50(book,'sheet').map(s=>({name:clean50(s.getAttribute('name'),80),target:relationships.get(s.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id')||s.getAttribute('r:id'))})).filter(s=>s.target);
+ if(!sheets.length||sheets.length>120)throw Error('No supported worksheet found.');
+ return {sheets,async read(index){const info=sheets[index];if(!info)throw Error('Choose a worksheet.');const x=xml50(await read(sheetPath50(info.target)));const rows=[];let width=1,formulaCount=0,lastRow=0;
+ for(const r of tags50(x,'row')){const ri=Number(r.getAttribute('r')||++lastRow);lastRow=ri;if(!Number.isInteger(ri)||ri<1)throw Error('Invalid row address.');const cells=tags50(r,'c');if(!cells.length)continue;
+ if(ri>80)throw Error('Maximum 80 rows; choose a smaller worksheet.');
+ let ci=0;for(const c of cells){const address=c.getAttribute('r')||'',m=address.match(/^([A-Z]+)(\d+)$/i);let col=ci++;if(m){col=0;for(const ch of m[1].toUpperCase())col=col*26+ch.charCodeAt(0)-64;col--;ci=col+1}
+ const v=tags50(c,'v')[0]?.textContent||'',formula=tags50(c,'f')[0],t=c.getAttribute('t');if(formula)formulaCount++;
+ let cell=t==='s'?shared[Number(v)]??'':t==='inlineStr'?tags50(c,'t').map(x=>x.textContent).join(''):t==='b'?(v==='1'?'TRUE':'FALSE'):v;
+ if(formula&&!v)cell='='+formula.textContent;
+ if(!cell&&!formula)continue;if(col<0||col>=20)throw Error('Maximum 20 columns; choose a smaller worksheet.');
+ if(!rows[ri-1])rows[ri-1]=[];rows[ri-1][col]=clean50(cell,500);width=Math.max(width,col+1)}}
+ if(!rows.length)throw Error('Worksheet contains no visible cell values.');
+ const grid=Array.from({length:rows.length},(_,r)=>Array.from({length:width},(_,c)=>rows[r]?.[c]||''));
+ if(!validRows50(grid))throw Error('Spreadsheet exceeds import limits.');
+ return {rows:grid,formulaCount};
+ }};
+}
+function spreadsheetGrid50(rows,editable=false){
+ const grid=obj50('table','spreadsheet50'),head=obj50('thead'),tr=obj50('tr');tr.append(obj50('th','','#'));
+ for(let i=0;i<rows[0].length;i++)tr.append(obj50('th','',String.fromCharCode(65+i)));head.append(tr);grid.append(head);
+ const body=obj50('tbody');rows.forEach((r,i)=>{const row=obj50('tr');row.append(obj50('th','',i+1));r.forEach((v,j)=>{const td=obj50('td');if(editable){const input=obj50('input');input.value=v;input.maxLength=500;input.setAttribute('aria-label','Cell '+String.fromCharCode(65+j)+(i+1));input.oninput=()=>rows[i][j]=clean50(input.value,500);td.append(input)}else{td.textContent=v;td.title=v}row.append(td)});body.append(row)});grid.append(body);return grid;
+}
+function tableSize50(n){n.width=Math.max(220,38+112*n.table50[0].length);n.height=Math.max(95,60+29*n.table50.length)}
+function addTable50(rows,label='Spreadsheet'){
+ if(!validRows50(rows))throw Error('Table exceeds 80 rows, 20 columns, or data-size limit.');
+ commit();const p=canvasPoint(innerWidth/2,innerHeight/2),n=add50({type:'table50',label:clean50(label,160)||'Spreadsheet',table50:structuredClone(rows),shape:'rectangle',fill:'#ffffff',stroke:'#7ba99d'},p);tableSize50(n);n.x-=n.width/2;n.y-=n.height/2;clearSelection();selected.add(n.id);render();focusItems([n],false);return n;
+}
+function editTable50(n){
+ let rows=structuredClone(n.table50||[['',''],['','']]);sheet('Edit spreadsheet','<p>Cell text is editable. Formula content is stored as text only; formulas are never evaluated.</p>');
+ const title=obj50('input');title.value=n.label;title.maxLength=160;title.setAttribute('aria-label','Table name');const wrap=obj50('div','spreadsheetEdit50'),controls=obj50('div','notepadBar50');
+ const refresh=()=>wrap.replaceChildren(spreadsheetGrid50(rows,true));
+ action('Add row',()=>{if(rows.length<80){rows.push(Array(rows[0].length).fill(''));refresh()}},controls);
+ action('Remove last row',()=>{if(rows.length>1){rows.pop();refresh()}},controls);
+ action('Add column',()=>{if(rows[0].length<20){rows.forEach(r=>r.push(''));refresh()}},controls);
+ action('Remove last column',()=>{if(rows[0].length>1){rows.forEach(r=>r.pop());refresh()}},controls);
+ content.append(title,controls,wrap);refresh();action('Save table',()=>{if(!validRows50(rows))throw Error('Table exceeds size limit.');const fresh=getItem(n.id);if(!fresh||locked41(fresh))return;commit();fresh.label=clean50(title.value,160)||'Spreadsheet';fresh.table50=rows;tableSize50(fresh);desk.close();render();status('Table updated.')});
+}
+function tableDesk50(){
+ sheet('Add spreadsheet table','<p>Import a local .xlsx or .csv file, or add an empty table. Maximum 80 rows and 20 columns; cached values or literal formula text only. Nothing is uploaded.</p>');
+ const file=obj50('input');file.type='file';file.accept='.xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';file.setAttribute('aria-label','Import Excel or CSV');
+ const select=obj50('select');select.hidden=true;select.setAttribute('aria-label','Choose worksheet');const preview=obj50('div','spreadsheetEdit50'),msg=obj50('p','threadHint50');
+ const create=action('Insert table',()=>{if(!loaded)return;const n=addTable50(loaded.rows,loaded.label);desk.close();status('Spreadsheet added. Double-click to edit cells.')});create.disabled=true;
+ let loaded=null,current=null,epoch=0;
+ function show(data,label){loaded={rows:data.rows,label};preview.replaceChildren(spreadsheetGrid50(data.rows));msg.textContent=data.rows.length+' rows × '+data.rows[0].length+' columns'+(data.formulaCount?' • '+data.formulaCount+' formula cell(s), values/text only':'');create.disabled=false}
+ const loadSheet=async()=>{const e=++epoch;loaded=null;create.disabled=true;try{const data=await current.read(Number(select.value));if(e===epoch)show(data,current.sheets[Number(select.value)].name)}catch(err){if(e===epoch)msg.textContent=err.message}};
+ select.onchange=loadSheet;
+ file.onchange=async()=>{const f=file.files[0];if(!f)return;const e=++epoch;loaded=null;current=null;select.hidden=true;create.disabled=true;preview.replaceChildren();msg.textContent='Reading local spreadsheet…';try{
+ if(/\.csv$/i.test(f.name)){if(f.size>2000000)throw Error('CSV is too large.');const text=await f.text();if(e===epoch)show({rows:csv50(text)},f.name.replace(/\.csv$/i,''))}
+ else if(/\.xlsx$/i.test(f.name)){const workbook=await xlsx50(f);if(e!==epoch)return;current=workbook;select.replaceChildren(...workbook.sheets.map((s,i)=>new Option(s.name,i)));select.hidden=false;await loadSheet()}else throw Error('Choose .xlsx or .csv.')
+ }catch(err){if(e===epoch)msg.textContent=err.message}};
+ content.insertBefore(file,create);content.insertBefore(select,create);content.insertBefore(msg,create);content.insertBefore(preview,create);
+ action('Empty table',()=>{const n=addTable50([['','',''],['','',''],['','','']]);editTable50(n)});
+}
+function mindBranch50(root,label,index=0){
+ const siblings=model.edges.filter(e=>e.from===root.id).map(e=>getItem(e.to)).filter(n=>n?.type==='mindmap50');
+ const radial=root.mindRoot50===true,angle=(-Math.PI/2+(index%8)*Math.PI/4),radius=245+100*Math.floor(index/8);
+ let x=radial?root.x+root.width/2+Math.cos(angle)*radius-85:root.x+root.width+130,y=radial?root.y+root.height/2+Math.sin(angle)*radius-33:root.y+(siblings.length%5-2)*115;
+ while(model.items.some(n=>visible(n)&&n.kind!=='frame'&&x<n.x+n.width+15&&x+170+15>n.x&&y<n.y+n.height+15&&y+66+15>n.y)){y+=105}
+ const n=add50({type:'mindmap50',label:clean50(label,160)||'Topic',width:170,height:66,fill:['#dcf5eb','#e6f0ff','#f9f0dd','#f3e9ff'][index%4],stroke:'#599d8c'},[x,y]);
+ const cx=root.x+root.width/2,cy=root.y+root.height/2,dx=x+n.width/2-cx,dy=y+n.height/2-cy,side=Math.abs(dx)>=Math.abs(dy)?dx>0?'right':'left':dy>0?'bottom':'top',target=({left:'right',right:'left',top:'bottom',bottom:'top'})[side];
+ model.edges.push({id:uid(),from:root.id,to:n.id,fromPort:side,toPort:target,type:'elbow',style:'solid',width:2,color:'#5a9789',startMarker:'none',endMarker:'none',label:'',smart47:true});return n;
+}
+function mindDesk50(){
+ const chosenMind=targets4().length===1&&targets4()[0].type==='mindmap50'?targets4()[0]:null;
+ sheet(chosenMind?'Add mind map branches':'Create mind map','<p>Create editable connected topics. Select any topic and use Mind map again to add branches.</p>');
+ const rootInput=obj50('input');rootInput.value=chosenMind?.label||'Central idea';rootInput.setAttribute('aria-label','Central topic');rootInput.maxLength=160;rootInput.hidden=!!chosenMind;
+ const topics=obj50('textarea','','Planning\nArchitecture\nDelivery\nReview');topics.rows=5;topics.setAttribute('aria-label','One branch per line');topics.placeholder='One branch per line';content.append(rootInput,topics);action(chosenMind?'Add branches':'Create mind map',()=>{
+ const names=topics.value.split(/\r?\n/).map(s=>clean50(s.trim(),160)).filter(Boolean).slice(0,16);if(!names.length)throw Error('Add at least one branch.');commit();
+ const center=canvasPoint(innerWidth/2,innerHeight/2),root=chosenMind?getItem(chosenMind.id):add50({type:'mindmap50',mindRoot50:true,label:clean50(rootInput.value,160).trim()||'Central idea',width:190,height:84,fill:'#157d69',stroke:'#11705b',letter:'#ffffff',bold:true},[center[0]-95,center[1]-42]);if(!root)return;
+ const begin=model.edges.filter(e=>e.from===root.id).length,added=names.map((s,i)=>mindBranch50(root,s,begin+i));
+ clearSelection();selected.add(root.id);desk.close();render();focusItems([root,...added],false);status('Mind map updated. Double-click topics to rename; add branches to any selected topic.');
+ });topics.focus();
+}
+const laser50=obj50('div','laserDot50');laser50.hidden=true;laser50.setAttribute('aria-hidden','true');document.body.append(laser50);
+let laserTimer50=0,laserActive50=false;
+function resetLaser50(){laserActive50=false;laser50.hidden=true;clearTimeout(laserTimer50)}
+function moveLaser50(e){laser50.hidden=false;laser50.style.left=e.clientX+'px';laser50.style.top=e.clientY+'px';clearTimeout(laserTimer50);laserTimer50=setTimeout(()=>laser50.hidden=true,700)}
+document.addEventListener('pointerdown',e=>{if(tool==='laser50'&&canvas.contains(e.target)&&e.button===0){e.preventDefault();e.stopImmediatePropagation();laserActive50=true;moveLaser50(e)}},true);
+document.addEventListener('pointermove',e=>{if(tool==='laser50'&&(canvas.contains(e.target)||laserActive50)){if(laserActive50){e.preventDefault();e.stopImmediatePropagation()}moveLaser50(e)}},true);
+document.addEventListener('pointerup',e=>{if(laserActive50){e.preventDefault();e.stopImmediatePropagation();laserActive50=false;moveLaser50(e)}},true);
+window.addEventListener('keydown',e=>{if(e.key==='Escape'&&tool==='laser50'){e.preventDefault();e.stopImmediatePropagation();setTool('select')}},true);
+window.addEventListener('blur',resetLaser50);canvas.addEventListener('pointerleave',()=>{if(!laserActive50)resetLaser50()});document.addEventListener('pointercancel',resetLaser50,true);
+const oldToolObj50=setTool;setTool=function(t){if(t!=='laser50')resetLaser50();const r=oldToolObj50(t);canvas.classList.toggle('laserMode50',t==='laser50');if(t==='laser50')status('Laser pointer • move over the canvas. Nothing is saved. Esc to exit.');return r};
+const oldItem50=renderItem;
+renderItem=function(n){
+ oldItem50(n);if(!isThread50(n)&&!isNote50(n)&&!isTable50(n))return;
+ const el=nodesEl.querySelector('[data-id="'+CSS.escape(n.id)+'"]');if(!el)return;
+ const keep=[...el.children].filter(c=>c.matches('.resize-handle,.connection-port'));el.replaceChildren();
+ if(isThread50(n)){
+  el.className='node commentBadge50 '+(selected.has(n.id)?'selected ':'')+(locked41(n)?'locked41':'');el.style.width='36px';el.style.height='36px';el.style.background='transparent';el.style.border='0';el.style.padding='0';el.style.boxShadow='none';
+  const b=obj50('button','avatar50',initial50(thread50(n)[0]?.author||n.owner||localAuthor50));b.type='button';b.setAttribute('aria-label',(n.kind==='pin'?'Pin':'Comment')+' by '+(thread50(n)[0]?.author||n.owner||localAuthor50));b.title=b.getAttribute('aria-label');b.onclick=e=>{e.stopPropagation();showComment50(getItem(n.id))};el.append(b);return;
+ }
+ el.classList.add(isNote50(n)?'notepadObject50':'tableObject50');const heading=obj50('div','objectTitle50',n.label||'Untitled');el.append(heading);
+ if(isNote50(n)){const pre=obj50('pre','noteText50',n.text||'');pre.style.textAlign=n.align||'left';el.append(pre)}
+ else{const grid=obj50('div','spreadsheetCanvas50');grid.append(spreadsheetGrid50(n.table50||[['']]));el.append(grid)}
+ el.append(...keep);
+};
+const origInline50=inlineLabel;
+inlineLabel=function(n){if(!n||locked41(n))return;if(isThread50(n)){showComment50(n);return}if(isNote50(n)){editNote50(n);return}if(isTable50(n)){editTable50(n);return}return origInline50(n)};
+const origSvg50=svgObject4;
+svgObject4=function(n,fn){
+ if(!isThread50(n)&&!isNote50(n)&&!isTable50(n))return origSvg50(n,fn);
+ const a=+n.x,b=+n.y,w=+n.width,h=+n.height,cx=a+w/2,cy=b+h/2;
+ let body='';
+ if(isThread50(n)){body='<circle cx="'+(a+18)+'" cy="'+(b+18)+'" r="17" fill="#157d69"/><text x="'+(a+18)+'" y="'+(b+23)+'" font-size="15" font-weight="bold" text-anchor="middle" fill="#fff">'+esc(initial50(thread50(n)[0]?.author||n.owner))+'</text>'}
+ else{
+ const clip='o50'+esc(n.id),title=esc(n.label||'Untitled');body='<defs><clipPath id="'+clip+'"><rect x="'+a+'" y="'+b+'" width="'+w+'" height="'+h+'" rx="6"/></clipPath></defs><g clip-path="url(#'+clip+')"><rect x="'+a+'" y="'+b+'" width="'+w+'" height="'+h+'" rx="6" fill="'+esc(n.fill||'#ffffff')+'" stroke="'+esc(n.stroke||'#7ba99d')+'"/><rect x="'+a+'" y="'+b+'" width="'+w+'" height="32" fill="#e6f4ee"/><text x="'+(a+10)+'" y="'+(b+21)+'" font-size="14" font-weight="bold" fill="#1e5148">'+title+'</text>';
+ if(isNote50(n)){const font=Math.max(8,Math.min(30,n.font||14)),align=n.align||'left',x=align==='center'?cx:align==='right'?a+w-12:a+12,anchor=align==='center'?'middle':align==='right'?'end':'start';body+=String(n.text||'').split('\n').flatMap(line=>{const max=Math.max(1,Math.floor((w-24)/(font*.56))),out=[];for(let i=0;i<line.length;i+=max)out.push(line.slice(i,i+max));return out.length?out:['']}).map((line,i)=>'<text x="'+x+'" y="'+(b+51+i*font*1.36)+'" font-size="'+font+'" font-family="monospace" xml:space="preserve" text-anchor="'+anchor+'" fill="#263c35">'+esc(line)+'</text>').join('')}
+ else {const rows=n.table50||[['']],cw=(w-36)/rows[0].length,rh=(h-60)/rows.length;
+ body+='<rect x="'+a+'" y="'+(b+32)+'" width="'+w+'" height="28" fill="#edf4f3"/>';
+ for(let j=0;j<rows[0].length;j++){const x=a+36+j*cw;body+='<text x="'+(x+cw/2)+'" y="'+(b+51)+'" text-anchor="middle" font-size="12" fill="#43665e">'+String.fromCharCode(65+j)+'</text><path stroke="#d5e1de" d="M'+x+' '+(b+32)+'V'+(b+h)+'"/>'}
+ rows.forEach((r,i)=>{const y=b+60+i*rh;body+='<rect x="'+a+'" y="'+y+'" width="36" height="'+rh+'" fill="#edf4f3"/><path stroke="#d5e1de" d="M'+a+' '+y+'H'+(a+w)+'"/><text x="'+(a+18)+'" y="'+(y+Math.min(19,rh*.65))+'" text-anchor="middle" font-size="12" fill="#43665e">'+(i+1)+'</text>';r.forEach((v,j)=>body+='<text x="'+(a+42+j*cw)+'" y="'+(y+Math.min(19,rh*.65))+'" font-size="12" fill="#263c35">'+esc(v.length>Math.max(3,cw/7)?v.slice(0,Math.max(1,Math.floor(cw/7)-1))+'…':v)+'</text>')})}
+ body+='</g>';
+ }
+ return '<g opacity="'+Number(n.alpha??1)+'" transform="rotate('+Number(n.rotation||0)+' '+cx+' '+cy+')">'+body+'</g>';
+};
+const renderObjects50=render;render=function(){const r=renderObjects50();if(openComment50)placeComment50();return r};
+const zoomObjects50=updateZoom;updateZoom=function(){const r=zoomObjects50();if(openComment50)placeComment50();return r};
+icons.mind50='M4 12h4m4-6h4m-4 12h4M8 12l4-6m-4 6 4 6M2 9h6v6H2zM16 3h6v6h-6zM16 15h6v6h-6z';
+icons.note50='M6 3h12v18H6zM9 7h6m-6 4h6m-6 4h5M3 6h3m-3 4h3m-3 4h3m-3 4h3';
+icons.table50='M3 3h18v18H3zM3 9h18M3 15h18M9 3v18M15 3v18';
+icons.laser50='M3 21 13 11m-3-3 6 6m-4-8 6 6m-3-9 6 6m-1-6h1v1';
+function objectButton50(id,g,label,fn){const b=obj50('button','dock-button objectTool50');b.id=id;b.type='button';icon(b,g,label);b.onclick=fn;dock.insertBefore(b,$('railCollapse'));return b}
+objectButton50('mindMap50','mind50','Mind map',mindDesk50);
+objectButton50('notepad50','note50','Notepad',noteDesk50);
+objectButton50('spreadsheet50','table50','Excel / CSV table',tableDesk50);
+const laserButton50=objectButton50('laser50','laser50','Laser pointer',()=>setTool(tool==='laser50'?'select':'laser50'));laserButton50.dataset.tool='laser50';
+
+// DiagramMint 4.6: a single asset browser and consented image reconstruction.
+const asset50Max=1500000, asset50Key='portfolio.archforge.assets50', asset50Rows=new Map();
+let asset50DB=null, asset50Promise=null, asset50View=null;
+function assetEl50(tag,cls,value){const e=document.createElement(tag);if(cls)e.className=cls;if(value!=null)e.textContent=value;return e}
+function assetDB50(){
+ if(asset50Promise)return asset50Promise;
+ asset50Promise=new Promise((resolve,reject)=>{
+  if(!window.indexedDB)return reject(Error('Persistent browser asset storage unavailable.'));
+  const r=indexedDB.open(asset50Key,1);
+  r.onupgradeneeded=()=>r.result.createObjectStore('assets',{keyPath:'id'});
+  r.onerror=()=>reject(r.error);r.onsuccess=()=>{asset50DB=r.result;const q=asset50DB.transaction('assets').objectStore('assets').getAll();q.onerror=()=>reject(q.error);q.onsuccess=()=>{for(const row of q.result)if(row&&typeof row.id==='string'&&typeof row.label==='string'&&safeAsset45(row.src))asset50Rows.set(row.id,row);resolve(asset50DB)}};
+ });return asset50Promise;
+}
+async function saveAsset50(row){
+ await assetDB50();
+ const existing=asset50Rows.get(row.id),bytes=[...asset50Rows.values()].reduce((n,r)=>n+r.src.length,0)-(existing?.src.length||0)+row.src.length;
+ if((!existing&&asset50Rows.size>=150)||bytes>20*1024*1024)throw Error('Asset library limit reached. Remove a saved asset to import more.');
+ await new Promise((resolve,reject)=>{const tx=asset50DB.transaction('assets','readwrite');tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.objectStore('assets').put(row)});
+ asset50Rows.set(row.id,row);
+}
+async function removeAsset50(id){
+ await assetDB50();await new Promise((resolve,reject)=>{const tx=asset50DB.transaction('assets','readwrite');tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.objectStore('assets').delete(id)});asset50Rows.delete(id);
+}
+function bytesData50(bytes,mime){
+ let binary='';for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192));return 'data:'+mime+';base64,'+btoa(binary)
+}
+function pngHeader50(bytes){
+ if(bytes.length<33||[137,80,78,71,13,10,26,10].some((x,i)=>x!==bytes[i])||String.fromCharCode(...bytes.slice(12,16))!=='IHDR')return null;
+ const v=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength),w=v.getUint32(16),h=v.getUint32(20);
+ return w&&h&&w<=8192&&h<=8192&&w*h<=32000000?{w,h}:null;
+}
+function gifHeader50(bytes){
+ const h=String.fromCharCode(...bytes.slice(0,6));if(bytes.length<14||!['GIF87a','GIF89a'].includes(h))return null;
+ const w=bytes[6]+bytes[7]*256,ht=bytes[8]+bytes[9]*256;
+ return w&&ht&&w<=4096&&ht<=4096&&w*ht<=16000000?{w,h:ht}:null;
+}
+async function validateAssetFile50(file){
+ if(!file||file.size<10||file.size>asset50Max)throw Error('Select a PNG, SVG or GIF file up to 1.5 MB.');
+ const bytes=new Uint8Array(await file.arrayBuffer()),name=file.name||'Imported asset';
+ if(/\.svg$/i.test(name)||file.type==='image/svg+xml'){
+   const src=bytesData50(bytes,'image/svg+xml');if(!safeAsset45(src))throw Error('SVG contains unsupported or active content.');
+   return {src,format:'SVG',w:150,h:100};
+ }
+ const p=pngHeader50(bytes),g=gifHeader50(bytes),mime=p?'image/png':g?'image/gif':null;
+ if(!mime)throw Error('Not a valid PNG or GIF.');
+ const blob=new Blob([bytes],{type:mime}),bitmap=await createImageBitmap(blob);
+ const w=bitmap.width,h=bitmap.height;bitmap.close();
+ if(!w||!h||w>4096||h>4096||w*h>16000000)throw Error('Image exceeds the safe dimension limit.');
+ return {src:bytesData50(bytes,mime),format:p?'PNG':'GIF',w,h};
+}
+function placeSaved50(row,point=canvasPoint(innerWidth/2,innerHeight/2)){
+ if(!safeAsset45(row.src))throw Error('Asset cannot be rendered safely.');
+ const w0=row.w||150,h0=row.h||100,scale=Math.min(1,240/w0,180/h0),w=Math.max(42,w0*scale),h=Math.max(42,h0*scale);
+ commit();setTool('select');
+ const n=addItem('image',point[0]-w/2,point[1]-h/2,{src:row.src,label:row.label,width:w,height:h});
+ n.description=String(row.provenance||'Local user-owned/imported asset').slice(0,4500);render();
+ status(row.label+' added. Source details are in component description.');
+}
+canvas.addEventListener('drop',ev=>{const id=ev.dataTransfer?.getData('application/x-mintasset50'),row=asset50Rows.get(id);if(row){ev.preventDefault();ev.stopImmediatePropagation();placeSaved50(row,canvasPoint(ev.clientX,ev.clientY))}},true);
+const assetSources50=['All','Components','Lucide','Microsoft Azure','Amazon Web Services','Google Cloud','Imported','Online SVG','Online PNG','Online GIF'];
+function assetSource50(name){return name==='Microsoft Azure'?'Azure':name==='Amazon Web Services'?'AWS':name==='Google Cloud'?'GCP':''}
+function assetRows50(q,source){
+ const match=s=>q.toLowerCase().trim().split(/\s+/).every(t=>s.toLowerCase().includes(t)),rows=[],all=source==='All',localSource=assetSource50(source);
+ if(all||source==='Components')for(const [id,,label,category] of CATALOG)if(match(label+' '+category))rows.push({label,category,type:'component',id});
+ if(all||source==='Lucide')for(const name of Object.keys(local4))if(/^lucide /i.test(name)&&match(name))rows.push({label:name.replace(/^lucide /i,''),category:'Lucide / ISC',type:'local',id:name,src:local4[name]});
+ if(all||source==='Imported')for(const name of Object.keys(local4))if(!/^lucide /i.test(name)&&match(name))rows.push({label:name,category:'Local pack',type:'local',id:name,src:local4[name]});
+ if(all||localSource)for(const r of officialRows48)if((all||r.provider===localSource)&&match(r.label+' '+r.provider))rows.push({label:r.label,category:'Official '+r.provider,type:'cloud',id:r.id,src:r.src});
+ if(all||source==='Imported')for(const r of asset50Rows.values())if(match(r.label+' '+r.format))rows.push({...r,category:r.format+' / '+(r.origin||'Imported'),type:'saved'});
+ return rows;
+}
+function createAssetCard50(row,grid){
+ const wrap=assetEl50('div','assetCard50'),b=assetEl50('button','assetTile50');
+ b.type='button';b.title=row.label+' - '+row.category;b.setAttribute('aria-label','Add '+row.label);b.draggable=true;
+ if(row.src){const img=new Image();img.src=row.src;img.alt='';img.width=40;img.height=40;img.draggable=false;b.append(img)}
+ else if(row.type==='component'){const g=assetEl50('span','assetIcon50');g.innerHTML=art(row.label,row.id,40);b.append(g)}
+ b.append(assetEl50('strong','',row.label),assetEl50('small','',row.category));wrap.append(b);grid.append(wrap);
+ b.onclick=()=>{try{
+  if(row.type==='component')insertService(row.id,canvasPoint(innerWidth/2,innerHeight/2),true);
+  else if(row.type==='local')image4(row.id);
+  else if(row.type==='cloud')useIcon48(officialRows48.find(r=>r.id===row.id));
+  else placeSaved50(row);
+ }catch(e){status(e.message)}};
+ b.ondragstart=ev=>{ev.dataTransfer.effectAllowed='copy';ev.dataTransfer.setData(({component:'application/x-architecture-type',local:'application/x-svg4',cloud:'application/x-official48',saved:'application/x-mintasset50'})[row.type],row.id)};
+ if(row.type==='saved'){const rm=assetEl50('button','assetRemove50','Remove from library');rm.type='button';rm.onclick=async()=>{try{if(!confirm('Remove this saved library entry? Placed objects will stay on the board.'))return;await removeAsset50(row.id);asset50View?.draw()}catch(e){status(e.message)}};wrap.append(rm)}
+ return wrap;
+}
+function textMetadata50(html){const decoder=document.createElement('textarea');decoder.innerHTML=String(html||'').replace(/<[^>]*>/g,'');return decoder.value.trim().slice(0,200)}
+function commonsRow50(p,mime){
+ const i=p.imageinfo?.[0],m=i?.extmetadata;if(!i||i.mime!==mime||!m||!i.size||i.size>asset50Max)return null;
+ // Only public-domain/CC0 files, to avoid redistributing media requiring attribution
+ // in output formats that cannot carry source metadata. Still store provenance.
+ const license=textMetadata50(m.LicenseShortName?.value),rawTitle=p.title||'',licenseKey=license.toLowerCase();
+ if(!/^(?:public domain|pd|cc0(?: 1\.0)?|cc zero)$/i.test(licenseKey))return null;
+ try{const u=new URL(i.url),page=new URL(i.descriptionurl);if(u.origin!=='https://upload.wikimedia.org'||page.origin!=='https://commons.wikimedia.org'||!u.pathname.startsWith('/wikipedia/commons/'))return null;
+ return {label:rawTitle.replace(/^File:/,'').replace(/\.(png|gif)$/i,'').slice(0,100),url:u.href,page:page.href,license,creator:textMetadata50(m.Artist?.value)||'See file page',format:mime==='image/png'?'PNG':'GIF'}
+ }catch{return null}
+}
+async function boundedBytes50(res,limit){
+ if(!res.ok)throw Error('Source request failed.');
+ if(+(res.headers.get('content-length')||0)>limit)throw Error('Source file exceeds the size limit.');
+ const read=res.body?.getReader();if(!read)throw Error('No file returned.');
+ const chunks=[];let size=0;try{for(;;){const {done,value}=await read.read();if(done)break;size+=value.length;if(size>limit){await read.cancel();throw Error('Source file exceeds the size limit.')}chunks.push(value)}}finally{read.releaseLock()}
+ const bytes=new Uint8Array(size);let pos=0;for(const c of chunks){bytes.set(c,pos);pos+=c.length}return bytes;
+}
+const fetchAsset50=(url)=>fetch(url,{credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',signal:AbortSignal.timeout(11000)});
+async function webAssets50(query,source){
+ const q=query.trim();if(q.length<2||q.length>80||maybeSecret44(q))throw Error('Enter a non-sensitive icon search of 2-80 characters.');
+ if(source==='Online SVG'){
+  const u='https://api.iconify.design/search?prefix=lucide&limit=32&query='+encodeURIComponent(q);
+  const result=JSON.parse(new TextDecoder().decode(await boundedBytes50(await fetchAsset50(u),200000)));
+  return (Array.isArray(result.icons)?result.icons:[]).filter(n=>/^lucide:[a-z0-9-]{1,80}$/.test(n)).slice(0,32).map(id=>({label:id.slice(7),id,format:'SVG',license:'ISC',creator:'Lucide contributors',page:'https://lucide.dev/icons/'}));
+ }
+ const mime=source==='Online PNG'?'image/png':'image/gif',ext=mime==='image/png'?'png':'gif';
+ const params=new URLSearchParams({action:'query',generator:'search',gsrnamespace:'6',gsrlimit:'24',gsrsearch:q+' filemime:'+mime,prop:'imageinfo',iiprop:'url|size|mime|extmetadata',iiextmetadatafilter:'LicenseShortName|Artist',format:'json',formatversion:'2',origin:'*'});
+ const result=JSON.parse(new TextDecoder().decode(await boundedBytes50(await fetchAsset50('https://commons.wikimedia.org/w/api.php?'+params),500000)));
+ return (result.query?.pages||[]).map(p=>commonsRow50(p,mime)).filter(Boolean).slice(0,24)
+}
+async function importOnline50(row){
+ let asset,provenance;
+ if(row.format==='SVG'){
+  if(!/^lucide:[a-z0-9-]{1,80}$/.test(row.id))throw Error('Unknown online icon.');
+  const known=local4[row.id.replace(':',' ')];let src=known;
+  if(!src){const bytes=await boundedBytes50(await fetchAsset50('https://api.iconify.design/lucide/'+row.id.slice(7)+'.svg?color=%230c7365'),100000);src=safe4(new TextDecoder('utf-8',{fatal:true}).decode(bytes))}
+  if(!safeAsset45(src))throw Error('Unsafe SVG rejected.');
+  asset={src,format:'SVG',w:120,h:120};provenance='Lucide contributors / ISC. https://lucide.dev/icons/'+row.id.slice(7);
+ }else{
+  if(!/^(?:public domain|pd|cc0(?: 1\.0)?|cc zero)$/i.test(row.license||''))throw Error('Online raster asset lacks an approved license.');
+  const checked=new URL(row.url);if(checked.origin!=='https://upload.wikimedia.org'||!checked.pathname.startsWith('/wikipedia/commons/'))throw Error('Unapproved image source.');
+  const bytes=await boundedBytes50(await fetchAsset50(row.url),asset50Max);
+  asset=await validateAssetFile50(new File([bytes],row.label+'.'+row.format.toLowerCase(),{type:'image/'+row.format.toLowerCase()}));
+  if(asset.format!==row.format)throw Error('Downloaded file type did not match the search result.');
+  provenance='Wikimedia Commons; '+row.license+'; creator: '+row.creator+'; source: '+row.page;
+ }
+ const saved={id:'online-'+uid(),label:row.label,origin:row.format==='SVG'?'Lucide online':'Wikimedia Commons',provenance,...asset};
+ await saveAsset50(saved);placeSaved50(saved);return saved;
+}
+function openAssets50(force=false){
+ if(!force&&!pack4.hidden&&pack4.querySelector('#query4')){pack4.hidden=true;return}
+ side.classList.add('is-collapsed');pack4.hidden=false;pack4.classList.add('unified50');pack4.replaceChildren();
+ const heading=assetEl50('div','assetHeader50'),title=assetEl50('h2','','Assets & components'),close=assetEl50('button','assetClose50','Close');close.id='packClose4';close.type='button';close.onclick=()=>{pack4.hidden=true};
+ heading.append(title,close);pack4.append(heading,assetEl50('p','assetHelp50','Search and drag or click an asset. Choose a source to filter.'));
+ const source=assetEl50('select','');source.id='lib41';source.setAttribute('aria-label','Asset source');for(const name of assetSources50)source.add(new Option(name,name));
+ const input=assetEl50('input','');input.id='query4';input.placeholder='Search components and icons';input.setAttribute('aria-label','Search icons');
+ const localControls=assetEl50('div','assetControls50'),file=assetEl50('input','');file.id='asset4';file.type='file';file.accept='.svg,.png,.gif,image/svg+xml,image/png,image/gif';file.setAttribute('aria-label','Import local PNG, SVG or GIF');const label=assetEl50('label','','Import your licensed or owned PNG, SVG, GIF');label.append(file);localControls.append(label);
+ const providerControls=assetEl50('div','assetControls50'),webControls=assetEl50('div','assetControls50'),web=assetEl50('button','','Search online');web.id='web4';web.type='button';webControls.append(assetEl50('p','assetHelp50','Search sends only the query to Lucide/Iconify or Wikimedia Commons. Online images appear only when a public-domain/CC0 license is reported; review the source yourself.'),web);
+ const note=assetEl50('div','assetStatus50','');note.id='note4';note.setAttribute('role','status');const grid=assetEl50('div','assetGrid50');grid.id='results4';
+ pack4.append(source,input,localControls,providerControls,webControls,note,grid);
+ let limit=80,epoch=0;const online=()=>source.value.startsWith('Online ');
+ function draw(){
+  if(!grid.isConnected)return;grid.replaceChildren();localControls.hidden=online();providerControls.hidden=!assetSource50(source.value);webControls.hidden=!online();
+  if(online()){grid.append(assetEl50('p','assetHelp50','Enter a query and select Search online. Results are not downloaded automatically.'));return}
+  const rows=assetRows50(input.value,source.value);for(const row of rows.slice(0,limit))createAssetCard50(row,grid);
+  if(rows.length>limit){const more=assetEl50('button','assetMore50','Load more ('+(rows.length-limit)+' remaining)');more.type='button';more.onclick=()=>{limit+=80;draw()};grid.append(more)}
+  if(!rows.length)grid.append(assetEl50('p','assetHelp50','No matching local assets. Import an asset or choose another source.'));
+ }
+ function providerUI(){
+  providerControls.replaceChildren();const provider=assetSource50(source.value);if(!provider)return;
+  const info=officialProviders48[provider],ref=assetEl50('a','','Download official '+info.name+' SVGs');ref.href=info.url;ref.target='_blank';ref.rel='noopener noreferrer';
+  const choose=assetEl50('input','');choose.type='file';choose.accept='.svg';choose.multiple=true;choose.setAttribute('aria-label','Import provider SVG files');
+  const folder=assetEl50('input','');folder.type='file';folder.multiple=true;folder.setAttribute('webkitdirectory','');folder.setAttribute('aria-label','Import provider icon folder');
+  const a=assetEl50('label','','Select original SVG files'),b=assetEl50('label','','Or choose extracted icon folder');a.append(choose);b.append(folder);
+  const remove=assetEl50('button','','Remove imported provider section');remove.type='button';remove.onclick=async()=>{if(!confirm('Remove imported '+info.name+' assets? Placed objects will stay.'))return;try{await removeProvider48(provider);draw()}catch(e){note.textContent=e.message}};
+  providerControls.append(ref,assetEl50('p','assetHelp50','Follow provider terms. These icons stay in this browser.'),a,b,remove);
+  const importer=async e=>{const files=[...e.target.files];if(!files.length)return;try{note.textContent='Checking SVG files...';const r=await importCloud48(files,provider);note.textContent=r.accepted+' imported; '+r.skipped+' skipped.';draw()}catch(err){note.textContent=err.message}finally{e.target.value=''}};
+  choose.onchange=folder.onchange=importer
+ }
+ source.onchange=()=>{epoch++;limit=80;note.textContent='';providerUI();draw()};input.oninput=()=>{epoch++;limit=80;draw()};
+ file.onchange=async()=>{const f=file.files?.[0];if(!f)return;try{const data=await validateAssetFile50(f),row={...data,id:'local-'+uid(),label:f.name.slice(0,100),origin:'Local import',provenance:'User-imported; use only assets you own or have licensed.'};await saveAsset50(row);source.value='Imported';input.value='';providerUI();draw();note.textContent='Imported '+row.label+'. Click or drag it onto the canvas.'}catch(e){note.textContent=e.message}finally{file.value=''}};
+ web.onclick=async()=>{const current=++epoch,kind=source.value;note.textContent='Searching...';web.disabled=true;try{const rows=await webAssets50(input.value,kind);if(current!==epoch||!grid.isConnected)return;grid.replaceChildren();for(const row of rows){
+   const card=assetEl50('div','assetOnline50'),name=assetEl50('strong','',row.label),detail=assetEl50('small','',row.format+' / '+row.license+' / '+row.creator),link=assetEl50('a','','View source');link.href=row.page;link.target='_blank';link.rel='noopener noreferrer';const add=assetEl50('button','','Import & place');add.type='button';add.onclick=async()=>{add.disabled=true;try{note.textContent='Importing selected source...';await importOnline50(row);note.textContent='Added '+row.label+' and saved its provenance.'}catch(e){note.textContent=e.message}finally{add.disabled=false}};card.append(name,detail,link,add);grid.append(card)
+  }if(!rows.length)grid.append(assetEl50('p','assetHelp50','No results that meet the license, format and size limits. Try another term.'));note.textContent=rows.length+' source result(s).'
+ }catch(e){if(current===epoch)note.textContent=e.message||'Search is unavailable; local assets still work.'}finally{web.disabled=false}};
+ input.onkeydown=e=>{if(e.key==='Enter'&&online()){e.preventDefault();web.click()}};
+ asset50View={draw};providerUI();draw();input.focus();
+ Promise.allSettled([assetDB50(),db48()]).then(()=>{if(grid.isConnected&&!online())draw()})
+}
+$('icons4').onclick=()=>openAssets50();
+if($('findIcons'))$('findIcons').onclick=()=>openAssets50();
+for(const id of ['libraryToggle','officialCloud48']){const el=$(id);if(el)el.addEventListener('click',ev=>{ev.preventDefault();ev.stopImmediatePropagation();openAssets50()},true)}
+document.addEventListener('keydown',e=>{if(e.shiftKey&&e.key.toLowerCase()==='l'&&!e.ctrlKey&&!e.metaKey&&!e.target.matches?.('input,textarea,select,[contenteditable]')&&!document.querySelector('dialog[open]')){e.preventDefault();e.stopImmediatePropagation();openAssets50()}},true);
+
+// PNG reconstruction. Nothing is uploaded until both consent gates and a valid
+// per-request Turnstile verification are satisfied. Only a locally re-encoded PNG
+// is ever sent, not the file name/path, board, recovery state, or original metadata.
+let png50=null,pngEpoch50=0;
+const pngPanel50=assetEl50('section','aiImage50'),pngTitle50=assetEl50('h3','','Recreate from a PNG (optional)');
+const pngFile50=assetEl50('input','');pngFile50.id='pngFile50';pngFile50.type='file';pngFile50.accept='.png,image/png';pngFile50.setAttribute('aria-label','Select architecture PNG');
+const pngPreview50=new Image();pngPreview50.id='pngPreview50';pngPreview50.alt='Selected architecture image preview';pngPreview50.hidden=true;
+const pngStatus50=assetEl50('p','assetStatus50','Choose a non-confidential diagram. Max 8 MB input; locally resized and stripped of file metadata.');
+const pngRemove50=assetEl50('button','','Remove selected image');pngRemove50.type='button';pngRemove50.hidden=true;
+const pngAgree50=assetEl50('input','');pngAgree50.type='checkbox';pngAgree50.id='pngConsent50';pngAgree50.disabled=true;
+const pngLabel50=assetEl50('label','aiImageConsent50');pngLabel50.append(pngAgree50,document.createTextNode(' I agree to send the selected image pixels to the configured Worker and Google once. I hold permission to share this image; it contains no private, personal or confidential data. Free-tier input may be used to improve Google services.'));
+pngPanel50.append(pngTitle50,assetEl50('p','assetHelp50','Recognition proposes an editable graph. It cannot guarantee exact labels, icons or arrow directions.'),pngFile50,pngPreview50,pngStatus50,pngRemove50,pngLabel50);
+aiCompose46.insertBefore(pngPanel50,aiDetails46);
+function forgetPng50(){pngEpoch50++;png50=null;pngFile50.value='';pngPreview50.hidden=true;pngPreview50.removeAttribute('src');pngRemove50.hidden=true;pngAgree50.checked=false;pngAgree50.disabled=true;pngStatus50.textContent='Choose a non-confidential architecture PNG.';generate44.textContent='Generate with Gemini'}
+pngRemove50.onclick=()=>{cancelExternal44();invalidate();resetVerification44();forgetPng50();updateAI46()};
+pngFile50.onchange=async()=>{const f=pngFile50.files?.[0];forgetPng50();cancelExternal44();invalidate();resetVerification44();if(!f)return;if(promptBox.value.trim()===demo.trim())promptBox.value='';const epoch=pngEpoch50;
+ try{
+  if(f.size>8*1024*1024||f.size<33)throw Error('Choose a PNG under 8 MB.');
+  if(!pngHeader50(new Uint8Array(await f.slice(0,33).arrayBuffer())))throw Error('Not a supported PNG.');
+  const bitmap=await createImageBitmap(f);try{
+   let k=Math.min(1,2048/bitmap.width,2048/bitmap.height),src='';
+   for(let tries=0;tries<7;tries++){const c=document.createElement('canvas');c.width=Math.max(1,Math.round(bitmap.width*k));c.height=Math.max(1,Math.round(bitmap.height*k));c.getContext('2d').drawImage(bitmap,0,0,c.width,c.height);src=c.toDataURL('image/png');if(src.length<=2000000)break;k*=.72}
+   if(src.length>2000000)throw Error('Image could not be reduced to the safe upload size.');
+   if(epoch!==pngEpoch50||!dialog.open)return;
+   png50=src.split(',')[1];pngPreview50.src=src;pngPreview50.hidden=false;pngRemove50.hidden=false;pngAgree50.disabled=false;pngStatus50.textContent='Image prepared locally. Optional text can clarify unclear details.';setAIMode46('gemini',false);generate44.textContent='Recreate editable diagram';
+  }finally{bitmap.close()}
+ }catch(e){if(epoch===pngEpoch50)pngStatus50.textContent=e.message||'Unable to decode PNG.'}finally{updateAI46()}
+};
+const updateBefore50=updateAI46;
+updateAI46=function(){updateBefore50();pngPanel50.hidden=aiMode46!=='gemini';generate44.textContent=png50?'Recreate editable diagram':'Generate with Gemini';pngFile50.disabled=busy44;};
+const oldSetMode50=setAIMode46;
+setAIMode46=function(mode,clear=true){oldSetMode50(mode,clear);if(mode!=='gemini')forgetPng50();updateAI46()};
+promptBox.addEventListener('input',()=>{pngAgree50.checked=false;});
+dialog.addEventListener('close',forgetPng50);
+const previousExternal50=external44;
+external44=async function(mode){
+ if(mode!=='generate'||!png50)return previousExternal50(mode);
+ if(busy44)return;resetDraft44();if(!$('consent').checked||!pngAgree50.checked){result.textContent='Confirm both external processing and image sharing for this request.';return}
+ const prompt=promptBox.value.trim(),url=window.studioWorker;
+ if(prompt.length>2400||maybeSecret44(prompt)){result.textContent='Remove credentials or private text before requesting AI.';return}
+ if(!url||!/^https:\/\//.test(url)||!window.studioTurnstileSiteKey){result.textContent='PNG reconstruction requires a configured Gemini Worker.';return}
+ if(!token44){result.textContent='Verify once using the Cloudflare verification control before sending the image.';return}
+ const data={mode:'image',prompt,token:token44,eligible:true,imageEligible:true,mimeType:'image/png',image:png50};
+ token44='';pngAgree50.checked=false;invalidate();const request=generation;busy44=true;const controller=new AbortController();requestController44=controller;
+ const timeout=setTimeout(()=>controller.abort(),28000);verifyNote44.textContent='Verification consumed by this request.';for(const b of [generate44,$('suggest'),$('audit')])b.disabled=true;result.textContent='Reconstructing the diagram with Gemini...';updateAI46();
+ try{
+  const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:controller.signal,redirect:'error',credentials:'omit',referrerPolicy:'no-referrer'});
+  if(!r.ok){let reason='';try{reason=(await r.json()).error}catch{}throw Error(reason==='invalid_image'?'The PNG was rejected by the Worker. Choose a smaller architecture PNG.':r.status===429?'AI quota reached; local drafting is still available.':r.status===403?'Verification failed or region unavailable.':'Image reconstruction unavailable on the configured Worker.')}
+  const out=await r.json();if(request!==generation||!dialog.open)return;
+  if(typeof out.notes!=='string'||out.notes.length>2400)throw Error('Invalid AI response; board unchanged.');
+  if(out.status==='clarify'){if(!Array.isArray(out.questions)||out.questions.length>6||out.questions.some(q=>typeof q!=='string'||q.length>200))throw Error('Invalid AI guidance.');showDraft44({clarify:true,notes:out.notes,questions:out.questions});return}
+  if(out.status!=='draft'||!draftValid44(out))throw Error('Invalid AI graph; no board changes made.');
+  showDraft44(out)
+ }catch(e){if(request===generation)result.textContent=controller.signal.aborted?'AI request cancelled or timed out.':e.message}
+ finally{clearTimeout(timeout);if(requestController44===controller)requestController44=null;busy44=false;for(const b of [generate44,$('suggest'),$('audit')])b.disabled=false;resetVerification44();updateAI46()}
+};
+aiTitle46.querySelector('h1').textContent='Mint AI Assist';
+aiTitle46.querySelector('p').textContent='Describe it. Review the draft. Create an editable page.';
+aiLocalMode46.querySelector('strong').textContent='Quick local draft';
+aiGeminiMode46.querySelector('strong').textContent='AI design';
+aiHint46.textContent='Start with a simple flow, or choose AI design for natural language and PNG.';
+aiPrivacy46.querySelector('p').textContent='Gemini receives only the requested prompt, graph labels/links, or explicitly consented image. Free-tier input may be used to improve Google services. Do not share credentials or confidential/personal data.';
+aiPromptLabel46.textContent='What do you want to design?';
+aiResultNote46.textContent='Review every component and arrow. Create a new editable page to keep your current board.';
+dialog.setAttribute('aria-label','Mint AI Assist');
+updateAI46();
+
+// DiagramMint 4.6.0 searchable visual guide. Each card documents a real tool.
+const guideRows50=[
+ ['Canvas','Select','select','1 / Shift-click','Select and move individual objects or groups.','Click the element; Shift-click adds more. Drag the object body to move it. Use arrows to nudge, Shift+arrow for ten units. Esc cancels.','data-tool=select'],
+ ['Canvas','Pan & zoom','pan','G / Space / + / −','Navigate large boards without changing them.','Choose Pan or hold Space and drag. Use scroll/zoom buttons to zoom about the pointer; F fits the board.','data-tool=pan'],
+ ['Canvas','Shapes','frameTool','Drag or click','Insert native geometry and layer shapes on top of other objects.','Open Shapes then click a geometry and click anywhere. Drag a shape from the library onto an existing shape; overlapping is allowed.','shapeTool'],
+ ['Canvas','Text','text','T','Create labels independent of components.','Select Text, click canvas or an existing object, then type in the bottom-center editor. Apply or Enter saves; Shift+Enter creates a new line.','data-tool=text'],
+ ['Canvas','Sticky note','sticky','3','Add an informal note or annotation to your architecture.','Select Sticky, click any location, enter text and apply. Move the note using its grip.','data-tool=sticky'],
+ ['Canvas','Freehand & eraser','draw','D','Sketch without attaching connectors.','Choose Draw, use Pen / Highlighter / Eraser, select color and width, then drag. Eraser removes whole strokes.','data-tool=draw'],
+ ['Canvas','Image','image','Ctrl+V (image)','Add pictures without external hosting.','Choose Image and select a supported local image. Paste an image from the clipboard or drag a file directly onto the canvas.','data-tool=image'],
+ ['Canvas','Frames and swimlanes','frameTool','Frame tool','Organize related components into visible boundaries.','Select a group or use viewport, choose Frame, two/three lanes, or vertical lanes. Fully enclosed objects follow their frame.','frameTool'],
+ ['Canvas','Laser pointer','spark41','Laser tool','Present or emphasize a location without modifying the board.','Choose Laser; move across the canvas. The trail disappears and is never exported or saved. Escape returns to Select.','laser50'],
+ ['Connectors','Connect and route','connector','2','Describe relationships with editable connectors.','Drag from a component side port to a target. Elbow routes automatically go around visible objects. Select a connector to change route style, endpoints and markers.','data-tool=connector'],
+ ['Connectors','Endpoint retagging','connector','Select connector','Retarget either end independently without rebuilding the link.','Select an existing arrow; drag its green start or blue end handle onto an unlocked component. Free-form attachment guides are optional; choose any position on or inside the target. Escape cancels.','properties'],
+ ['Connectors','Waypoints','connector','Right-click link','Author a deliberate route where auto-routing is not desired.','Select an elbow connector, right-click and add waypoint. Move a waypoint or bend handle to reshape an elbow. Clear waypoints to restore automatic routing. Drag the line body or center move handle to move the whole arrow independently.','properties'],
+ ['Connectors','Free arrow','freeArrow52','Free arrow tool','Draw an independent arrow that is not attached to another element.','Select Free arrow then drag anywhere. Use the body or center move handle to translate it; use end and control handles to resize or reshape. Inspector edits color, heads, direction and motion.','freeArrow52'],
+ ['Connectors','Move whole arrow','connector','Drag body or center','Move an entire selected arrow while preserving its shape.','Drag beyond the movement threshold. A connected arrow becomes independent; clicking alone never disconnects it. Undo restores its previous attachment. Keep waypoint handles for reshaping rather than translating.','properties'],
+ ['Connectors','Free-form connectivity','connector','Connect or endpoint handle','Anchor anywhere on or inside a component, or use the eight guides.','Choose bounding-box or visible artwork attachment mode. Drag the endpoint to the target position; custom coordinates are relative to the element and follow moves and resizes. Existing fixed ports remain compatible.','properties'],
+ ['Connectors','Flow animation','play','Workbench > Motion','Explain sequence, direction, and system paths visually.','Select a connector, choose Flow; configure pulse, dashes, trace, reveal or comet. Add to timeline for ordered playback; animations are illustrative.','playFlow48'],
+ ['Connectors','Motion timeline','play','Timeline','Customize stage order and playback.','Workbench > Motion > Motion timeline. Add selected edges or components; configure color, duration, gap and direction. Preview and stop as needed.','studio'],
+ ['Arrange','Bring to front','front42','Right-click','Move the selection above all other objects.','Right-click the element, select Bring to front. Use Undo to reverse. Background frames still permit children and connectors above them.','properties'],
+ ['Arrange','Bring forward','forward42','Right-click','Move the selection up one stacking level.','Right-click > Bring forward. Compare overlapping objects and undo if needed.','properties'],
+ ['Arrange','Send backward','backward42','Right-click','Move down one stacking position.','Right-click > Send backward. This does not detach connectors or delete an object.','properties'],
+ ['Arrange','Send to back','back42','Right-click','Place objects at the back of the stacking order.','Right-click > Send to back. Use layer controls for whole-layer ordering.','properties'],
+ ['Arrange','Align and distribute','group42','Inspector > Align & distribute','Center objects neatly, distribute equal spacing.','Single object: align to containing frame or visible canvas. Multiple objects: align to selection bounds. Three or more: distribute horizontally/vertically.','properties'],
+ ['Arrange','Group / ungroup','group42','Ctrl+G / Ctrl+Shift+G','Move related objects as one selection.','Shift-click objects, then Group. Select a grouped item and Ungroup to edit independently.','properties'],
+ ['Arrange','Individual lock','lock','Context or Inspector','Protect an element or connector against accidental movement.','Choose Lock under More actions or the selection toolbar. Use badge or Workbench > Locked objects to unlock. Layer locks are separate.','studio'],
+ ['Arrange','Layers','layers42','Workspace > View','Structure the board into named layers.','Open Layers to add, rename, activate, hide, lock, reorder or move selected objects between layers. Hidden layers also hide incident links.','properties'],
+ ['Arrange','Copy, cut, paste','copy42','Ctrl+C / X / V','Duplicate reusable content with internal connections intact.','Select visible unlocked content. Copy or cut, then paste near the last canvas pointer; internal edges and original geometry are preserved.','help'],
+ ['Arrange','Duplicate / delete','trash42','Ctrl+D / Delete','Create another editable copy or remove selected objects.','Duplicate preserves included internal links and contained items. Delete removes selected items and their unlocked attached connectors. Use Undo if needed.','help'],
+ ['Arrange','Undo / redo','undoBtn','Ctrl+Z / Ctrl+Y','Recover from editing mistakes.','Use Undo and Redo beneath the tool rail, or Ctrl+Shift+Z to redo. New edits clear redo history.','undoBtn'],
+ ['Inspector','Inspector','props','Shift+I','Change the selection properties without hunting through menus.','Open Inspector. Sections change for shapes, nodes, text, connectors, ink or blank canvas. Expand only the sections needed. Drag the resize grip to change width.','properties'],
+ ['Inspector','Paint fill and palette','grid42','Right-click > Paint fill','Set reusable colors, preserve the chosen style.','Right-click the selected shape or open Inspector > Paint fill. Pick a swatch or custom hex color. The usual style controls support stroke, opacity and corners.','properties'],
+ ['Inspector','Text styling','text','Ctrl+B / I / U','Style labels and text for readable diagrams.','Open Text & label for typeface, size, color, bold/italic/underline, align and caption where supported. Select multiple items for batch styles.','properties'],
+ ['Inspector','Connector styling','connector','Inspector > Style','Adjust appearance and flow independent of nodes.','Select a connector then use Stroke, Thickness, Pattern, arrow markers and Motion. Set explicit source and destination ports in Arrange.','properties'],
+ ['Library','Unified component and icon library','libraryToggle','Library / Icons','Search architecture components and Lucide plus provider-imported assets together.','Open library from either entrance. Search the local collection, click or drag to canvas. Import trusted PNG, SVG and GIF assets.','icons4'],
+ ['Library','Online licensed icons','search41','Library > Online','Find additional SVG, PNG and animated GIF icons with provenance.','Use online search only for the query you explicitly enter. Review source/license, import selected asset, and retain required attribution. Uploaded board contents stay local.','icons4'],
+ ['Library','Official cloud icons','libraryToggle','Azure / AWS / GCP','Use provider original service icons.','Follow provider links and import original SVGs or extracted folder. Imported files remain local and provider terms still apply.','icons4'],
+ ['Library','Templates and starters','temps4','Gallery','Start from editable architecture and flows.','Open templates, browse cloud, design, security, operations or motion. Choose an example to create an editable page, then Play Flow if included.','temps4'],
+ ['Documentation','Comments and pins','comment','Comment or pin tool','Attach local discussion threads and review notes to a location.','Choose Comment or Pin then select the canvas location. Add a name, comment and reply; author initials and timestamps identify the local discussion. This is not a live multi-user service.','data-tool=comment'],
+ ['Documentation','Mind map','nodes50','Mind map tool','Organize ideas hierarchically.','Create a topic tree, add branches, and edit the resulting native shapes and connectors. Use the layout controls for readability.','mindMap50'],
+ ['Documentation','Notepad','book41','Notepad tool','Keep formatted multiline design notes on the board.','Insert Notepad; edit content in the text panel. Indent/outdent and align lines. It is an editable board object rather than a screenshot.','notepad50'],
+ ['Documentation','Excel tables','grid42','Excel table tool','Put tabular data on the canvas as a native grid.','Import supported XLSX or CSV; review and edit table cells locally. Formulas are not executed. Use table import limits to prevent large files.','spreadsheet50'],
+ ['Assistant','Mint AI Assist','spark41','Mint AI button','Generate editable architectures from explicit text, or optionally Gemini.','Start with a local path or example. For Gemini, describe required services, flows and constraints, consent and verify, then review the graph and apply as a new editable page.','assist'],
+ ['Assistant','PNG to editable diagram','image','Mint AI Assist > Image','Recover components and connections from a reference drawing.','Select a non-confidential PNG, review the explicit image-sharing notice, verify and generate. The result is a proposed editable graph; verify labels and connections before applying.','assist'],
+ ['Assistant','Voice dictation','text','Mint AI microphone','Use speech as prompt input.','Choose Microphone if supported, authorize browser microphone if desired, review transcribed text. Nothing submits automatically.','assist'],
+ ['Workbench','Workbench menus','book41','Hover or tap','Access categorized tools without opening a crowded modal.','Hover Workbench for Learn, Design, Analyze, Motion, Exchange and Workspace. Glyphs identify commands; the chevron marks submenus. On narrow screens tap to drill down and use Back. Focus and keyboard arrows also work.','studio'],
+ ['Workbench','Validation and dependency review','props','Workbench > Analyze','Inspect local diagram structure without claiming live infrastructure health.','Analyze inventory, dependencies and local validation. Use review as guidance, not proof of security or production status.','studio'],
+ ['Workbench','File import and export','save42','Ctrl+S / Ctrl+O','Save or transfer editable diagrams.','File > Open or Save .arch. Browser recovery is per origin; Save As downloads/links a local copy where supported. Export PNG/SVG/JSON/animation; keep editable .arch for round-trip.','files'],
+ ['Workbench','Window controls','view42','Minimize / maximize / close','Keep workbench and inspector panels tidy.','Window controls are at the right. Minimize to its labelled bottom-left task strip; restore or close from that strip. Maximize expands the panel.','studio'],
+ ['Workbench','Settings','props','Workspace menu > Settings','Tune appearance, controls and local recovery.','Hover the right-side three-dot workspace menu, choose Settings. Switch dark/high contrast, motion, snapping and recovery. Checkboxes align with labels.','prefs4'],
+ ['Workbench','Board title and emoji','book41','Unified top header','Identify an architecture page.','Edit the displayed name. Click the prominent board icon, search emoji names or browse categories, then choose or clear an emoji. It persists in the .arch document.','emoji50'],
+ ['Workbench','Presentation','play','Present','Show selected board or frames.','Use Present; navigate frames or pages with arrows; exit to return to design. Animation can be paused and reduced-motion preference is respected.','present'],
+ ['Workbench','Pages','copy42','Bottom-left page picker','Separate designs in one document.','Use page picker, add or duplicate page. Save .arch to keep all pages.','newPage'],
+ ['Workbench','Local recovery and privacy','shield','File / Workbench','Preserve data locally without accidental cloud sharing.','Browser recovery is not cloud sync. Export .arch before changing domains. Gemini is optional; never include credentials or confidential architecture in an external request.','studio']
+];
+Object.assign(icons,{nodes50:'M12 3v4M5 13v-3h14v3M5 13a4 4 0 1 0 .01 0M19 13a4 4 0 1 0 .01 0M10 2h4v4h-4',lock:'M5 10h14v11H5zM8 10V6a4 4 0 0 1 8 0v4',shield:'M12 2l9 4-2 10-7 6-7-6L3 6zM8 12l3 3 5-6'});
+const guideSlug50=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+function guideIcon50(row){
+ const [,name,glyph]=row;const svg=make50('div','guideGlyph50');const img=make50('img');img.alt=name+' tool icon';img.width=64;img.height=64;img.src='help-icons/'+guideSlug50(name)+'.png';
+ img.onerror=()=>{svg.replaceChildren();const path=icons[glyph]||icons.book41;svg.innerHTML='<svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#087966" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path d="'+path+'"/></svg>'};
+ svg.append(img);return svg
+}
+function launchGuide50(target){
+ const b=target.startsWith('data-tool=')?dock.querySelector('[data-tool="'+target.split('=')[1]+'"]'):$(target);
+ if(!b||b.disabled){status('This control is contextual; choose the appropriate element first.');return}
+ desk.close();b.click()
+}
+guide=function(){
+ sheet('User Guide');content.classList.add('guide50');
+ const intro=make50('div','guideIntro50');intro.append(make50('h2','','Make every diagram easier to understand'),make50('p','','Choose a topic to see the actual tool icon, why it matters, how to use it and relevant shortcuts.'));
+ const input=make50('input');input.id='find4';input.placeholder='Find any tool, action, shortcut or board label';input.setAttribute('aria-label','Search tools and instructions');intro.append(input);content.append(intro);
+ const filters=make50('div','guideFilters50');const cards=make50('section','guideCards50');content.append(filters,cards);
+ let filter='All';const groups=['All',...new Set(guideRows50.map(r=>r[0]))];
+ for(const g of groups){const b=action(g,()=>{filter=g;draw()},filters);b.dataset.guideFilter=g}
+ function draw(){
+ const q=input.value.trim().toLowerCase();cards.replaceChildren();for(const b of filters.children)b.setAttribute('aria-pressed',String(b.dataset.guideFilter===filter));
+ for(const row of guideRows50){const [group,title,glyph,shortcut,why,how,target]=row;if(filter!=='All'&&filter!==group||q&&!row.join(' ').toLowerCase().includes(q))continue;
+ const card=make50('article','guideCard50');card.dataset.guideTool=guideSlug50(title);card.append(guideIcon50(row));const body=make50('div','guideCopy50');const meta=make50('div','guideMeta50');meta.append(make50('span','',group),make50('kbd','',shortcut));body.append(meta,make50('h3','',title),make50('p','',why),make50('p','guideSteps50',how));const b=action('Open tool',()=>launchGuide50(target),body);b.className='guideOpen50';card.append(body);cards.append(card)}
+ if(q){for(const n of model.items.filter(visible).filter(n=>[n.label,n.text,n.tag,n.layer].some(v=>v?.toLowerCase().includes(q))).slice(0,20))action('Find on board: '+(n.text||n.label),()=>{desk.close();setTool('select');selectItem(n.id);focusItems([n])},cards)}
+ if(!cards.children.length)cards.append(make50('p','','No matching tools. Try “arrange”, “image”, “export” or a shortcut.'));
+ }
+ input.oninput=draw;draw();input.focus()
+};
+$('findBtn4').onclick=guide;
+
+// DiagramMint 4.6.1: one unified header, file flyout above every canvas control.
+const header51=document.querySelector('.app-header');
+const identity51=$('boardIdentity50'),workspace51=$('rightTools'),files51=$('files'),overflow51=$('prefs4'),mint51=$('assist');
+// Preserve all existing button IDs, handlers and document properties.
+// The logo stays in the favicon, app title metadata and product pages, not canvas chrome.
+header51.querySelector('.app-title')?.remove();
+header51.classList.add('unifiedHeader51');
+header51.setAttribute('aria-label','DiagramMint document and workspace controls');
+identity51.setAttribute('aria-label','Editable diagram name and emoji');
+header51.append(identity51,workspace51,overflow51);
+const primary51=['findIcons','examples','properties'].map(id=>$(id)).filter(Boolean);
+workspace51.prepend(...primary51);
+workspace51.setAttribute('aria-label','Workspace tools');
+overflow51.querySelector('path')?.setAttribute('d',icons.more41);
+overflow51.title='More workspace options';overflow51.setAttribute('aria-label','More workspace options');
+overflow51.setAttribute('aria-haspopup','menu');
+files51.title='File menu';files51.setAttribute('aria-label','File menu');files51.setAttribute('aria-haspopup','menu');
+// Only one visible Mint button, outside the unified header. Keep the prior rail
+// control in DOM for backwards compatibility; its ID is no longer exposed.
+railAI.hidden=true;
+aiRail50.append(mint51);mint51.title='Mint AI Assist';mint51.setAttribute('aria-label','Mint AI Assist');
+const mintLabel51=mint51.querySelector('span');if(mintLabel51)mintLabel51.textContent='Mint AI Assist';
+// Menu opens by hover without swallowing the first click. Keyboard and touch pin
+// the menu open; clicking again, clicking outside or Escape dismisses it.
+let fileHover51=null,fileGrace51=null,fileMode51='';
+function clearFileTimers51(){clearTimeout(fileHover51);clearTimeout(fileGrace51)}
+function hideFiles51(){clearFileTimers51();closeFileChild45(true);fileMode51='';files51.setAttribute('aria-expanded','false')}
+function openFiles51(mode){
+ clearFileTimers51();menu4.hidden=true;close41();actions.hidden=false;
+ fileMode51=mode;files51.setAttribute('aria-expanded','true');
+}
+files51.addEventListener('pointerenter',e=>{
+ if(e.pointerType!=='mouse'||fileMode51==='pinned')return;
+ clearFileTimers51();fileHover51=setTimeout(()=>openFiles51('hover'),130);
+});
+function scheduleFileHide51(e){
+ if(e.pointerType!=='mouse')return;
+ clearTimeout(fileHover51);clearTimeout(fileGrace51);
+ if(fileMode51!=='hover')return;
+ fileGrace51=setTimeout(()=>{
+  if(!files51.matches(':hover')&&!actions.matches(':hover')&&!fileChild45.matches(':hover'))hideFiles51();
+ },420);
+}
+files51.addEventListener('pointerleave',scheduleFileHide51);
+for(const el of [actions,fileChild45]){
+ el.addEventListener('pointerenter',clearFileTimers51);
+ el.addEventListener('pointerleave',scheduleFileHide51);
+}
+files51.addEventListener('click',e=>{
+ e.stopPropagation();
+ if(!actions.hidden&&fileMode51==='pinned'){hideFiles51();return}
+ openFiles51('pinned');
+});
+for(const el of [$('studio'),overflow51]){
+ el.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'&&!actions.hidden)hideFiles51()});
+ el.addEventListener('click',()=>{if(!actions.hidden)hideFiles51()},true);
+}
+new MutationObserver(()=>{
+ if(actions.hidden){fileMode51='';files51.setAttribute('aria-expanded','false')}
+ else files51.setAttribute('aria-expanded','true');
+}).observe(actions,{attributes:true,attributeFilter:['hidden']});
+// Position the workspace and emoji flyouts under the entire unified header,
+ // including the compact second row on touch devices. Keep aria state exact.
+let overflowCall51=false,overflowMode51='',closeOverflowOnClick51=false;
+window.addEventListener('pointerdown',e=>{closeOverflowOnClick51=overflow51.contains(e.target)&&!menu4.hidden&&overflowMode51==='pinned'},true);
+const originalShow51=showMenu4;
+showMenu4=function(...args){
+ const result=originalShow51(...args);
+ if(!overflowCall51){overflowMode51='';overflow51.setAttribute('aria-expanded','false')}
+ return result;
+};
+function belowHeader51(){
+ if(menu4.hidden)return;
+ const r=header51.getBoundingClientRect(),m=menu4.getBoundingClientRect();
+ placeMenu42(menu4,m.left,Math.max(m.top,r.bottom+7));
+}
+const originalTop51=top4;
+top4=function(which=''){
+ overflowCall51=true;
+ try{const result=originalTop51(which);belowHeader51();overflow51.setAttribute('aria-expanded','true');if(!overflowMode51)overflowMode51='hover';return result}
+ finally{overflowCall51=false}
+};
+overflow51.onclick=()=>{if(closeOverflowOnClick51||!menu4.hidden&&overflowMode51==='pinned'){closeOverflowOnClick51=false;menu4.hidden=true;close41();overflowMode51='';overflow51.setAttribute('aria-expanded','false');return}top4();overflowMode51='pinned'};
+const originalEmoji51=emoji50.onclick;
+emoji50.onclick=()=>{originalEmoji51();belowHeader51()};
+new MutationObserver(()=>{if(menu4.hidden){overflowMode51='';overflow51.setAttribute('aria-expanded','false')}}).observe(menu4,{attributes:true,attributeFilter:['hidden']});
+files51.setAttribute('aria-expanded','false');
+// Responsive chrome uses the measured header instead of unrelated hard-coded
+// top/right bars, ensuring the separate AI rail and menu never cover each other.
+function measureHeader51(){
+ if(!header51.getClientRects().length)return;
+ const bottom=Math.ceil(header51.getBoundingClientRect().bottom);
+ document.documentElement.style.setProperty('--headerBottom51',bottom+'px');
+}
+new ResizeObserver(measureHeader51).observe(header51);
+window.addEventListener('resize',measureHeader51);
+measureHeader51();
+document.title='DiagramMint · Architecture Studio v4.6.1';
+if(credit50)credit50.textContent='Developed by Abhinay | v4.6.1';
+
+// DiagramMint 4.6.2: semantic menu rows with one icon, one label and one optional chevron.
+Object.assign(icons,{
+ doc52:'M5 3h9l5 5v13H5zM14 3v6h5M8 13h8M8 17h6',cut52:'M6 6a3 3 0 1 0 0 .1M6 18a3 3 0 1 0 0 .1M8 8l12 12M8 16L20 4',paste52:'M8 5H5v16h14V5h-3M8 3h8v5H8zM9 12h6M9 16h6',
+ bucket52:'M4 12l8-8 8 8-8 8zM9 3l6 6M4 12h16M21 15q-4 4 0 6q4-2 0-6z',lock52:'M6 10h12v10H6zM8 10V7a4 4 0 0 1 8 0v3M12 14v3',unlink52:'M9 15l6-6M7 13l-2 2a4 4 0 0 0 6 6l2-2M11 5l2-2a4 4 0 0 1 6 6l-2 2M3 4l18 16',
+ alignL52:'M4 3v18M7 7h12M7 12h8M7 17h12',alignC52:'M12 3v18M5 7h14M8 12h8M5 17h14',alignR52:'M20 3v18M5 7h12M9 12h8M5 17h12',
+ alignT52:'M3 4h18M7 7v12M12 7v8M17 7v12',alignM52:'M3 12h18M7 5v14M12 8v8M17 5v14',alignB52:'M3 20h18M7 5v12M12 9v8M17 5v12',
+ distH52:'M3 5v14M21 5v14M7 7h3v10H7zM14 7h3v10h-3z',distV52:'M5 3h14M5 21h14M7 7h10v3H7zM7 14h10v3H7z',backMenu52:'M15 5l-7 7 7 7M8 12h13',
+ palette52:'M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 1-4q-1-2 2-2h2a3 3 0 0 0 3-3 9 9 0 0 0-9-9zM7 9h.1M11 6h.1M16 7h.1M6 14h.1',
+ keyboard52:'M3 6h18v12H3zM6 9h.1M9 9h.1M12 9h.1M15 9h.1M18 9h.1M6 12h.1M9 12h.1M12 12h.1M15 12h.1M18 12h.1M8 15h8',
+ shield52:'M12 3l8 4v6q0 5-8 8-8-3-8-8V7zM8 12l3 3 5-6',history52:'M4 9a8 8 0 1 1 0 6M4 3v6h6M12 8v5l3 2',stop52:'M6 6h12v12H6z',pause52:'M9 5v14M15 5v14',printer52:'M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6zM17 12h1',chart52:'M3 4v17h18M6 17v-5M11 17V8M16 17V5',warning52:'M12 3l10 18H2zM12 9v5M12 17h.1',server52:'M4 4h16v7H4zM4 13h16v7H4zM7 7h.1M7 16h.1',link52:'M10 7l2-2a5 5 0 0 1 7 7l-2 2M14 17l-2 2a5 5 0 0 1-7-7l2-2M8 16l8-8',settings52:'M4 7h16M4 17h16M9 4v6M16 14v6',check52:'M5 12l4 4L19 6',scale52:'M4 20L20 4M4 14v6h6M14 4h6v6',code52:'M8 5l-6 7 6 7M16 5l6 7-6 7M14 3l-4 18',smile52:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M8 10h.1M16 10h.1M8 15q4 4 8 0'
+});
+Object.assign(glyph42,{
+ More:'doc52',Cut:'cut52',Copy:'copy42',Paste:'paste52','Paint fill':'bucket52','Stroke color':'palette52','More actions':'doc52',
+ 'Save As':'save42','Download copy':'download42','Download .arch copy':'download42','Open linked .arch':'folder42','File autosave':'save42','Unlink file':'unlink52','Export':'download42','PNG scale':'scale52','File menu':'backMenu52','Main menu':'backMenu52','Workbench':'book41','Recovery options':'history52',
+ Left:'alignL52',Center:'alignC52',Right:'alignR52',Top:'alignT52',Middle:'alignM52',Bottom:'alignB52','Distribute horizontal':'distH52','Distribute vertical':'distV52',
+ 'Save as stencil':'save42','Simulate failure':'warning52','Open detail page':'doc52','Review component':'book41','Lock selection':'lock52',
+ 'Frames & lanes':'frame','Compare & history':'history52','Failure simulation':'warning52','Explain & review':'book41','Inventory & costs':'chart52','Kubernetes topology':'server52','Local review room':'comment','Present diagram':'play','Import text or XML':'folder42',Mermaid:'code52','draw.io':'code52',Scaffolds:'frame','Print / PDF':'printer52','Privacy & saving':'shield52','Licenses and notices':'doc52',Stencils:'libraryToggle',
+ Learn:'book41',Design:'palette52',Analyze:'chart52',Exchange:'link52',Workspace:'layers42','Locked objects':'lock52','Architecture validation':'check52','Keyboard shortcuts':'keyboard52','Stop timeline':'stop52','Pause / resume motion':'pause52',Settings:'settings52','Snap and guides':'grid42'
+});
+const cleanLabel52=s=>String(s||'').trim().replace(/^[<\u2039]\s*/,'').replace(/\s+[>\u203a]$/,'').replace(/^Save As[.\u2026]+$/,'Save As');
+icon42=function(name){
+ const label=cleanLabel52(name);
+ const k=glyph42[label]||'doc52';
+ return '<svg class="glyph42" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+(icons[k]||icons.doc52)+'"/></svg>'
+};
+// Match the floating selection toolbar to the semantic menu glyph language.
+for(const b of [more42,edgeMore42]){b.dataset.glyph=icon42('More actions');b.querySelector('svg')?.remove();b.insertAdjacentHTML('afterbegin',b.dataset.glyph)}
+if(typeof lockButton49!=='undefined'){lockButton49.replaceChildren();lockButton49.insertAdjacentHTML('afterbegin',icon42('Lock selection'));lockButton49.append(document.createTextNode('Lock'));lockButton49.classList.add('tool42')}
+const breaks52=new Set(['Cut','Group','Bring to front','Arrange','More actions','Delete','Undo','Fit board','Export','Open .arch','Save local copy','Settings','Export animated SVG','Recovery options','Distribute horizontal']);
+function row52(b,name,options={}){
+ const label=cleanLabel52(name),parent=options.parent??/[>\u203a]$/.test(name.trim()),back=/^[<\u2039]/.test(name.trim());
+ const controls=[...b.children].filter(e=>e.matches('input,select'));
+ b.replaceChildren();b.classList.add('menuRow52');b.dataset.command52=label;
+ if(back)b.dataset.back52='true';else delete b.dataset.back52;
+ b.insertAdjacentHTML('afterbegin',icon42(back?'Main menu':label));
+ const text=document.createElement('span');text.className='menuLabel52';text.textContent=label;b.append(text);
+ const tail=document.createElement('span');tail.className='menuTail52';tail.setAttribute('aria-hidden','true');
+ if(parent){
+  b.dataset.submenu='true';b.setAttribute('aria-haspopup','menu');if(!b.hasAttribute('aria-expanded'))b.setAttribute('aria-expanded','false');
+  tail.innerHTML='<svg viewBox="0 0 16 16" class="chevron52" aria-hidden="true"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+ }else{delete b.dataset.submenu;b.removeAttribute('aria-haspopup');b.removeAttribute('aria-expanded');if(shortcut42[label])tail.textContent=shortcut42[label]}
+ b.append(...controls);if(!controls.length)b.append(tail);
+ b.classList.toggle('break42',breaks52.has(label));b.classList.toggle('danger42',label==='Delete');
+ if(b.tagName==='BUTTON'){b.setAttribute('role','menuitem');b.setAttribute('aria-label',label);b.title=long42[label]||label}
+ else b.title=label;
+ return b
+}
+decorateMenu42=function(b,name){b.classList.add('row42');row52(b,name)};
+function fileRows52(){
+ for(const b of [...actions.querySelectorAll(':scope > button,:scope > label'),...fileChild45.querySelectorAll(':scope > button,:scope > label')]){
+  if(b.classList.contains('menuRow52'))continue;
+  const s=b==fileExport45?'Export':b==backFile45?'< File menu':b===resolutionRow45?'PNG scale':b.textContent.trim();
+  b.classList.add('fileRow42');row52(b,s,{parent:b===fileExport45});
+ }
+}
+fileRows52();actions.setAttribute('role','menu');actions.setAttribute('aria-label','File');
+const previousSyncFile52=syncFileControls44;
+syncFileControls44=function(){previousSyncFile52();row52($('saveAs44'),recovered44()?'Save As':'Download copy')};
+syncFileControls44();
+function clearCompact52(root){root.classList.remove('compactRoot52');root.removeAttribute('aria-hidden')}
+function placeAdjacent52(root,child,owner,back){
+ const gap=5,margin=8,r=root.getBoundingClientRect(),a=owner.getBoundingClientRect();
+ child.style.width='';child.style.maxWidth='';
+ clearCompact52(root);if(back)back.hidden=true;
+ let w=child.offsetWidth,right=innerWidth-margin-r.right-gap,left=r.left-margin-gap,side=right>=w?'right':left>=w?'left':'';
+ // A narrower but readable adjacent column is preferable to overlapping the parent.
+ if(!side&&innerWidth>=530&&Math.max(left,right)>=190){side=right>=left?'right':'left';child.style.width=Math.floor(Math.max(left,right))+'px';w=child.offsetWidth}
+ if(!side){
+  root.classList.add('compactRoot52');root.setAttribute('aria-hidden','true');if(back)back.hidden=false;
+  placeMenu42(child,r.left,r.top);child.dataset.placement52='drilldown';
+ }else{
+  placeMenu42(child,side==='right'?r.right+gap:r.left-w-gap,a.top-5);child.dataset.placement52=side;
+ }
+ clampPopup52(child);
+}
+// Font/layout changes after the first measurement must never push the popup off-screen.
+function clampPopup52(el){
+ if(el.hidden||!el.getClientRects().length)return;
+ const r=el.getBoundingClientRect(),margin=8;
+ const left=Math.max(margin,Math.min(r.left,innerWidth-r.width-margin));
+ const minTop=Math.max(margin,header51.getBoundingClientRect().bottom+7);
+ const top=Math.max(Math.min(minTop,innerHeight-r.height-margin),Math.min(r.top,innerHeight-r.height-margin));
+ if(Math.abs(r.left-left)>.5)el.style.left=left+'px';
+ if(Math.abs(r.top-top)>.5)el.style.top=top+'px';
+}
+const observedMenus52=new ResizeObserver(entries=>{for(const e of entries)clampPopup52(e.target)});
+for(const el of [menu4,child41,fileChild45])observedMenus52.observe(el);
+const originalShow52=showMenu4;
+showMenu4=function(...args){const result=originalShow52(...args);clampPopup52(menu4);requestAnimationFrame(()=>clampPopup52(menu4));return result};
+const closeBefore52=close41;
+close41=function(){closeBefore52();clearCompact52(menu4)};
+function backRow52(panel,owner,label){
+ const b=action('< '+label,()=>{close41();owner.focus({preventScroll:true})},panel);b.classList.add('row42');row52(b,'< '+label);panel.prepend(b);return b
+}
+sub41=function(owner,group,focus=false){
+ close41();if(menu4.hidden||!owner.isConnected)return;
+ owner41=owner;owner.setAttribute('aria-expanded','true');child41.replaceChildren();child41.hidden=false;
+ child41.setAttribute('role','menu');child41.setAttribute('aria-label',owner.dataset.command52+' options');
+ const back=backRow52(child41,owner,menu4.dataset.caption==='Workbench'?'Workbench':'Main menu');
+ for(const [label,fn] of Object.entries(group)){
+  const b=action(label,()=>{close41();menu4.hidden=true;fn()},child41);b.disabled=!fn;decorateMenu42(b,label)
+ }
+ placeAdjacent52(menu4,child41,owner,back);
+ if(focus||child41.dataset.placement52==='drilldown')child41.querySelector('button:enabled:not([hidden])')?.focus({preventScroll:true})
+};
+hoverMenus41=function(groups){
+ for(const b of menu4.querySelectorAll(':scope > .menuRow52')){
+  const group=groups[b.dataset.command52]||groups[b.dataset.command52?.split(' ')[0]];
+  b.onpointerenter=e=>{if(e.pointerType!=='mouse')return;clearTimeout(hover41);clearTimeout(leave41);hover41=setTimeout(()=>{if(group&&innerWidth>=530)sub41(b,group);else close41()},105)};
+  if(!group)continue;
+  b.setAttribute('aria-haspopup','menu');
+  b.onclick=e=>{e.stopPropagation();sub41(b,group,true)};
+  b.onkeydown=e=>{if(e.key==='ArrowRight'){e.preventDefault();e.stopPropagation();sub41(b,group,true)}};
+ }
+};
+openFill50=function(owner,focus=false){
+ close41();owner41=owner;owner.setAttribute('aria-expanded','true');child41.replaceChildren();child41.hidden=false;
+ const edge=getEdge(selectedEdge);child41.setAttribute('role','group');child41.setAttribute('aria-label',edge?'Stroke color':'Paint fill');
+ const back=backRow52(child41,owner,'Main menu');
+ child41.append(make50('strong','submenuTitle50',edge?'Stroke color':'Paint fill'));
+ palette50(child41,c=>{close41();menu4.hidden=true;if(edge&&!locked41(edge)){commit();edge.color=c;render()}else fillObjects50(c)},edge?.color||targets4()[0]?.fill);
+ placeAdjacent52(menu4,child41,owner,back);
+ if(focus||child41.dataset.placement52==='drilldown')child41.querySelector('button:enabled:not([hidden])')?.focus({preventScroll:true})
+};
+attachFillMenu50=function(){
+ const b=[...menu4.children].find(b=>['Paint fill','Stroke color'].includes(b.dataset.command52));if(!b)return;
+ b.setAttribute('aria-haspopup','menu');
+ b.onpointerenter=e=>{if(e.pointerType==='mouse'&&innerWidth>=530){clearTimeout(hover41);clearTimeout(leave41);hover41=setTimeout(()=>openFill50(b),105)}};
+ b.onclick=e=>{e.stopPropagation();openFill50(b,true)};
+ b.onkeydown=e=>{if(e.key==='ArrowRight'){e.preventDefault();e.stopPropagation();openFill50(b,true)}}
+};
+const priorOpenFile52=openFileChild45,priorCloseFile52=closeFileChild45;
+closeFileChild45=function(closeRoot=false){priorCloseFile52(closeRoot);clearCompact52(actions)};
+openFileChild45=function(focus=false){
+ priorOpenFile52(false);if(fileChild45.hidden)return;
+ placeAdjacent52(actions,fileChild45,fileExport45,backFile45);
+ if(focus||fileChild45.dataset.placement52==='drilldown')fileChild45.querySelector('button:enabled:not([hidden])')?.focus({preventScroll:true});
+};
+for(const b of actions.querySelectorAll(':scope > button,:scope > label'))if(b!==fileExport45)b.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')closeFileChild45(false)});
+for(const [root,child] of [[menu4,child41],[actions,fileChild45]])new MutationObserver(()=>{if(child.hidden)clearCompact52(root)}).observe(child,{attributes:true,attributeFilter:['hidden']});
+window.addEventListener('resize',()=>{if(!child41.hidden&&owner41?.isConnected)placeAdjacent52(menu4,child41,owner41,child41.querySelector('[data-back52]'));if(!fileChild45.hidden)placeAdjacent52(actions,fileChild45,fileExport45,backFile45)});
+// Keyboard navigation includes File-root and visible child rows only. Native select/color controls retain normal keys.
+window.addEventListener('keydown',e=>{
+ if(!['ArrowUp','ArrowDown','Home','End','ArrowLeft','Escape'].includes(e.key)||e.target.closest('input,select,textarea'))return;
+ const root=!fileChild45.hidden?fileChild45:!actions.hidden?actions:!child41.hidden?child41:null;
+ if(!root||!root.contains(document.activeElement))return;
+ if(root===child41&&(e.key==='ArrowLeft'||e.key==='Escape')){const owner=owner41;close41();if(e.key==='Escape')menu4.hidden=true;owner?.focus({preventScroll:true});e.preventDefault();e.stopImmediatePropagation();return}
+ if(root===fileChild45&&(e.key==='ArrowLeft'||e.key==='Escape')){closeFileChild45(e.key==='Escape');(e.key==='Escape'?files51:fileExport45).focus({preventScroll:true});e.preventDefault();e.stopImmediatePropagation();return}
+ if(!['ArrowUp','ArrowDown','Home','End'].includes(e.key))return;
+ const items=[...root.querySelectorAll('button:enabled')].filter(b=>!b.hidden&&b.getClientRects().length&&getComputedStyle(b).visibility!=='hidden');
+ if(!items.length)return;
+ const i=items.indexOf(document.activeElement),next=e.key==='Home'?0:e.key==='End'?items.length-1:(i+(e.key==='ArrowDown'?1:-1)+items.length)%items.length;
+ items[next].focus();e.preventDefault();e.stopImmediatePropagation()
+},true);
+files51.addEventListener('keydown',e=>{if(e.key==='ArrowDown'){e.preventDefault();openFiles51('pinned');actions.querySelector('button:enabled')?.focus()}});
+document.title='DiagramMint \u00b7 Architecture Studio v4.6.2';
+if(credit50)credit50.textContent='Developed by Abhinay | v4.6.2';
+
+
+// DiagramMint 4.6.2 — local, Unicode-only board emoji picker.
+const emojiData52={
+ 'Tech & architecture':[
+  '🏗️|Construction|architecture building project engineering','🧩|Puzzle piece|component module integration','🖥️|Desktop computer|desktop server workstation','☁️|Cloud|hosting infrastructure azure aws gcp cloud computing','⚡|High voltage|energy performance lightning','🔐|Locked with key|security identity secure access','📊|Bar chart|analytics dashboard metrics','🎯|Direct hit|target goal objective','🌐|Globe with meridians|web internet network','🗺️|World map|map diagram topology location','🔗|Link|connection edge chain integration','📌|Pushpin|pin location','🧠|Brain|AI machine learning intelligence','📝|Memo|notes document plan','💻|Laptop|computer developer workstation','⌨️|Keyboard|typing coding','🖱️|Computer mouse|cursor pointer','💾|Floppy disk|save storage backup','💽|Computer disk|storage database media','💿|Optical disk|storage cd media','📡|Satellite antenna|network communication signal','🛰️|Satellite|network space orbit','🖨️|Printer|print paper','📱|Mobile phone|app mobile device','🔋|Battery|power energy','🔌|Electric plug|integration adapter connector','📶|Antenna bars|signal wireless network','🧮|Abacus|calculate math finance','🤖|Robot|AI automation assistant agent','🛠️|Hammer and wrench|tools build configure fix','⚙️|Gear|settings configuration process','🧰|Toolbox|tools toolkit operations','🧪|Test tube|test lab experiment','🔬|Microscope|research inspect analysis','🛡️|Shield|security defense protection','🔑|Key|access identity authentication','🔒|Locked|secure private','🔓|Unlocked|open access'
+ ],
+ 'Work & objects':[
+  '📋|Clipboard|checklist task requirements','📂|Open file folder|files documents folder','📁|File folder|directory storage','🗂️|Card index dividers|organize archive','📄|Page facing up|document file report','📑|Bookmark tabs|sections index','📚|Books|knowledge reference library','📖|Open book|guide manual reading','🗒️|Spiral notepad|notes checklist planner','📅|Calendar|schedule date deadline','📆|Tear-off calendar|date schedule','🗓️|Spiral calendar|planning timeline','⏰|Alarm clock|time reminder','⏱️|Stopwatch|speed duration performance','⌛|Hourglass|wait duration time','⏳|Hourglass not done|working progress','📈|Chart increasing|growth trend success','📉|Chart decreasing|decline trend','🧾|Receipt|invoice finance record','💼|Briefcase|business work portfolio','✏️|Pencil|edit writing diagram','🖊️|Pen|draw writing','🖌️|Paintbrush|design color art','📐|Triangular ruler|measure design architecture','📏|Straight ruler|measure align','✂️|Scissors|cut trim','📎|Paperclip|attach link document','🔍|Magnifying glass|search inspect find','💡|Light bulb|idea innovation brainstorm','🧲|Magnet|attract connector','🧱|Brick|wall building layer','📦|Package|box delivery container','🚪|Door|entrance gateway access','🗃️|Card file box|archive data storage','🏷️|Label|tag metadata name','🔖|Bookmark|saved reference'
+ ],
+ 'Symbols & status':[
+  '◇|Diamond outline|legacy board icon default geometric','✅|Check mark button|done complete success approved','☑️|Check box|checklist verified','✔️|Check mark|done success','❌|Cross mark|error failure remove','❗|Exclamation mark|important alert','❓|Question mark|help unknown question','⚠️|Warning|risk caution alert','🚫|Prohibited|blocked restricted','⛔|No entry|deny stopped restricted','🔴|Red circle|critical stop alert','🟠|Orange circle|warning status','🟡|Yellow circle|pending caution','🟢|Green circle|healthy status success','🔵|Blue circle|information status','🟣|Purple circle|status design','⚫|Black circle|status dark','⚪|White circle|status light','🟩|Green square|healthy complete','🟥|Red square|error critical','🟨|Yellow square|pending caution','🟦|Blue square|information','⭐|Star|favorite highlight important','✨|Sparkles|new highlight creative','💫|Dizzy|sparkle motion','🔥|Fire|hot incident trending','💥|Collision|burst impact failure','🔔|Bell|notification alert','🔕|Bell with slash|silent muted','♻️|Recycling|reuse repeat green cycle','♾️|Infinity|continuous endless devops','➡️|Right arrow|direction forward','⬅️|Left arrow|direction backward','⬆️|Up arrow|direction up','⬇️|Down arrow|direction down','🔄|Counterclockwise arrows|refresh sync loop','🔁|Repeat button|loop cycle','▶️|Play button|start run motion','⏸️|Pause button|pause hold','⏹️|Stop button|stop halt','🔶|Large orange diamond|decision shape','🔷|Large blue diamond|decision shape'
+ ],
+ 'People & faces':[
+  '😀|Grinning face|happy smile','😊|Smiling face|happy pleased','🙂|Slightly smiling face|friendly smile','😎|Smiling face with sunglasses|cool','🤔|Thinking face|question decide plan','🧐|Face with monocle|inspect curious analysis','🤝|Handshake|agreement collaboration team','👍|Thumbs up|approve positive','👋|Waving hand|hello welcome','👏|Clapping hands|celebration success','🙌|Raising hands|celebrate success','💪|Flexed biceps|strength effort','👤|Bust in silhouette|user identity account','👥|Busts in silhouette|users people team','🧑|Person|user human member','👨‍💻|Man technologist|developer engineer coding','👩‍💻|Woman technologist|developer engineer coding','🧑‍🔧|Mechanic|operations repair technician','🧑‍🎓|Student|learning education','🧑‍🏫|Teacher|guide mentor learning','🕵️|Detective|investigate analyze security','👷|Construction worker|engineer building work','🧑‍🚀|Astronaut|exploration launch space','🏆|Trophy|win award milestone','🥇|First place medal|award success','🎉|Party popper|celebration release','🎊|Confetti ball|celebration milestone'
+ ],
+ 'Nature & space':[
+  '🌱|Seedling|growth start green','🌿|Herb|green leaf nature','🍃|Leaf in wind|nature flow','🌳|Deciduous tree|hierarchy green nature','🌲|Evergreen tree|forest nature','🌵|Cactus|desert resilience','🌸|Cherry blossom|spring flower','🌻|Sunflower|flower sun','🍀|Four leaf clover|luck green','🌍|Globe Europe Africa|world earth global','🌎|Globe Americas|world earth global','🌏|Globe Asia Australia|world earth global','🌊|Water wave|flow ocean','💧|Droplet|water liquid data flow','🌤️|Sun behind small cloud|weather cloud','☀️|Sun|day light bright','🌙|Crescent moon|night dark','🌟|Glowing star|space highlight','🌈|Rainbow|color diversity','⛰️|Mountain|goal summit landscape','🪐|Ringed planet|space system orbit','☄️|Comet|space fast motion','🚀|Rocket|launch release deploy','🦾|Mechanical arm|robot automation'
+ ],
+ 'Places & transport':[
+  '🏢|Office building|enterprise business office','🏛️|Classical building|architecture governance institution','🏠|House|home local private','🏭|Factory|industrial manufacturing automation','🏥|Hospital|healthcare service','🏫|School|education learning','🏪|Convenience store|retail commerce','🏦|Bank|finance data security','🏙️|Cityscape|city system architecture','🌆|Cityscape at dusk|city urban','🌉|Bridge at night|bridge connection integration','🚗|Automobile|transport client mobile','🚚|Delivery truck|logistics delivery','🚆|Train|transport pipeline','✈️|Airplane|travel transfer','🚢|Ship|shipping container delivery','🚲|Bicycle|travel transport','🛣️|Motorway|route road path','🛤️|Railway track|path pipeline route','🧭|Compass|direction navigation roadmap','🚦|Vertical traffic light|status routing'
+ ],
+ 'Media & ideas':[
+  '🎨|Artist palette|design color style','🎭|Performing arts|creative presentation','🎬|Clapper board|video animation motion','📷|Camera|image photo capture','🎥|Movie camera|video capture','🎞️|Film frames|animation sequence','🎵|Musical note|audio sound','🎧|Headphone|audio listen','🎤|Microphone|voice audio speech','📣|Megaphone|announcement communication','💬|Speech balloon|comment chat discussion','🗨️|Left speech bubble|comment chat conversation','💭|Thought balloon|idea reasoning','✉️|Envelope|mail message','📧|E-mail|notification message email','📨|Incoming envelope|message receive','📤|Outbox tray|export send upload','📥|Inbox tray|import receive download','🔭|Telescope|explore future research','🎓|Graduation cap|education achievement','📢|Loudspeaker|announcement alert'
+ ]
+};
+const emojiEntries52=Object.entries(emojiData52).flatMap(([category,rows])=>rows.map(row=>{
+ const [emoji,name,keywords='']=row.split('|');return {emoji,name,keywords,category};
+}));
+const emojiLookup52=new Map(emojiEntries52.map(e=>[e.emoji,e]));
+const emojiMake52=(tag,cls,text)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el};
+const emojiPicker52=emojiMake52('section','emojiPicker52');emojiPicker52.id='emojiPicker52';emojiPicker52.hidden=true;
+emojiPicker52.setAttribute('role','dialog');emojiPicker52.setAttribute('aria-labelledby','emojiTitle52');emojiPicker52.setAttribute('aria-modal','false');
+const emojiHeading52=emojiMake52('header','emojiHeading52'),emojiTitle52=emojiMake52('strong','','Board emoji');emojiTitle52.id='emojiTitle52';
+const emojiClose52=emojiMake52('button','emojiClose52','×');emojiClose52.type='button';emojiClose52.setAttribute('aria-label','Close emoji picker');
+emojiHeading52.append(emojiTitle52,emojiClose52);
+const emojiInputWrap52=emojiMake52('div','emojiInputWrap52'),emojiSearch52=emojiMake52('input','emojiSearch52');emojiSearch52.type='search';emojiSearch52.id='emojiSearch52';emojiSearch52.placeholder='Search emojis…';emojiSearch52.autocomplete='off';emojiSearch52.setAttribute('aria-label','Search emojis');
+const emojiSearchIcon52=emojiMake52('span','emojiSearchIcon52','⌕');emojiSearchIcon52.setAttribute('aria-hidden','true');emojiInputWrap52.append(emojiSearchIcon52,emojiSearch52);
+const emojiCategories52=emojiMake52('nav','emojiCategories52');emojiCategories52.setAttribute('aria-label','Emoji categories');
+const emojiGridWrap52=emojiMake52('div','emojiGridWrap52');emojiGridWrap52.id='emojiGridWrap52';emojiGridWrap52.setAttribute('aria-label','Emoji choices');
+const emojiCount52=emojiMake52('small','emojiCount52');emojiCount52.setAttribute('aria-live','polite');
+const emojiFooter52=emojiMake52('div','emojiFooter52'),emojiCurrent52=emojiMake52('span','emojiCurrent52'),emojiClear52=emojiMake52('button','emojiClear52','Clear emoji');emojiClear52.type='button';
+emojiFooter52.append(emojiCurrent52,emojiClear52);emojiPicker52.append(emojiHeading52,emojiInputWrap52,emojiCategories52,emojiGridWrap52,emojiCount52,emojiFooter52);document.body.append(emojiPicker52);
+emoji50.setAttribute('aria-haspopup','dialog');emoji50.setAttribute('aria-controls','emojiPicker52');emoji50.setAttribute('aria-expanded','false');
+let emojiCategory52='All',emojiRoving52=null;
+function emojiName52(emoji){return emojiLookup52.get(emoji)?.name||'Custom emoji'}
+function updateEmojiControl52(){
+ const value=model.emoji50||'';
+ emoji50.textContent=value||'☺';
+ emoji50.classList.toggle('emojiEmpty52',!value);
+ const label=value?'Board emoji: '+emojiName52(value)+'. Change emoji':'Choose board emoji';
+ emoji50.title=label;emoji50.setAttribute('aria-label',label);
+ emojiCurrent52.replaceChildren(emojiMake52('span','emojiCurrentGlyph52',value||'☺'),emojiMake52('span','',value?emojiName52(value):'No emoji selected'));
+ emojiClear52.disabled=!value;
+ for(const b of emojiGridWrap52.querySelectorAll('[data-emoji52]'))b.setAttribute('aria-pressed',String(b.dataset.emoji52===value));
+}
+function closeEmojiPicker52(restore=false){
+ if(emojiPicker52.hidden)return;
+ emojiPicker52.hidden=true;emoji50.setAttribute('aria-expanded','false');
+ if(restore&&emoji50.getClientRects().length)emoji50.focus({preventScroll:true});
+}
+function selectEmoji52(value){
+ if((model.emoji50||'')!==value){
+  commit();if(value)model.emoji50=value;else delete model.emoji50;
+  render();status(value?'Board emoji updated.':'Board emoji cleared.');
+ }
+ closeEmojiPicker52(true);
+}
+function emojiVisibleEntries52(){
+ const q=emojiSearch52.value.trim().toLocaleLowerCase(),terms=q.split(/\s+/).filter(Boolean),source=[...emojiEntries52];
+ const current=model.emoji50;if(current&&!emojiLookup52.has(current))source.unshift({emoji:current,name:'Current custom emoji',keywords:'custom current board',category:'Current'});
+ return source.filter(e=>(emojiCategory52==='All'||e.category===emojiCategory52)&&terms.every(t=>(e.emoji+' '+e.name+' '+e.keywords+' '+e.category).toLocaleLowerCase().includes(t)));
+}
+function renderEmojiGrid52(focus=false){
+ const entries=emojiVisibleEntries52(),previous=emojiRoving52;emojiGridWrap52.replaceChildren();
+ const group=emojiMake52('div','emojiGrid52');group.setAttribute('role','group');group.setAttribute('aria-label',emojiCategory52==='All'?'Matching emojis':emojiCategory52+' emojis');
+ const selected=model.emoji50||'';
+ for(const e of entries){
+  const b=emojiMake52('button','emojiChoice52',e.emoji);b.type='button';b.dataset.emoji52=e.emoji;b.title=e.name;b.setAttribute('aria-label',e.name);b.setAttribute('aria-pressed',String(e.emoji===selected));b.tabIndex=-1;
+  b.addEventListener('click',()=>selectEmoji52(e.emoji));
+  b.addEventListener('focus',()=>setEmojiRoving52(b,false));
+  group.append(b);
+ }
+ if(entries.length)emojiGridWrap52.append(group);else emojiGridWrap52.append(emojiMake52('p','emojiNoResults52','No matching emojis. Try another search or category.'));
+ const choice=[...group.children].find(b=>b.dataset.emoji52===previous)||[...group.children].find(b=>b.dataset.emoji52===selected)||group.firstElementChild;
+ if(choice)setEmojiRoving52(choice,focus);else emojiRoving52=null;
+ emojiGridWrap52.scrollTop=0;
+ emojiCount52.textContent=entries.length+' emoji'+(entries.length===1?'':'s');
+ updateEmojiControl52();
+}
+function setEmojiRoving52(b,focus=true){
+ if(!b)return;
+ for(const c of emojiGridWrap52.querySelectorAll('[data-emoji52]'))c.tabIndex=c===b?0:-1;
+ emojiRoving52=b.dataset.emoji52;
+ if(focus){b.focus({preventScroll:true});b.scrollIntoView({block:'nearest',inline:'nearest'})}
+}
+function renderEmojiCategories52(){
+ emojiCategories52.replaceChildren();
+ const names=['All',...Object.keys(emojiData52)];
+ if(model.emoji50&&!emojiLookup52.has(model.emoji50))names.unshift('Current');
+ for(const name of names){
+  const b=emojiMake52('button','emojiCategory52',name);b.type='button';b.dataset.category52=name;b.setAttribute('aria-pressed',String(emojiCategory52===name));
+  b.addEventListener('click',()=>{emojiCategory52=name;emojiRoving52=null;for(const item of emojiCategories52.querySelectorAll('button'))item.setAttribute('aria-pressed',String(item.dataset.category52===name));renderEmojiGrid52()});emojiCategories52.append(b);
+ }
+}
+function placeEmojiPicker52(){
+ if(emojiPicker52.hidden)return;
+ const anchor=emoji50.getBoundingClientRect(),head=(document.querySelector('.app-header.unifiedHeader51')||emoji50).getBoundingClientRect();
+ const vv=window.visualViewport,w=Math.min(innerWidth,vv?.width||innerWidth),h=Math.min(innerHeight,vv?.height||innerHeight),ox=vv?.offsetLeft||0,oy=vv?.offsetTop||0,margin=8;
+ const width=Math.min(382,Math.max(200,w-2*margin)),top=Math.max(oy+margin,head.bottom+8),available=Math.max(145,oy+h-top-margin);
+ emojiPicker52.style.width=width+'px';emojiPicker52.style.maxHeight=Math.min(490,available)+'px';emojiPicker52.style.left=clamp(anchor.left,ox+margin,Math.max(ox+margin,ox+w-width-margin))+'px';
+ emojiPicker52.style.top=(top+Math.min(0,oy+h-top-margin-145))+'px';
+}
+function openEmojiPicker52(e){
+ if(!emojiPicker52.hidden){closeEmojiPicker52(true);return}
+ // Keep the header flyouts mutually exclusive.
+ if(typeof hideFiles51==='function')hideFiles51();menu4.hidden=true;close41();
+ emojiCategory52='All';emojiRoving52=model.emoji50||null;emojiSearch52.value='';emojiPicker52.hidden=false;emoji50.setAttribute('aria-expanded','true');
+ renderEmojiCategories52();renderEmojiGrid52();placeEmojiPicker52();
+ // Mouse/keyboard users can type immediately; tapping doesn't force a mobile keyboard.
+ if(!matchMedia('(pointer:coarse)').matches||e?.detail===0)emojiSearch52.focus({preventScroll:true});
+}
+emoji50.onclick=openEmojiPicker52;
+emoji50.addEventListener('keydown',e=>{if(e.key===' '){e.preventDefault();e.stopPropagation();openEmojiPicker52({detail:0})}});
+emojiPicker52.addEventListener('keydown',e=>e.stopPropagation());
+emojiClose52.onclick=()=>closeEmojiPicker52(true);emojiClear52.onclick=()=>selectEmoji52('');
+emojiSearch52.addEventListener('input',()=>{emojiRoving52=null;renderEmojiGrid52()});
+emojiSearch52.addEventListener('keydown',e=>{
+ if(e.key==='ArrowDown'){const first=emojiGridWrap52.querySelector('[data-emoji52]');if(first){e.preventDefault();e.stopPropagation();setEmojiRoving52(first)}}
+ if(e.key==='Enter'){const first=emojiGridWrap52.querySelector('[data-emoji52]');if(first){e.preventDefault();e.stopPropagation();first.click()}}
+});
+emojiGridWrap52.addEventListener('keydown',e=>{
+ const current=e.target.closest('[data-emoji52]');if(!current)return;
+ const items=[...emojiGridWrap52.querySelectorAll('[data-emoji52]')],index=items.indexOf(current);let next=index;
+ const firstTop=items[0]?.getBoundingClientRect().top,cols=Math.max(1,items.filter(x=>Math.abs(x.getBoundingClientRect().top-firstTop)<2).length);
+ switch(e.key){case 'ArrowLeft':next=index-1;break;case 'ArrowRight':next=index+1;break;case 'ArrowUp':next=index-cols;break;case 'ArrowDown':next=index+cols;break;case 'Home':next=e.ctrlKey?0:Math.floor(index/cols)*cols;break;case 'End':next=e.ctrlKey?items.length-1:Math.min(items.length-1,Math.floor(index/cols)*cols+cols-1);break;default:return}
+ e.preventDefault();e.stopImmediatePropagation();setEmojiRoving52(items[clamp(next,0,items.length-1)]);
+});
+emojiCategories52.addEventListener('keydown',e=>{
+ if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+ const all=[...emojiCategories52.querySelectorAll('button')],index=all.indexOf(e.target);if(index<0)return;
+ e.preventDefault();e.stopImmediatePropagation();const next=e.key==='Home'?0:e.key==='End'?all.length-1:clamp(index+(e.key==='ArrowLeft'?-1:1),0,all.length-1);all[next].focus();
+});
+window.addEventListener('keydown',e=>{if(!emojiPicker52.hidden&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();closeEmojiPicker52(true)}},true);
+document.addEventListener('pointerdown',e=>{if(!emojiPicker52.hidden&&!emojiPicker52.contains(e.target)&&!emoji50.contains(e.target))closeEmojiPicker52()},true);
+for(const b of [$('files'),$('prefs4'),$('studio')])b?.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'&&!emojiPicker52.hidden)closeEmojiPicker52()});
+window.addEventListener('resize',placeEmojiPicker52);window.visualViewport?.addEventListener('resize',placeEmojiPicker52);window.visualViewport?.addEventListener('scroll',placeEmojiPicker52);
+new ResizeObserver(placeEmojiPicker52).observe(document.querySelector('.app-header'));
+const previousEmojiSync52=syncBoard;
+syncBoard=function(){previousEmojiSync52();updateEmojiControl52();if(!emojiPicker52.hidden&&document.body.classList.contains('presenting'))closeEmojiPicker52()};
+updateEmojiControl52();
+
+// 4.6.2: explicit independent arrows and exact whole-shape translation.
+// Detached routes retain their absolute commands/coordinates, never the IDs
+// of the objects they previously connected. Pen strokes remain headless.
+function arrowShape52(e){return !!e&&e.arrow52===true&&e.type==='freeform'&&Array.isArray(e.points)}
+function independentArrow52(e){return arrowShape52(e)&&!e.from&&!e.to}
+function resolvedArrowPoints52(e){
+ const points=e.points.map(p=>p.slice());
+ for(const [which,index] of [['from',0],['to',points.length-1]]){const id=e[which]||e[which+'52'],port=e[which+'Port']||e[which+'Port52'],n=id&&getItem(id);if(n&&port)points[index]=portPoint(n,port)}
+ return points
+}
+function stripArrowAttachment52(e){for(const k of ['from52','to52','fromPort52','toPort52'])delete e[k];e.from=e.to=null;e.fromPort=e.toPort=null;return e}
+function validStoredPort52(port){
+ return typeof port==='string'&&(Object.hasOwn(anchorLegacy52,port)||!!decodeAnchor52(port))
+}
+const opArity52={M:1,L:1,Q:2,C:3};
+function parsePath52(path){
+ const ops=[],points=[],rx=/[MLQC]|[-+]?(?:[0-9]+\.?[0-9]*|\.[0-9]+)(?:[eE][-+]?[0-9]+)?/g;
+ const tokens=String(path).match(rx)||[];
+ if(String(path).replace(rx,'').replace(/[\s,]/g,''))return null;
+ for(let i=0;i<tokens.length;){
+  const op=tokens[i++],count=opArity52[op];if(!count||(!ops.length?op!=='M':op==='M')||i+count*2>tokens.length)return null;
+  ops.push(op);for(let j=0;j<count;j++){const x=Number(tokens[i++]),y=Number(tokens[i++]);if(!Number.isFinite(x)||!Number.isFinite(y)||Math.abs(x)>1000000||Math.abs(y)>1000000)return null;points.push([x,y])}
+ }
+ return ops.length>1&&ops.length<=500&&points.length>=2?{ops:ops.join(''),points}:null;
+}
+function validPathOps52(e){
+ if(e.pathOps52==null)return true;
+ if(!arrowShape52(e)||typeof e.pathOps52!=='string'||!/^M[LQC]{1,499}$/.test(e.pathOps52)||!Array.isArray(e.points))return false;
+ return [...e.pathOps52].reduce((n,op)=>n+opArity52[op],0)===e.points.length;
+}
+function pathData52(ops,points){
+ if(!ops||!points)return '';
+ let i=0;return [...ops].map(op=>op+' '+points.slice(i,(i+=opArity52[op])).map(p=>p.join(' ')).join(' ')).join(' ');
+}
+function captureArrowShape52(e){
+ if(!e)return null;let shape;
+ if(arrowShape52(e)){shape={points:resolvedArrowPoints52(e),ops:e.pathOps52||''}}
+ else if(!e.from&&!e.to&&e.points?.length){shape={points:e.points.map(p=>p.slice()),ops:''}}
+ else if(e.from&&e.to&&e.type==='freeform'&&e.points?.length){
+  // The original free-form curve is computed from authored points and attached ends.
+  // Translating those points (with resolved endpoint coordinates) preserves its curve.
+  const a=getItem(e.from),b=getItem(e.to);if(!a||!b)return null;
+  const ps=e.points.map(p=>p.slice());ps[0]=edgePort49(e,'from');ps[ps.length-1]=edgePort49(e,'to');shape={points:ps,ops:''};
+ }else if(e.from&&e.to){const path=edgesEl.querySelector('.edge[data-edge-id="'+CSS.escape(e.id)+'"]')?.getAttribute('d')||edgePath(e);shape=parsePath52(path)}
+ if(!shape||shape.points.length<2)return null;
+ if(e.label||Number.isFinite(e.lx)){const q=edgeLabelPos(e);if(q.every(Number.isFinite))shape.label=q.slice()}
+ return shape
+}
+const previousPath52=edgePath;
+edgePath=function(e){if(arrowShape52(e)){const ps=resolvedArrowPoints52(e);if(e.pathOps52&&validPathOps52(e))return pathData52(e.pathOps52,ps);return smoothPath(normalizeFreeformPoints(ps))}return previousPath52(e)};
+const previousMarker52=markerAttr;
+markerAttr=function(e,which){if(!independentArrow52(e))return previousMarker52(e,which);const v=e[which+'Marker'];return ['arrow','circle','diamond'].includes(v)?' marker-'+which+'="url(#m-'+v+')"':''};
+const previousDefs52=markerDefs;markerDefs=function(){return previousDefs52().replace('orient="auto"','orient="auto-start-reverse"')};
+const previousLabel52=edgeLabelPos;
+edgeLabelPos=function(e,d=null){
+ if(!independentArrow52(e))return previousLabel52(e,d);
+ if(Number.isFinite(e.lx)&&Number.isFinite(e.ly))return [e.lx,e.ly];
+ const p=document.createElementNS(ns45,'path');p.setAttribute('d',d||edgePath(e));const q=p.getPointAtLength(p.getTotalLength()/2);return [q.x,q.y-12];
+};
+const previousValidate52=validElement45;
+validElement45=function(n,isEdge){
+ if(!previousValidate52(n,isEdge))return false;
+ if(n.arrow52!=null&&(typeof n.arrow52!=='boolean'||!isEdge))return false;
+ if(n.arrow52===true&&(!arrowShape52(n)||n.points.length<2||!!n.from!==!!n.to))return false;
+ for(const k of ['from','to']){const id=n[k+'52'],port=n[k+'Port52'];if(id!=null||port!=null){if(!independentArrow52(n)||typeof id!=='string'||!/^[-\w]{1,100}$/.test(id)||!validStoredPort52(port))return false}}
+ if(n.from52&&n.to52)return false;
+ if(!validPathOps52(n))return false;
+ for(const k of ['startMarker','endMarker'])if(n[k]!=null&&!['none','arrow','circle','diamond'].includes(n[k]))return false;
+ return true
+};
+const prevFile52=validFile;
+validFile=function(m,child=false){if(!prevFile52(m,child))return false;const ids=new Set(m.items.map(n=>n.id));return m.edges.every(e=>(!e.from52||ids.has(e.from52))&&(!e.to52||ids.has(e.to52)))};
+const prevExtent52=exportExtent44;
+exportExtent44=function(e){
+ const out=prevExtent52(e);if(independentArrow52(e)&&e.label){const [x,y]=edgeLabelPos(e);out.push({x:x-Math.min(500,e.label.length*4),y:y-20,width:Math.min(1000,e.label.length*8),height:25})}
+ return out
+};
+function previewArrowHeads52(e){
+ for(const k of ['start','end']){const mark=e[k+'Marker'];if((e.from||e.to||independentArrow52(e))&&['arrow','circle','diamond'].includes(mark))ghostPath49.setAttribute('marker-'+k,'url(#m-'+mark+')');else ghostPath49.removeAttribute('marker-'+k)}
+}
+const prevAnimate52=animateRoute;
+animateRoute=function(e,d,plane){
+ if(!independentArrow52(e))return prevAnimate52(e,d,plane);
+ // Same purely visual renderer and styling as connected routes, without
+ // mutating the persisted relationship fields.
+ if(!edgeEffects45.includes(e.motion))return;
+ const view={...e,from:'independent-arrow-preview'};prevAnimate52(view,d,plane);
+ const el=plane.querySelector('.flow4[data-edge-id="'+CSS.escape(e.id)+'"]');
+ if(el&&!e.once&&!(e.span>1))el.style.animationDelay=-(model.edges.indexOf(e)%7)*.29+'s';
+}
+function reverseArrow52(e){
+ if(!independentArrow52(e)||locked41(e))return;commit();
+ const oldFrom=e.from52,oldTo=e.to52,oldFromPort=e.fromPort52,oldToPort=e.toPort52;
+ e.points=resolvedArrowPoints52(e);for(const k of ['from52','to52','fromPort52','toPort52'])delete e[k];
+ if(oldFrom){e.to52=oldFrom;e.toPort52=oldFromPort}if(oldTo){e.from52=oldTo;e.fromPort52=oldToPort}
+ if(!e.pathOps52)e.points=e.points.slice().reverse();
+ else{
+  const segments=[],ops=[...e.pathOps52];let idx=1,start=e.points[0];
+  for(const op of ops.slice(1)){const part=e.points.slice(idx,idx+opArity52[op]);idx+=part.length;segments.push({op,start,part});start=part.at(-1)}
+  const reversed=[start],newOps=['M'];for(const s of segments.reverse()){
+   newOps.push(s.op);if(s.op==='Q')reversed.push(s.part[0]);else if(s.op==='C')reversed.push(s.part[1],s.part[0]);reversed.push(s.start)
+  }e.points=reversed;e.pathOps52=newOps.join('');
+ }render();status('Arrow direction reversed. Undo is available.')
+}
+function duplicateArrow52(e){
+ if(!independentArrow52(e)||locked41(e))return;
+ commit();const q=structuredClone(e);q.id=uid();q.z=Math.max(10,...stack41().map(n=>n.z||0))+1;q.points=resolvedArrowPoints52(e).map(([x,y])=>[x+30,y+30]);stripArrowAttachment52(q);if(Number.isFinite(q.lx)){q.lx+=30;q.ly+=30}delete q.locked49;model.edges.push(q);selectedEdge=q.id;render();status('Independent arrow duplicated.')
+}
+const prevDuplicate52=duplicateSelected;duplicateSelected=function(){const e=getEdge(selectedEdge);return independentArrow52(e)?duplicateArrow52(e):prevDuplicate52()};
+$('duplicateSelected').onclick=duplicateSelected;
+function extendArrowInspector52(){
+ const e=getEdge(selectedEdge);if(!independentArrow52(e))return;
+ format4.querySelector('h3').textContent='Independent arrow';
+ const addSection=(name)=>{const d=make50('details','inspectSection42');d.open=true;d.append(make50('summary','',name));const body=make50('div','inspectBody42');d.append(body);format4.append(d);return body};
+ function field(parent,name,key,opts,def){
+  const lab=make50('label','',name),ctl=document.createElement(Array.isArray(opts)?'select':'input');ctl.setAttribute('aria-label',name);
+  if(Array.isArray(opts)){for(const v of opts)ctl.add(new Option(v,v))}else ctl.type=opts;
+  if(ctl.type==='checkbox')ctl.checked=!!e[key];else ctl.value=e[key]??def;
+  if(ctl.type==='number'){ctl.min='1';ctl.max='60';ctl.step='1'}
+  if(ctl.type==='text')ctl.maxLength=500;
+  ctl.onchange=()=>{const current=getEdge(e.id);if(!current||locked41(current))return;commit();current[key]=ctl.type==='checkbox'?ctl.checked:ctl.type==='number'?clamp(+ctl.value,1,60):ctl.value;render()};
+  lab.append(ctl);parent.append(lab)
+ }
+ const style=addSection('Style - arrow heads');
+ field(style,'Start arrow','startMarker',['none','arrow','circle','diamond'],'none');field(style,'End arrow','endMarker',['none','arrow','circle','diamond'],'arrow');field(style,'Arrow label','label','text','');
+ action('Reverse direction',()=>reverseArrow52(e),style);
+ style.append(make50('p','alignHint50','Green/blue handles edit one end. Drag the central square or any part of the body to translate the whole arrow.'));
+ const motionBody=addSection('Motion - standalone arrow');
+ field(motionBody,'Animation','motion',['Off','Pulse','Dashes','Trace','Reveal','Comet'],'Off');field(motionBody,'Seconds','seconds','number',3);field(motionBody,'Motion color','light','color','#26cdaa');field(motionBody,'Play once','once','checkbox',false);field(motionBody,'Reverse motion','reverse','checkbox',false);field(motionBody,'Pause flow','hold','checkbox',false);
+ action('Flow animation',()=>motion41([e]),motionBody);action('Motion timeline',timelineEditor45,motionBody);action('Add to timeline',applyStepFromSelection45,motionBody);
+}
+let arrowGesture52=null;
+function resetArrowGesture52(){
+ const g=arrowGesture52;arrowGesture52=null;ghost49.hidden=true;ghostPath49.removeAttribute('d');ghostPath49.removeAttribute('marker-start');ghostPath49.removeAttribute('marker-end');
+ if(g){touches.delete(g.pointer);try{canvas.releasePointerCapture(g.pointer)}catch{}};showAnchorMarker52(null);canvas.classList.remove('arrowDrawing52')
+}
+function startFreeArrow52(ev){
+ if(tool!=='arrow52'||ev.button!==0||!canvas.contains(ev.target)||space||document.body.classList.contains('presenting')||document.querySelector('dialog[open]')||ev.target.closest('input,textarea,[contenteditable]'))return;
+ ev.preventDefault();ev.stopImmediatePropagation();
+ const p=canvasPoint(ev.clientX,ev.clientY);arrowGesture52={kind:'draw',pointer:ev.pointerId,client:[ev.clientX,ev.clientY],origin:p,model,moved:false};context.hidden=true;canvas.classList.add('arrowDrawing52');
+ try{canvas.setPointerCapture(ev.pointerId)}catch{}
+}
+function freeArrowData52(g,p){
+ if(g.kind==='draw')return {from:null,to:null,type:'freeform',arrow52:true,points:[g.origin,p],style:'solid',width:2.5,color:'#355c71',alpha:1,startMarker:'none',endMarker:'arrow',label:''};
+ const next=structuredClone(g.original);next.points=resolvedArrowPoints52(next);next.points[g.index]=p;
+ const which=g.index===0?'from':g.index===next.points.length-1?'to':null;if(which){delete next[which+'52'];delete next[which+'Port52']}
+ return next
+}
+function freeEndCandidate52(g,ev){
+ if(g.kind!=='control')return null;const e=getEdge(g.id);if(!e||!independentArrow52(e))return null;
+ const which=g.index===0?'from':g.index===e.points.length-1?'to':null;if(!which)return null;
+ const probe={...e,from:e.from52||null,to:e.to52||null};
+ const c=candidate49(probe,which,ev.clientX,ev.clientY);return c?{which,...c}:null
+}
+function linkFreeEnd52(g,next,c){
+ if(!c)return next;next[c.which+'52']=c.n.id;next[c.which+'Port52']=c.port;next.points[g.index]=c.point.slice();
+ if(next.from52&&next.to52){next.from=next.from52;next.to=next.to52;next.fromPort=next.fromPort52;next.toPort=next.toPort52;for(const k of ['from52','to52','fromPort52','toPort52'])delete next[k]}
+ return next
+}
+function startFreeEnd52(ev,e,index){
+ if(ev.button!==0||locked41(e)||!arrowShape52(e)||(!independentArrow52(e)&&(index===0||index===e.points.length-1))||document.body.classList.contains('presenting'))return;
+ ev.preventDefault();ev.stopImmediatePropagation();arrowGesture52={kind:'control',id:e.id,index,pointer:ev.pointerId,client:[ev.clientX,ev.clientY],original:structuredClone(e),model,moved:false};context.hidden=true;
+ try{canvas.setPointerCapture(ev.pointerId)}catch{}
+}
+document.addEventListener('pointerdown',startFreeArrow52,true);
+document.addEventListener('pointermove',ev=>{
+ const g=arrowGesture52;if(!g||ev.pointerId!==g.pointer)return;ev.preventDefault();ev.stopImmediatePropagation();
+ if(g.model!==model){resetArrowGesture52();return}
+ if(!g.moved&&Math.hypot(ev.clientX-g.client[0],ev.clientY-g.client[1])<6)return;g.moved=true;
+ const p=canvasPoint(ev.clientX,ev.clientY),candidate=freeEndCandidate52(g,ev),next=linkFreeEnd52(g,freeArrowData52(g,p),candidate);preview49(edgePath(next));previewArrowHeads52(next)
+},true);
+document.addEventListener('pointerup',ev=>{
+ const g=arrowGesture52;if(!g||ev.pointerId!==g.pointer)return;ev.preventDefault();ev.stopImmediatePropagation();
+ const p=canvasPoint(ev.clientX,ev.clientY);resetArrowGesture52();if(g.model!==model||!g.moved){if(g.kind==='draw')status('Drag to draw an independent arrow.');return}
+ const candidate=freeEndCandidate52(g,ev),next=linkFreeEnd52(g,freeArrowData52(g,p),candidate);showAnchorMarker52(null);
+ if(g.kind==='draw'){
+  if(Math.hypot(p[0]-g.origin[0],p[1]-g.origin[1])*zoom<6)return;
+  commit();next.id=uid();next.layer=model.active||'Architecture';next.z=Math.max(10,...stack41().map(n=>n.z||0))+1;model.edges.push(next);selected.clear();selectedEdge=next.id;setTool('select');render();status('Independent arrow added. It is not attached to any object.')
+ }else{
+  const e=getEdge(g.id);if(!arrowShape52(e)||locked41(e))return;commit();for(const k of ['points','from','to','fromPort','toPort','from52','to52','fromPort52','toPort52']){if(next[k]===undefined)delete e[k];else e[k]=next[k]}
+  render();status(candidate?(e.from&&e.to?'Both ends attached. This is now a connector; Undo restores the independent arrow.':'One end attached; drag the other end to complete a connector.'):'Arrow geometry updated.')
+ }
+},true);
+document.addEventListener('pointercancel',ev=>{if(arrowGesture52?.pointer===ev.pointerId){resetArrowGesture52();renderSelection45();status('Arrow drawing cancelled.')}},true);
+window.addEventListener('blur',()=>{if(arrowGesture52)resetArrowGesture52()});
+window.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&arrowGesture52){ev.preventDefault();ev.stopImmediatePropagation();resetArrowGesture52();setTool('select');renderSelection45();status('Arrow drawing cancelled.')}},true);
+const previousArrowTool52=setTool;setTool=function(t){if(t!=='arrow52'&&arrowGesture52)resetArrowGesture52();const r=previousArrowTool52(t);if(t==='arrow52')status('Free arrow: drag anywhere on the canvas. No automatic attachment.');return r};
+Object.assign(icons,{freeArrow52:'M4 20L20 4M12 4H20V12'});
+const arrowTool52=document.createElement('button');arrowTool52.type='button';arrowTool52.id='freeArrow52';arrowTool52.className='dock-button';arrowTool52.dataset.tool='arrow52';icon(arrowTool52,'freeArrow52','Free arrow');
+const connectorTool52=dock.querySelector('[data-tool="connector"]');connectorTool52?.after(arrowTool52);if(!connectorTool52)dock.append(arrowTool52);arrowTool52.onclick=()=>setTool('arrow52');
+labelRail50();
+function moveButton52(e,x,y){const b=document.createElement('button');b.type='button';b.className='moveArrow52';b.dataset.moveArrow52=e.id;b.title=e.from?'Move whole arrow (detaches both ends)':'Move whole arrow';b.setAttribute('aria-label',b.title);b.textContent='\u2725';boardPos49(b,x,y);b.onpointerdown=ev=>startBody49(ev,e);b.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();ins.classList.remove('is-collapsed')}};overlay49.append(b)}
+function freeControl52(e,index,end=false){
+ const p=resolvedArrowPoints52(e)[index];if(!p)return;
+ const b=document.createElement('button');b.type='button';b.className=end?'endpoint49 '+(index===0?'start49':'end49'):'pathControl52';b.dataset.arrowControl52=index;b.dataset.edge52=e.id;b.title=end?'Move or attach '+(index===0?'start':'end')+' of independent arrow':'Reshape arrow control point';b.setAttribute('aria-label',b.title);boardPos49(b,...p);b.onpointerdown=ev=>startFreeEnd52(ev,e,index);overlay49.append(b);
+}
+const previousSync52=syncEndpoint49;
+syncEndpoint49=function(){
+ previousSync52();for(const el of edgesEl.querySelectorAll('.edge[data-edge-id]'))el.classList.toggle('selected52',independentArrow52(getEdge(el.dataset.edgeId))&&selectedEdge===el.dataset.edgeId);
+ if(gesture49||arrowGesture52||tool!=='select'||document.body.classList.contains('presenting'))return;
+ const e=getEdge(selectedEdge);if(!e||locked41(e)||!shown(e))return;
+ const p=edgesEl.querySelector('.edge[data-edge-id="'+CSS.escape(e.id)+'"]');if(!p)return;
+ const len=p.getTotalLength();if(!Number.isFinite(len)||len<.01)return;
+ // Existing elbow midpoint circles are replaced with a consistent central move handle.
+ for(const old of p.parentElement.querySelectorAll('[data-edge-mid]'))old.remove();
+ if(arrowShape52(e)){
+  if(independentArrow52(e)){freeControl52(e,0,true);freeControl52(e,e.points.length-1,true)}
+  const interior=e.points.length-2,step=Math.max(1,Math.ceil(interior/12));for(let j=1;j<e.points.length-1;j+=step)freeControl52(e,j)
+ }
+ const nearby=[...overlay49.querySelectorAll('.endpoint49,.pathControl52')].map(b=>[parseFloat(b.style.left),parseFloat(b.style.top)]),other=[...p.parentElement.querySelectorAll('.edge-control')].map(b=>[+b.getAttribute('cx'),+b.getAttribute('cy')]);
+ let q=p.getPointAtLength(len/2),good=false;for(const f of [.5,.43,.57,.34,.66]){
+  const c=p.getPointAtLength(len*f);if([...nearby,...other].every(([x,y])=>Math.hypot(x-c.x,y-c.y)>20/zoom)){q=c;good=true;break}
+ }
+ moveButton52(e,q.x,q.y+(good?0:-20/zoom))
+};
+
+
+// The eraser belongs to the pen tool; independent arrows are ordinary
+// selectable objects and can only be deleted through selection commands.
+const prevErase52=erase4;erase4=function(ev){prevErase52(ev);if(!rubbing)return;for(const id of [...rubbing])if(independentArrow52(getEdge(id))){rubbing.delete(id);for(const p of edgesEl.querySelectorAll('[data-edge-id="'+CSS.escape(id)+'"]')){p.style.visibility='';if(p.classList.contains('edge-hit'))p.setAttribute('stroke-width','14')}}};
+
+// Preserve a partially linked arrow when its only linked node is deleted.
+const prevDeleteArrow52=deleteSelected;deleteSelected=function(){
+ const links=model.edges.filter(e=>independentArrow52(e)&&(selected.has(e.from52)||selected.has(e.to52)));
+ if(links.some(locked41)){status('Unlock the attached arrow before deleting its component.');return}
+ const snapshots=links.map(e=>[e.id,resolvedArrowPoints52(e),e.from52,e.to52]);const r=prevDeleteArrow52();
+ let changed=false;for(const [id,points,from,to] of snapshots){const e=getEdge(id);if(!e)continue;if(from&&!getItem(from)){e.points[0]=points[0];delete e.from52;delete e.fromPort52;changed=true}if(to&&!getItem(to)){e.points[e.points.length-1]=points.at(-1);delete e.to52;delete e.toPort52;changed=true}}
+ if(changed)render();return r
+};
+$('deleteSelected').onclick=deleteSelected;edgeDelete42.onclick=deleteSelected;
+
+const resetBendsButton52=document.querySelector('.connector-toolbar button:last-child');if(resetBendsButton52){const oldReset52=resetBendsButton52.onclick;resetBendsButton52.onclick=ev=>{const e=getEdge(selectedEdge);if(!arrowShape52(e)||!e.from||!e.to)return oldReset52?.(ev);if(locked41(e))return;commit();e.type='elbow';for(const k of ['points','pathOps52','arrow52','bend','midX','controls','waypoints','lx','ly'])delete e[k];render();status('Connector reset to automatic routing.')}}
+
+
+// DiagramMint 4.6.2 — Free-form connectivity.
+// Legacy four side ports keep their exact bounding-box semantics. New custom
+// points are compact, schema-validated normalized coordinates in the same
+// fromPort/toPort fields. Every endpoint retains its own reference space.
+const anchorLegacy52={left:[0,.5],right:[1,.5],top:[.5,0],bottom:[.5,1]};
+const anchorDirections52={left:[-1,0],right:[1,0],top:[0,-1],bottom:[0,1]};
+const anchorGuideNames52=['top-left','top','top-right','right','bottom-right','bottom','bottom-left','left'];
+const anchorGuideXY52=[[0,0],[.5,0],[1,0],[1,.5],[1,1],[.5,1],[0,1],[0,.5]];
+const anchorModes52=['box','visible'];
+const anchorModeNow52=()=>model.anchorMode52==='visible'?'visible':'box';
+function decodeAnchor52(value){
+ const m=typeof value==='string'&&/^a52([bv])_(\d{5})_(\d{5})$/.exec(value);
+ if(!m)return null;const x=Number(m[2]),y=Number(m[3]);
+ return x<=10000&&y<=10000?{mode:m[1]==='v'?'visible':'box',x:x/10000,y:y/10000}:null;
+}
+function encodeAnchor52(x,y,mode='box'){
+ const unit=value=>String(Math.round(clamp(Number(value)||0,0,1)*10000)).padStart(5,'0');
+ return 'a52'+(mode==='visible'?'v':'b')+'_'+unit(x)+'_'+unit(y);
+}
+const anchorPriorValidElement52=validElement45;
+validElement45=function(n,isEdge){
+ if(!isEdge||!n||typeof n!=='object')return anchorPriorValidElement52(n,isEdge);
+ let checked=n;
+ for(const key of ['fromPort','toPort']){
+  const value=n[key];if(value==null)continue;if(typeof value!=='string')return false;if(Object.hasOwn(anchorLegacy52,value))continue;
+  const decoded=decodeAnchor52(value);if(!decoded)return false;
+  if(!n.from||!n.to)return false;
+  if(checked===n)checked={...n};checked[key]='left';
+ }
+ return anchorPriorValidElement52(checked,isEdge);
+};
+const anchorPriorValidFile52=validFile;
+validFile=function(m,child=false){
+ if(m&&typeof m==='object'&&m.anchorMode52!=null&&!anchorModes52.includes(m.anchorMode52))return false;
+ return anchorPriorValidFile52(m,child);
+};
+const anchorIntrinsicCache52=new Map(),anchorNativeExtent52=new WeakMap(),anchorVectorCache52=new Map();
+function keepAnchorCache52(cache,key,value){if(cache.size>=70)cache.delete(cache.keys().next().value);cache.set(key,value);return value}
+function svgGeometry52(src){
+ if(!/^data:image\/svg\+xml;base64,/i.test(src||'')||src.length>450000)return null;
+ if(anchorVectorCache52.has(src))return anchorVectorCache52.get(src);
+ let measurement=null,host=null;
+ try{
+  if(!safeAsset45(src))return keepAnchorCache52(anchorVectorCache52,src,null);
+  const raw=new TextDecoder().decode(Uint8Array.from(atob(src.slice(src.indexOf(',')+1)),x=>x.charCodeAt(0)));
+  const doc=new DOMParser().parseFromString(raw,'image/svg+xml'),original=doc.documentElement;
+  const vb=(original.getAttribute('viewBox')||'').trim().split(/[\s,]+/).map(Number);
+  // Measure geometry only. Do not mount imported style, links, custom filters,
+  // scripts, images or other active/external content in the editor DOM.
+  const allowed=new Set(['svg','g','path','rect','circle','ellipse','polygon','polyline','line','title','desc']);
+  const attrs=new Set(['x','y','width','height','rx','ry','cx','cy','r','x1','y1','x2','y2','d','points','transform','viewBox','preserveAspectRatio','fill','stroke','stroke-width','fill-rule','clip-rule','opacity','fill-opacity','stroke-opacity','stroke-linecap','stroke-linejoin']);
+  if(vb.length!==4||!vb.every(Number.isFinite)||vb[2]<=0||vb[3]<=0||[...original.querySelectorAll('*')].some(e=>!allowed.has(e.localName)))throw Error('Complex vector');
+  function copy(e){
+   if(!allowed.has(e.localName))throw Error('Unsupported geometry');
+   const c=document.createElementNS(ns45,e.localName);
+   for(const at of e.attributes){if(attrs.has(at.localName)&&!/(url\s*\(|javascript:|https?:|data:)/i.test(at.value))c.setAttribute(at.localName,at.value)}
+   for(const child of e.children)c.append(copy(child));
+   return c;
+  }
+  const svg=copy(original);svg.setAttribute('width','100');svg.setAttribute('height','100');
+  host=document.createElement('div');host.className='anchorMeasure52';host.append(svg);document.body.append(host);
+  const b=svg.getBBox(),x0=clamp((b.x-vb[0])/vb[2],0,1),y0=clamp((b.y-vb[1])/vb[3],0,1),x1=clamp((b.x+b.width-vb[0])/vb[2],0,1),y1=clamp((b.y+b.height-vb[1])/vb[3],0,1);
+  if(x1-x0>.001&&y1-y0>.001)measurement={aspect:vb[2]/vb[3],x0,y0,x1,y1,kind:'vector'};
+ }catch{}finally{host?.remove()}
+ return keepAnchorCache52(anchorVectorCache52,src,measurement);
+}
+function imageAspect52(src,el){
+ if(!src)return null;
+ if(el?.naturalWidth&&el.naturalHeight)return keepAnchorCache52(anchorIntrinsicCache52,src,el.naturalWidth/el.naturalHeight);
+ if(anchorIntrinsicCache52.has(src))return anchorIntrinsicCache52.get(src);
+ keepAnchorCache52(anchorIntrinsicCache52,src,null);
+ const img=new Image();img.onload=()=>{
+  if(!img.naturalWidth||!img.naturalHeight)return;
+  keepAnchorCache52(anchorIntrinsicCache52,src,img.naturalWidth/img.naturalHeight);
+  requestAnimationFrame(()=>{if(!drag&&!edgeDrag&&!gesture49&&!drawing&&!wire){
+   for(const n of model.items.filter(n=>n.src===src)){const node=nodesEl.querySelector('[data-id="'+CSS.escape(n.id)+'"]');if(node)drawAnchorGuides52(n,node)}
+   if(model.edges.some(e=>decodeAnchor52(e.fromPort)?.mode==='visible'||decodeAnchor52(e.toPort)?.mode==='visible'||decodeAnchor52(e.fromPort52)?.mode==='visible'||decodeAnchor52(e.toPort52)?.mode==='visible')){renderEdges();syncEndpoint49()}
+  }});
+ };img.src=src;return null;
+}
+function fitRectAnchor52(r,aspect){
+ if(!Number.isFinite(aspect)||aspect<=0)return {...r};
+ let w=r.w,h=r.h;if(w/h>aspect)w=h*aspect;else h=w/aspect;
+ return {x:r.x+(r.w-w)/2,y:r.y+(r.h-h)/2,w,h};
+}
+function sourceArtRect52(r,src,el){
+ const geom=svgGeometry52(src),fitted=fitRectAnchor52(r,geom?.aspect||imageAspect52(src,el));
+ if(geom)return {x:fitted.x+geom.x0*fitted.w,y:fitted.y+geom.y0*fitted.h,w:(geom.x1-geom.x0)*fitted.w,h:(geom.y1-geom.y0)*fitted.h,kind:'vector'};
+ return {...fitted,kind:'image bounds'};
+}
+function nativeIconExtent52(n,el){
+ const old=anchorNativeExtent52.get(n);if(old)return old;
+ if(!el)return null;
+ const g=el.querySelector(':scope > svg > g'),d=Math.min(n.height*.63,n.width*.65);if(!g||!d)return null;
+ try{
+  const b=g.getBBox(),x0=clamp(b.x/d,0,1),y0=clamp(b.y/d,0,1),x1=clamp((b.x+b.width)/d,0,1),y1=clamp((b.y+b.height)/d,0,1);
+  if(x1-x0>.002&&y1-y0>.002){const result={x0,y0,x1,y1};anchorNativeExtent52.set(n,result);return result}
+ }catch{}
+ return null;
+}
+function anchorRect52(n,mode){
+ const box={x:n.x,y:n.y,w:n.width,h:n.height,kind:'box'};
+ if(mode!=='visible')return box;
+ const el=nodesEl.querySelector('[data-id="'+CSS.escape(n.id)+'"]');
+ if(n.kind==='node'&&n.iconOnly){
+  const d=Math.min(n.height*.63,n.width*.65),r={x:n.x+(n.width-d)/2,y:n.y,w:d,h:d};
+  if(n.src)return sourceArtRect52(r,n.src);
+  const q=nativeIconExtent52(n,el);
+  return q?{x:r.x+r.w*q.x0,y:r.y+r.h*q.y0,w:r.w*(q.x1-q.x0),h:r.h*(q.y1-q.y0),kind:'vector'}:{...r,kind:'icon bounds'};
+ }
+ if(n.kind==='image'){
+  let left=6,top=6,right=6,bottom=6;
+  if(el){const c=getComputedStyle(el),num=k=>parseFloat(c[k])||0;left=num('paddingLeft')+num('borderLeftWidth');top=num('paddingTop')+num('borderTopWidth');right=num('paddingRight')+num('borderRightWidth');bottom=num('paddingBottom')+num('borderBottomWidth')}
+  const r={x:n.x+left,y:n.y+top,w:Math.max(1,n.width-left-right),h:Math.max(1,n.height-top-bottom)};
+  return sourceArtRect52(r,n.src,el?.querySelector('img'));
+ }
+ return box;
+}
+function rotateAnchor52(n,p,inverse=false){
+ const [cx,cy]=centerOf(n),a=(n.rotation||0)*Math.PI/180*(inverse?-1:1),x=p[0]-cx,y=p[1]-cy;
+ return [cx+x*Math.cos(a)-y*Math.sin(a),cy+x*Math.sin(a)+y*Math.cos(a)];
+}
+const priorPortPoint52=portPoint;
+portPoint=function(n,port){
+ const q=decodeAnchor52(port);if(!q)return priorPortPoint52(n,port);
+ const r=anchorRect52(n,q.mode);return rotateAnchor52(n,[r.x+q.x*r.w,r.y+q.y*r.h]);
+};
+function polygonGuide52(n,uv){
+ // Intersect the ray from the center with the true standard polygon outline.
+ const dx=uv[0]-.5,dy=uv[1]-.5,points=(polygons[n.shape]||'').split(' ').map(p=>p.split(',').map(x=>Number(x)/100));
+ let best=Infinity;
+ for(let i=0;i<points.length;i++){
+  const a=points[i],b=points[(i+1)%points.length],sx=b[0]-a[0],sy=b[1]-a[1],den=dx*sy-dy*sx;
+  if(Math.abs(den)<1e-8)continue;
+  const ax=a[0]-.5,ay=a[1]-.5,t=(ax*sy-ay*sx)/den,u=(ax*dy-ay*dx)/den;
+  if(t>=0&&u>=-1e-6&&u<=1+1e-6)best=Math.min(best,t);
+ }
+ return Number.isFinite(best)?[clamp(.5+dx*best,0,1),clamp(.5+dy*best,0,1)]:uv;
+}
+function anchorUVs52(n,mode){
+ return anchorGuideXY52.map(uv=>{
+  if(mode!=='visible'||n.kind!=='shape')return uv;
+  if(n.shape==='ellipse'){
+   const dx=uv[0]-.5,dy=uv[1]-.5,d=Math.hypot(dx,dy)||1;return [.5+dx/d*.5,.5+dy/d*.5];
+  }
+  if(polygons[n.shape])return polygonGuide52(n,uv);
+  return uv;
+ });
+}
+function anchorGuides52(n,mode=anchorModeNow52()){
+ const r=anchorRect52(n,mode);
+ return anchorUVs52(n,mode).map((uv,i)=>{
+  const name=anchorGuideNames52[i],port=mode==='box'&&Object.hasOwn(anchorLegacy52,name)?name:encodeAnchor52(uv[0],uv[1],mode),local=[r.x+r.w*uv[0],r.y+r.h*uv[1]],point=rotateAnchor52(n,local);
+  return {name,port,local,point,uv};
+ });
+}
+function freeAnchor52(n,x,y,mode=anchorModeNow52()){
+ const r=anchorRect52(n,mode),p=rotateAnchor52(n,[x,y],true),guides=anchorGuides52(n,mode);
+ let best=null,dist=Infinity;
+ for(const g of guides){const d=Math.hypot(g.point[0]-x,g.point[1]-y);if(d<dist){best=g;dist=d}}
+ const threshold=Math.min(12/Math.max(.04,zoom),Math.min(r.w,r.h)*.19);
+ if(best&&dist<=threshold)return best.port;
+ const u=(p[0]-r.x)/Math.max(.001,r.w),v=(p[1]-r.y)/Math.max(.001,r.h);
+ // A deliberate click inside the chosen reference stays inside. Clicking
+ // outside artwork in visible mode clamps to its actual measured bounds;
+ // choosing a contextual link from another object uses the nearest guide.
+ if((u<0||u>1||v<0||v>1)&&mode==='box')return best?.port||'right';
+ return encodeAnchor52(u,v,mode);
+}
+nearestPort=function(n,x,y){return freeAnchor52(n,x,y)};
+const priorWireDown52=wireDown;
+wireDown=function(ev,n,port){return priorWireDown52(ev,n,port||freeAnchor52(n,...canvasPoint(ev.clientX,ev.clientY)))};
+function anchorSide52(n,port,otherPoint){
+ const d=decodeAnchor52(port),legacy=anchorLegacy52[port];if(!d&&legacy)return port;
+ const at=portPoint(n,port),r=visualBounds43(n),pref=otherPoint?[otherPoint[0]-at[0],otherPoint[1]-at[1]]:[0,0];
+ const distances={left:Math.abs(at[0]-r.left),right:Math.abs(r.right-at[0]),top:Math.abs(at[1]-r.top),bottom:Math.abs(r.bottom-at[1])};
+ const minSize=Math.min(r.width,r.height),best=Object.keys(distances).sort((a,b)=>{
+  const pa=anchorDirections52[a],pb=anchorDirections52[b],scale=Math.hypot(...pref)||1,pen=k=>-(k[0]*pref[0]+k[1]*pref[1])/scale*Math.max(0,minSize*.17);
+  return distances[a]+pen(pa)-distances[b]-pen(pb);
+ });return best[0]||'right';
+}
+function outsideAnchor52(n,point,port,other){
+ let side=anchorSide52(n,port,other),dir=anchorDirections52[side]||anchorDirections52.right;
+ if(!decodeAnchor52(port)&&n.rotation){const q=n.rotation*Math.PI/180;dir=[dir[0]*Math.cos(q)-dir[1]*Math.sin(q),dir[0]*Math.sin(q)+dir[1]*Math.cos(q)]}
+ const r=visualBounds43(n);
+ return Math.abs(dir[0])>=Math.abs(dir[1])?[dir[0]>=0?r.right+18:r.left-18,point[1]]:[point[0],dir[1]>=0?r.bottom+18:r.top-18];
+}
+const hasFreeAnchor52=e=>!!(decodeAnchor52(e.fromPort)||decodeAnchor52(e.toPort));
+function routeFreeAnchor52(e,a,b,items,occupied=null){
+ const fp=e.fromPort||'right',tp=e.toPort||'left',start=portPoint(a,fp),end=portPoint(b,tp),exit=outsideAnchor52(a,start,fp,end),entry=outsideAnchor52(b,end,tp,start);
+ const bounds={l:Math.min(start[0],end[0])-420,r:Math.max(start[0],end[0])+420,t:Math.min(start[1],end[1])-420,b:Math.max(start[1],end[1])+420};
+ const obs=items.filter(n=>n!==a&&n!==b&&!['frame','comment','pin'].includes(n.kind)).map(n=>pad43(n)).filter(o=>o.l<bounds.r&&o.r>bounds.l&&o.t<bounds.b&&o.b>bounds.t);
+ const dist=o=>Math.max(0,o.l-Math.max(exit[0],entry[0]),Math.min(exit[0],entry[0])-o.r)+Math.max(0,o.t-Math.max(exit[1],entry[1]),Math.min(exit[1],entry[1])-o.b);
+ obs.sort((x,y)=>dist(x)-dist(y));
+ const all=[pad43(a,6),pad43(b,6),...obs.slice(0,26)],anchors=[exit,...(e.waypoints||[]),entry],out=[start];
+ for(let i=1;i<anchors.length;i++){const p=anchors[i-1],q=anchors[i],active=all.filter(o=>![p,q].some(r=>r[0]>o.l&&r[0]<o.r&&r[1]>o.t&&r[1]<o.b));out.push(...(occupied?track47(p,q,active,occupied):track43(p,q,active)))}
+ return compact43([...out,end]);
+}
+const priorRouteAnchor52=routePoints43;routePoints43=function(e,a,b){return hasFreeAnchor52(e)?routeFreeAnchor52(e,a,b,model.items.filter(visible)):priorRouteAnchor52(e,a,b)};
+const priorSmartAnchor52=points47;points47=function(e,a,b,items,occupied=[]){return hasFreeAnchor52(e)?routeFreeAnchor52(e,a,b,items,occupied):priorSmartAnchor52(e,a,b,items,occupied)};
+const anchorMarker52=document.createElement('div');anchorMarker52.id='anchorMarker52';anchorMarker52.hidden=true;anchorMarker52.setAttribute('aria-hidden','true');overlay49.append(anchorMarker52);
+function showAnchorMarker52(point,snap=false){if(!point){anchorMarker52.hidden=true;return}anchorMarker52.hidden=false;anchorMarker52.classList.toggle('snap52',snap);boardPos49(anchorMarker52,...point)}
+const connectableAnchor52=n=>n&&visible(n)&&!locked41(n)&&['node','shape','image','text'].includes(n.kind);
+candidate49=function(e,which,x,y){
+ const p=canvasPoint(x,y),other=e[which==='from'?'to':'from'],usable=n=>connectableAnchor52(n)&&n.id!==other;
+ for(const el of document.elementsFromPoint(x,y)){
+  const box=el.closest?.('.node[data-id]'),n=box&&getItem(box.dataset.id);
+  if(usable(n)){const port=el.closest?.('[data-port]')?.dataset.port||freeAnchor52(n,...p),point=portPoint(n,port);showAnchorMarker52(point,anchorGuides52(n).some(g=>g.port===port));return {n,port,point}}
+ }
+ let best=null,dist=16/Math.max(.04,zoom);
+ for(const n of model.items.filter(usable))for(const guide of anchorGuides52(n)){const d=Math.hypot(guide.point[0]-p[0],guide.point[1]-p[1]);if(d<dist){dist=d;best={n,port:guide.port,point:guide.point}}}
+ showAnchorMarker52(best?.point,!!best);return best;
+};
+const priorClearGestureAnchor52=clearGesture49;clearGesture49=function(){showAnchorMarker52(null);return priorClearGestureAnchor52()};
+const priorCancelWireAnchor52=cancelWire;cancelWire=function(){showAnchorMarker52(null);return priorCancelWireAnchor52()};
+document.addEventListener('pointermove',ev=>{
+ if(!(wire||armed||drawing?.mode==='connector'))return;
+ const n=objectAt(ev.clientX,ev.clientY),source=wire?.id||armed?.id||drawing?.source?.id;
+ if(!connectableAnchor52(n)||n.id===source){showAnchorMarker52(null);return}
+ const p=freeAnchor52(n,...canvasPoint(ev.clientX,ev.clientY)),point=portPoint(n,p);
+ showAnchorMarker52(point,anchorGuides52(n).some(g=>g.port===p));
+});
+for(const type of ['pointerup','pointercancel'])document.addEventListener(type,()=>showAnchorMarker52(null));
+window.addEventListener('blur',()=>showAnchorMarker52(null));
+function drawAnchorGuides52(n,el){
+ if(!el||!['node','shape','image','text'].includes(n.kind))return;
+ for(const p of el.querySelectorAll('.connection-port'))p.remove();
+ const mode=anchorModeNow52();
+ for(const g of anchorGuides52(n,mode)){
+  const span=document.createElement('span');span.className='connection-port anchorGuide52';span.dataset.port=g.port;span.dataset.guide52=g.name;
+  span.setAttribute('aria-hidden','true');span.title='Connect at '+g.name.replace('-',' ');
+  span.style.left=100*(g.local[0]-n.x)/n.width+'%';span.style.top=100*(g.local[1]-n.y)/n.height+'%';
+  const offsetX=g.local[0]-n.x<2?-1:n.x+n.width-g.local[0]<2?1:0,offsetY=g.local[1]-n.y<2?-1:n.y+n.height-g.local[1]<2?1:0;
+  if(offsetX&&offsetY){span.classList.add('cornerGuide52');span.style.setProperty('--ax52',offsetX);span.style.setProperty('--ay52',offsetY)}
+  el.append(span);
+ }
+}
+const priorAnchorItem52=renderItem;renderItem=function(n){priorAnchorItem52(n);const el=nodesEl.querySelector('[data-id="'+CSS.escape(n.id)+'"]');if(el){if(n.kind==='node'&&n.iconOnly&&!n.src)anchorNativeExtent52.delete(n);drawAnchorGuides52(n,el)}};
+const priorAddNeighbor52=addNeighbor;
+addNeighbor=function(port){
+ const custom=decodeAnchor52(port),n=chosen();if(!custom||!n)return priorAddNeighbor52(port);
+ const count=model.edges.length,side=anchorSide52(n,port);priorAddNeighbor52(side);
+ const e=model.edges[count];if(e&&e.from===n.id){e.fromPort=port;render()}
+};
+const priorAnchorLive52=liveMove;liveMove=function(){const result=priorAnchorLive52();if(drag){const ids=drag.resize?[drag.id]:drag.ids||[];for(const id of ids){const n=getItem(id),el=nodesEl.querySelector('[data-id="'+CSS.escape(id)+'"]');if(n&&el)drawAnchorGuides52(n,el)}}return result};
+function anchorLabel52(port){const q=decodeAnchor52(port);if(!q)return String(port||'');return (q.mode==='visible'?'Artwork':'Box')+' '+Math.round(q.x*1000)/10+'%, '+Math.round(q.y*1000)/10+'%'}
+function anchorPortOptions52(n,current){
+ const choices=[],seen=new Set();
+ for(const mode of ['box','visible'])for(const g of anchorGuides52(n,mode)){if(seen.has(g.port))continue;seen.add(g.port);choices.push([g.port,(mode==='visible'?'Artwork':'Box')+' · '+g.name.replace('-',' ')])}
+ if(current&&!seen.has(current))choices.push([current,'Custom · '+anchorLabel52(current)]);
+ return choices;
+}
+function editableAnchor52(n,port){return decodeAnchor52(port)||{mode:'box',x:anchorLegacy52[port]?.[0]??1,y:anchorLegacy52[port]?.[1]??.5}}
+ports43=function(e){
+ const a=getItem(e.from),b=getItem(e.to);if(!a||!b)return;
+ const all=model.items.filter(n=>connectableAnchor52(n));const items=(other,current)=>[...new Set([current,...all])].filter(n=>n!==other).map(n=>[n.id,n.label||n.text||n.kind]);
+ function row(name,choices,value,fn){
+  const lab=document.createElement('label'),sel=document.createElement('select');lab.textContent=name;sel.setAttribute('aria-label',name);
+  for(const [v,t] of choices)sel.add(new Option(t,v));sel.value=value;sel.onchange=()=>{commit();fn(sel.value);render()};lab.append(sel);format4.append(lab);
+ }
+ row('Source component',items(b,a),a.id,v=>e.from=v);row('Target component',items(a,b),b.id,v=>e.to=v);
+ for(const [which,n,title,fallback] of [['from',a,'Start','right'],['to',b,'End','left']]){
+  const key=which+'Port',current=e[key]||fallback,q=editableAnchor52(n,current);
+  row(title+' port',anchorPortOptions52(n,current),current,v=>{e[key]=v});
+  row(title+' anchor space',[['box','Bounding box'],['visible','Visible artwork']],q.mode,v=>{e[key]=encodeAnchor52(q.x,q.y,v)});
+  for(const [axis,caption] of [['x','X (%)'],['y','Y (%)']]){
+   const lab=document.createElement('label'),input=document.createElement('input');lab.textContent=title+' anchor '+caption;input.type='number';input.min=0;input.max=100;input.step=.1;input.value=Math.round(q[axis]*1000)/10;input.setAttribute('aria-label',lab.textContent);
+   input.onchange=()=>{const number=Number(input.value);if(!Number.isFinite(number))return;const now=editableAnchor52(n,e[key]||fallback);now[axis]=clamp(number/100,0,1);commit();e[key]=encodeAnchor52(now.x,now.y,now.mode);render()};lab.append(input);format4.append(lab);
+  }
+ }
+};
+const anchorModeWrap52=document.createElement('label');anchorModeWrap52.className='anchorModeWrap52';const anchorModeStrong52=document.createElement('strong');anchorModeStrong52.textContent='Free-form connectivity';
+const anchorModeSelect52=document.createElement('select');anchorModeSelect52.id='anchorMode52';anchorModeSelect52.setAttribute('aria-label','Free-form connectivity reference');anchorModeSelect52.add(new Option('Bounding box','box'));anchorModeSelect52.add(new Option('Visible artwork / shape','visible'));
+const anchorModeHint52=document.createElement('small');anchorModeWrap52.append(anchorModeStrong52,anchorModeSelect52,anchorModeHint52);const anchorToolbar52=document.querySelector('.connector-toolbar');anchorToolbar52.insertBefore(anchorModeWrap52,anchorToolbar52.querySelector('button:last-child')||null);
+function refreshAnchorMode52(){anchorModeSelect52.value=anchorModeNow52();anchorModeHint52.textContent=anchorModeNow52()==='visible'?'Uses measured vector artwork; complex SVG/raster uses image bounds. Click or drag anywhere in it.':'Click or drag anywhere inside the element. The eight guides snap only when nearby.'}
+anchorModeSelect52.onchange=()=>{const mode=anchorModeSelect52.value;if(!anchorModes52.includes(mode)||mode===anchorModeNow52())return;commit();model.anchorMode52=mode;render();status('Free-form connectivity: '+(mode==='visible'?'visible artwork':'bounding box')+'. Existing endpoints retain their own reference.')};
+const oldAnchorSyncBoard52=syncBoard;syncBoard=function(){oldAnchorSyncBoard52();refreshAnchorMode52()};refreshAnchorMode52();
+
+
+
+// A connector that intentionally enters an opaque element must remain visible
+// inside it. Newly authored custom links sit just above their endpoint objects,
+// without changing old diagrams or overriding an explicitly reordered edge.
+function elevateAnchorEdge52(e){
+ if(!e||!e.from||!e.to||!hasFreeAnchor52(e)||e.z!=null&&e.z!==5)return false;
+ const a=getItem(e.from),b=getItem(e.to);if(!a||!b)return false;
+ e.z=Math.max(a.z??5,b.z??5)+.5;return true;
+}
+const priorAnchorConnect52=connectPair;
+connectPair=function(...args){
+ const count=model.edges.length,result=priorAnchorConnect52(...args);
+ if(model.edges.length>count&&elevateAnchorEdge52(model.edges.at(-1)))render();
+ return result;
+};
+const priorAnchorFinish52=finishDrawing;
+finishDrawing=function(...args){
+ const count=model.edges.length,result=priorAnchorFinish52(...args);
+ if(model.edges.length>count&&elevateAnchorEdge52(model.edges.at(-1)))render();
+ return result;
+};
+const priorAnchorReattach52=reattach49;
+reattach49=function(e,...args){
+ const ok=priorAnchorReattach52(e,...args);
+ if(ok&&elevateAnchorEdge52(getEdge(e.id)))render();
+ return ok;
+};
+
+
+// In connector mode, an elevated arrow can visually cross its endpoint object.
+// Treat the shape underneath as the connective hit target instead of requiring
+// the pointer to dodge a prior stroke. Selection mode still selects/moves the
+// topmost arrow normally; only connector gestures use this fallback.
+const priorAnchorObjectAt52=objectAt;
+objectAt=function(clientX,clientY){
+ const first=priorAnchorObjectAt52(clientX,clientY);
+ if(connectableAnchor52(first))return first;
+ const hit=document.elementFromPoint(clientX,clientY);
+ if(tool!=='connector'&&!wire&&!armed&&drawing?.mode!=='connector'&&!hit?.closest?.('.edge,.edge-hit'))return first;
+ for(const el of document.elementsFromPoint(clientX,clientY)){
+  const node=el.closest?.('.node[data-id]'),n=node&&getItem(node.dataset.id);
+  if(connectableAnchor52(n))return n;
+ }
+ return first;
+};
+document.addEventListener('pointerdown',ev=>{
+ if(tool!=='connector'||ev.button!==0||!canvas.contains(ev.target)||!ev.target.closest?.('.edge,.edge-hit'))return;
+ const n=objectAt(ev.clientX,ev.clientY);if(!connectableAnchor52(n))return;
+ ev.preventDefault();ev.stopImmediatePropagation();
+ const port=freeAnchor52(n,...canvasPoint(ev.clientX,ev.clientY));
+ if(connector==='freeform'&&!armed)beginConnector(ev,n,port);else wireDown(ev,n,port);
+},true);
 
 
 ins.classList.add('is-collapsed')

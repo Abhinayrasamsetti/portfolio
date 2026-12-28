@@ -35,11 +35,11 @@ export default function Recruiter({onReturn}) {
             <h2>Experience</h2>
             {roles.map(([period,title,org,desc])=><div className="recruiter-role-row" key={title}><small>{period}</small><h3>{title}</h3><strong>{org}</strong><p>{desc}</p></div>)}
             <h2>Independent engineering projects</h2>
-            <h3>Atlas 3.0 · Enterprise DevOps Platform</h3>
-            <p>Local Kubernetes operations lab demonstrating incident detection and evidence-led recovery, passkey-based access, viewer/admin controls, PostgreSQL migration and optional local Qwen assistance. Public demo uses synthetic data; full application source is private. Not a production deployment.</p>
+            <h3>Atlas 4.1 · Enterprise DevOps Platform</h3>
+            <p>Local-first Kubernetes AIOps lab with Core Orchestrator, 18 agent skill contracts, Model Gateway, MCP Hub, Issues and Incident Tickets, differentiated governance and controlled recovery. Public demo uses synthetic data; full application source is private. Not a production deployment.</p>
             <a className="recruiter-link" href="https://abhinayrasamsetti.github.io/Atlas-demo/" target="_blank" rel="noreferrer">Launch Atlas demo →</a>
-            <h3>{ARCHITECTURE_PRODUCT_NAME} · Architecture Builder v4.5.4</h3>
-            <p>Published architecture editor with smart layout, draggable connectors, object locks, 16 animated use cases, local .arch workflows, and optional protected Gemini. Latest release passed 68 targeted checks; live Gemini draft generation was confirmed.</p>
+            <h3>{ARCHITECTURE_PRODUCT_NAME} · Architecture Builder v4.6.2</h3>
+            <p>Published architecture editor with smart layout, draggable connectors, object locks, 16 animated use cases, local .arch workflows, and optional protected Gemini. Free-form connectors, independent arrows, 209 searchable emojis and nested menus. Live Gemini draft generation was confirmed on an earlier release.</p>
             <a className="recruiter-link" href="https://diagrammint.pages.dev/" target="_blank" rel="noreferrer">Launch DiagramMint →</a>
           </div>
           <aside className="recruiter-aside">

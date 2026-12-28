@@ -1,0 +1,46 @@
+
+/* DiagramMint 4.6 local object tools */
+body .commentBadge50{min-width:0!important;max-width:none!important;min-height:0!important;max-height:none!important;overflow:visible!important;border-radius:50%!important;pointer-events:auto}
+.commentBadge50 .avatar50{width:36px;height:36px;font-size:15px;cursor:pointer;border:2px solid #fff;box-shadow:0 2px 8px #123c3355}
+.avatar50{width:29px;height:29px;flex:0 0 auto;display:inline-grid;place-items:center;border-radius:50%;background:#147d6b;color:#fff;font:700 13px system-ui;border:1px solid #f0fdf8;line-height:1}
+body .commentBadge50.selected{outline:2px solid #168770;outline-offset:3px}
+body .commentPop50[hidden]{display:none!important}
+.commentPop50{z-index:120;position:fixed;width:min(350px,calc(100vw - 16px));max-height:calc(100dvh - 24px);overflow:auto;background:var(--paper,#fff);color:var(--ink,#17392f);border:1px solid #7bb4a6;border-radius:14px;box-shadow:0 14px 35px #173f3840;padding:12px;display:flex;flex-direction:column;gap:9px;box-sizing:border-box}
+.commentPop50::before{content:"";position:absolute;width:10px;height:10px;transform:rotate(45deg);background:var(--paper,#fff);border-left:1px solid #7bb4a6;border-bottom:1px solid #7bb4a6;top:var(--tail50,20px);left:0}
+.commentPop50[data-arrow=right]::before{left:auto;right:0;transform:rotate(225deg)}
+.commentPop50[data-arrow=top]::before{top:0;left:24px;transform:rotate(135deg)}
+.commentPop50[data-arrow=bottom]::before{top:auto;bottom:0;left:24px;transform:rotate(-45deg)}
+.threadHead50{display:flex;align-items:center;gap:8px}.threadHead50 strong{flex:1;font-size:14px}.threadHead50 button{min-width:28px;height:28px;border:0;border-radius:7px;font-size:17px;cursor:pointer;background:transparent;color:inherit}
+.threadHint50{font-size:11px;color:var(--muted,#58706a);line-height:1.45;margin:0}
+.threadName50{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:inherit}
+.threadName50 input{min-width:0;max-width:65%;height:31px;padding:4px 8px;border:1px solid var(--line,#d6e3df);border-radius:6px;background:var(--paper,#fff);color:inherit}
+.threadList50{display:flex;flex-direction:column;gap:12px;max-height:220px;overflow:auto;padding:3px 0}
+.threadMessage50{display:flex;gap:8px;align-items:flex-start}.threadMessage50 .avatar50{width:26px;height:26px}
+.threadMeta50{min-width:0;display:flex;flex-direction:column;gap:2px;flex:1}.threadMeta50 strong{font-size:12px}.threadMeta50 time{font-size:10px;color:var(--muted,#59756d)}.threadMeta50 p{font-size:13px;margin:2px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.4}
+.commentPop50 textarea{margin:0;width:100%;min-height:62px;resize:vertical;padding:9px;border:1px solid var(--line,#d6e3df);border-radius:8px;background:var(--paper,#fff);color:inherit;font:13px system-ui;box-sizing:border-box}
+.commentPop50 .threadPost50{border:0;border-radius:8px;padding:9px;background:#117d69!important;color:white!important;font-weight:650;cursor:pointer}
+.commentPop50 .threadPost50:disabled{opacity:.55;cursor:not-allowed}
+.notepadObject50,.tableObject50{border-radius:8px!important;padding:0!important;display:flex!important;flex-direction:column!important;overflow:hidden;text-align:left;box-sizing:border-box;color:#223e36}
+.objectTitle50{font:650 13px system-ui!important;min-height:31px;max-height:31px;line-height:31px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 0 31px;background:#dff2e9;color:#1e5148!important;padding:0 10px;border-bottom:1px solid #bfded1;text-align:left!important}
+.notepadObject50 .noteText50{flex:1;min-height:0;white-space:pre-wrap;overflow:hidden;overflow-wrap:anywhere;box-sizing:border-box;width:100%;margin:0;padding:10px 12px;border:0;color:#263c35;background:transparent;font:14px/1.45 ui-monospace,Consolas,monospace;pointer-events:none}
+.notepadObject50 .resize-handle,.tableObject50 .resize-handle,.notepadObject50 .connection-port,.tableObject50 .connection-port{z-index:2}
+.notepadBar50{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.notepadBar50 select{margin:0;min-width:90px;flex:1}
+#desk .notepadInput50{width:100%;min-height:180px;resize:vertical;font:13px/1.5 ui-monospace,Consolas,monospace;tab-size:4;white-space:pre-wrap;text-indent:0}
+.spreadsheetCanvas50{min-height:0;flex:1;overflow:hidden;pointer-events:none}
+.spreadsheet50{width:100%;border-collapse:collapse;table-layout:fixed;font:12px system-ui!important;background:#fff!important;color:#263c35!important;text-align:left!important}
+.spreadsheet50 td,.spreadsheet50 th{border:1px solid #d5e1de;padding:5px 7px;height:28px;box-sizing:border-box;font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;line-height:16px!important}
+.spreadsheet50 thead th,.spreadsheet50 tbody th{background:#edf4f3;color:#43665e;font-size:11px;font-weight:600;text-align:center!important}
+.spreadsheet50 th:first-child{width:36px}
+.spreadsheetEdit50{overflow:auto;max-height:50vh;border:1px solid var(--line,#d5e1de);border-radius:8px;margin:8px 0}
+.spreadsheetEdit50 .spreadsheet50{table-layout:auto;min-width:100%;width:max-content}
+.spreadsheetEdit50 td{min-width:106px;max-width:200px;padding:1px 4px}
+.spreadsheetEdit50 input{width:100%;min-width:105px;max-width:180px;background:white!important;color:#263c35!important;border:0!important;padding:4px!important;margin:0!important;border-radius:0!important;font:12px system-ui!important}
+.spreadsheetEdit50 input:focus{outline:2px solid #219a80;outline-offset:-2px}
+.laserDot50{width:15px;height:15px;position:fixed;transform:translate(-50%,-50%);z-index:950;pointer-events:none;border-radius:50%;background:#ff3c5c;border:2px solid #fff;box-shadow:0 0 0 5px #ff486844,0 0 19px #ff315d}
+.laserDot50[hidden]{display:none!important}
+body .laserMode50,body .laserMode50 *{cursor:crosshair!important}
+@media(prefers-reduced-motion:reduce){.laserDot50{transition:none}}
+body.presenting .commentPop50,body.presenting .commentBadge50{display:none!important}
+
+.commentLine50{position:fixed;z-index:119;height:2px;transform-origin:left center;background:#15937e;pointer-events:none;box-shadow:0 0 1px #fff}.commentLine50[hidden]{display:none!important}body.presenting .commentLine50{display:none!important}
+body .notepadObject50,body .tableObject50{overflow:visible!important;align-items:stretch!important;justify-content:flex-start!important}.spreadsheetCanvas50,.objectTitle50{width:100%;box-sizing:border-box}.objectTitle50{border-radius:6px 6px 0 0}.spreadsheetCanvas50{border-radius:0 0 6px 6px}.notepadObject50 .noteText50{border-radius:0 0 6px 6px}
