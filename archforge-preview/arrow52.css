@@ -1,0 +1,9 @@
+/* Free arrows: the square moves the entire object; circles resize/reconnect ends. */
+body .canvas[data-tool50="arrow52"],body .canvas[data-tool50="arrow52"] *,body .canvas.arrowDrawing52{cursor:crosshair!important;touch-action:none}
+body .canvas[data-tool50="select"] .edge[data-edge-id],body .canvas[data-tool50="select"] .edge-hit,body .canvas[data-tool50="select"] [data-edge-mid]{cursor:move}
+#endpointLayer49 .moveArrow52,#endpointLayer49 .pathControl52{position:absolute;transform:translate(-50%,-50%) scale(var(--inv,1));transform-origin:center;pointer-events:auto!important;touch-action:none;z-index:100007;margin:0;padding:0;display:grid;place-items:center}
+#endpointLayer49 .moveArrow52{width:21px;height:21px;border-radius:5px;background:#fff!important;border:2px solid #177b69!important;font-size:15px;color:#177b69;cursor:move;box-shadow:0 2px 6px #10203b33}
+#endpointLayer49 .moveArrow52:active{cursor:grabbing}
+#endpointLayer49 .pathControl52{width:12px;height:12px;border:2px solid #546775!important;background:#f6f8fa!important;border-radius:2px;transform:translate(-50%,-50%) scale(var(--inv,1)) rotate(45deg);cursor:crosshair;z-index:100006}
+#endpointLayer49 .moveArrow52:focus-visible,#endpointLayer49 .pathControl52:focus-visible{outline:3px solid #9edcd1}
+.edge.selected52{filter:drop-shadow(0 0 2px #16a28c88)}

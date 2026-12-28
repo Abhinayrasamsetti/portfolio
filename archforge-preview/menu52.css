@@ -1,0 +1,42 @@
+/* DiagramMint 4.6.2 unified semantic menus. */
+body #menu4,body #child41,body #fileChild45,body .unifiedHeader51 .header-actions{
+ --menuHover52:#e5f5ef;--menuActive52:#d2ece3;--menuText52:#086e5b;
+ padding:6px!important;border-radius:11px!important;box-shadow:0 8px 28px rgba(25,45,60,.14)!important;
+ max-height:calc(100dvh - 16px);overscroll-behavior:contain;scrollbar-width:thin;overflow:auto;
+}
+body.night #menu4,body.night #child41,body.night #fileChild45,body.night .unifiedHeader51 .header-actions{--menuHover52:#24443e;--menuActive52:#2c5349;--menuText52:#a9efda}
+body #menu4,body #child41,body #fileChild45{max-height:calc(100dvh - var(--headerBottom51) - 16px)!important}
+body:has(#menu4:not([hidden])) #context,body:has(.header-actions:not([hidden])) #context{visibility:hidden!important;pointer-events:none!important}
+body .unifiedHeader51 .header-actions{max-height:calc(100dvh - var(--headerBottom51) - 17px)!important}
+body #menu4,body .unifiedHeader51 .header-actions{width:250px}
+body #child41,body #fileChild45{width:248px}
+body :is(#menu4,#child41,#fileChild45,.unifiedHeader51 .header-actions) .menuRow52{
+ display:grid!important;grid-template-columns:20px minmax(0,1fr) auto;align-items:center!important;justify-content:stretch!important;
+ min-width:0;width:100%!important;min-height:35px;box-sizing:border-box;margin:0!important;padding:7px 10px!important;gap:9px!important;
+ border:0!important;background:transparent!important;color:var(--ink)!important;box-shadow:none!important;border-radius:6px;
+ text-align:left;white-space:normal!important;font-size:13px;font-weight:500;line-height:1.3;cursor:pointer;
+}
+body :is(#menu4,#child41,#fileChild45,.unifiedHeader51 .header-actions) .menuRow52[hidden]{display:none!important}
+body :is(#menu4,#child41,#fileChild45,.unifiedHeader51 .header-actions) .menuRow52::before,
+body :is(#menu4,#child41,#fileChild45,.unifiedHeader51 .header-actions) .menuRow52::after{content:none!important;display:none!important}
+.menuRow52 .glyph42{width:18px;height:18px;color:var(--muted);justify-self:center}
+.menuLabel52{min-width:0;overflow-wrap:normal}
+.menuTail52{justify-self:end;display:flex;align-items:center;min-width:15px;white-space:nowrap;font-size:11px;color:var(--muted)}
+.chevron52{width:14px;height:14px;display:block}
+body :is(#menu4,#child41,#fileChild45,.unifiedHeader51 .header-actions) .menuRow52.break42{border-top:1px solid var(--line)!important;border-radius:0 0 6px 6px;margin-top:4px!important;padding-top:9px!important}
+body :is(#menu4,#child41,#fileChild45,.unifiedHeader51 .header-actions) .menuRow52:not(:disabled):is(:hover,:focus-visible){background:var(--menuHover52)!important;color:var(--menuText52)!important}
+body :is(#menu4,#child41,#fileChild45,.unifiedHeader51 .header-actions) .menuRow52[aria-expanded=true]{background:var(--menuActive52)!important;color:var(--menuText52)!important}
+body :is(#menu4,#child41,#fileChild45,.unifiedHeader51 .header-actions) button.menuRow52:disabled{opacity:.45!important;cursor:not-allowed!important;background:transparent!important}
+body :is(#menu4,#child41,#fileChild45,.unifiedHeader51 .header-actions) .menuRow52.danger42:not(:disabled){color:#bc3030!important}
+body.night :is(#menu4,#child41,#fileChild45,.unifiedHeader51 .header-actions) .menuRow52.danger42:not(:disabled){color:#ff9c9c!important}
+body :is(#menu4,#child41,#fileChild45,.unifiedHeader51 .header-actions) .menuRow52:focus-visible{outline:2px solid var(--mint50);outline-offset:-2px}
+body :is(#menu4,.unifiedHeader51 .header-actions).compactRoot52{visibility:hidden!important;pointer-events:none!important}
+body #fileChild45 .menuRow52 select{width:65px!important;max-width:65px!important;margin:0;justify-self:end}
+body #fileToggleRow44.menuRow52 input{justify-self:end}
+body #menu4[data-caption]:not([data-caption=""])::before{padding:7px 10px;border-bottom:1px solid var(--line);margin-bottom:4px;font-size:10px;color:var(--muted)}
+body #child41 .submenuTitle50{display:block;padding:8px 10px 6px;font-size:12px}
+body #child41 .colorGrid50{padding:4px;box-sizing:border-box}
+@media(max-width:600px){
+ body :is(#menu4,#child41,#fileChild45,.unifiedHeader51 .header-actions) .menuRow52{min-height:42px;padding:9px 10px!important}
+ body #menu4,body #child41,body #fileChild45,body .unifiedHeader51 .header-actions{max-width:calc(100vw - 16px)}
+}

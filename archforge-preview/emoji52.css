@@ -1,0 +1,46 @@
+
+/* DiagramMint 4.6.2 board identity emoji control */
+body .unifiedHeader51 #boardIdentity50 #emoji50{
+ width:42px;min-width:42px;height:38px;font-size:23px;line-height:1;font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",system-ui;
+ border:1px solid #aadbd0;border-radius:9px;background:var(--mintLight50,#d9f4ea);
+ color:var(--mintDark50,#117b68);padding:3px!important;transition:background .1s,border-color .1s;
+}
+body .unifiedHeader51 #boardIdentity50 #emoji50.emojiEmpty52{font-size:23px;font-family:system-ui;color:var(--mintDark50,#117b68)}
+body .unifiedHeader51 #boardIdentity50 #emoji50:hover,body .unifiedHeader51 #boardIdentity50 #emoji50[aria-expanded=true]{background:#bde9da!important;border-color:#62bba8!important}
+body .unifiedHeader51 #boardIdentity50 #emoji50:focus-visible{outline:2px solid var(--mint50,#149680);outline-offset:2px}
+body #emojiPicker52[hidden]{display:none!important}
+body #emojiPicker52{
+ position:fixed!important;z-index:180!important;display:flex;flex-direction:column;gap:7px;padding:12px;overflow:hidden;
+ border:1px solid var(--line,#d5dedb);border-radius:15px;background:var(--paper,#fff);color:var(--ink,#1b3230);
+ box-shadow:0 12px 36px #153e353b;box-sizing:border-box;min-width:0;overscroll-behavior:contain;
+}
+body #emojiPicker52 button{box-sizing:border-box;color:inherit;cursor:pointer;font-family:inherit;font-size:12px;margin:0}
+body #emojiPicker52 button:focus-visible{outline:2px solid var(--mint50,#12977f);outline-offset:-2px}
+.emojiHeading52{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:0 0 auto}
+.emojiHeading52 strong{font:650 15px/1.25 system-ui;letter-spacing:-.02em}
+body #emojiPicker52 .emojiClose52{height:30px;width:30px;padding:0;border:1px solid transparent;border-radius:7px;font-size:19px;background:transparent;line-height:1}
+body #emojiPicker52 .emojiClose52:hover{background:var(--mintLight50,#dbf5ed);color:var(--mintDark50,#126f60)}
+.emojiInputWrap52{position:relative;min-height:37px;flex:0 0 auto}
+.emojiSearchIcon52{position:absolute;top:6px;left:9px;font-size:20px;line-height:1;color:var(--muted,#69837c);pointer-events:none}
+body #emojiPicker52 .emojiSearch52{margin:0!important;padding:8px 9px 8px 30px!important;min-height:36px;width:100%;box-sizing:border-box;border-radius:9px;border:1px solid var(--line,#d6e3df);background:var(--paper,#fff);color:var(--ink,#1b3230);font:13px system-ui}
+body #emojiPicker52 .emojiSearch52:focus{outline:2px solid var(--mint50,#12977f);outline-offset:-1px}
+.emojiCategories52{display:flex;gap:5px;overflow-x:auto;overflow-y:hidden;white-space:nowrap;padding:1px 0 5px;scrollbar-width:thin;flex:0 0 auto;scroll-snap-type:x proximity}
+body #emojiPicker52 .emojiCategory52{flex:none;scroll-snap-align:start;min-height:30px;padding:5px 9px;border:1px solid var(--line,#d6e3df);border-radius:8px;background:transparent;color:var(--muted,#5a6a65);font-weight:550;white-space:nowrap}
+body #emojiPicker52 .emojiCategory52[aria-pressed=true]{background:var(--mintLight50,#def6ee);border-color:#96d5c5;color:var(--mintDark50,#107461);font-weight:700}
+.emojiGridWrap52{flex:1 1 280px;min-height:48px;max-height:290px;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;padding:3px 4px 3px 1px;border-top:1px solid var(--line,#e3ebe8);border-bottom:1px solid var(--line,#e3ebe8);scrollbar-color:#adc9c2 transparent}
+.emojiGrid52{display:grid;grid-template-columns:repeat(auto-fill,minmax(41px,1fr));gap:3px;grid-auto-rows:42px;align-items:start}
+body #emojiPicker52 .emojiChoice52{display:grid;place-items:center;width:100%;height:42px;min-height:42px;line-height:1;padding:0;border:1px solid transparent;background:none;border-radius:9px;font-size:23px;font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",system-ui;touch-action:manipulation;user-select:none}
+body #emojiPicker52 .emojiChoice52:hover,body #emojiPicker52 .emojiChoice52:focus-visible{background:var(--mintLight50,#dff6ed);border-color:#a0ddca}
+body #emojiPicker52 .emojiChoice52[aria-pressed=true]{background:var(--mintLight50,#c9eee0);border:2px solid var(--mint50,#12977f)}
+.emojiNoResults52{padding:10px 2px;font-size:12px;line-height:1.4;color:var(--muted,#58706a)}
+.emojiCount52{font-size:11px;color:var(--muted,#667b74);flex:0 0 auto;min-height:13px}
+.emojiFooter52{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:0 0 auto;padding-top:2px}
+.emojiCurrent52{display:flex;align-items:center;gap:6px;min-width:0;font-size:11px;color:var(--muted,#58706a)}
+.emojiCurrent52>span:last-child{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.emojiCurrentGlyph52{font-size:19px;line-height:1;flex:none;font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",system-ui}
+body #emojiPicker52 .emojiClear52{padding:5px 9px;min-height:31px;flex:none;border:1px solid var(--line,#d6e3df);border-radius:8px;font-weight:600;background:transparent}
+body #emojiPicker52 .emojiClear52:hover:not(:disabled){color:var(--mintDark50,#126f60);border-color:var(--mint50,#12977f)}
+body #emojiPicker52 .emojiClear52:disabled{opacity:.5;cursor:default}
+body.presenting #emojiPicker52{display:none!important}
+@media(max-width:420px){body #emojiPicker52{padding:9px;gap:6px}.emojiGrid52{grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:2px}body #emojiPicker52 .emojiChoice52{height:42px;min-height:42px;font-size:22px}body .unifiedHeader51 #boardIdentity50 #emoji50{width:38px;min-width:38px;height:36px;font-size:21px}}
+@media(prefers-reduced-motion:reduce){body .unifiedHeader51 #boardIdentity50 #emoji50{transition:none}}
