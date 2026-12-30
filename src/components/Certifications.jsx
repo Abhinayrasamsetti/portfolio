@@ -1,4 +1,4 @@
-const CERTS = [
+export const CERTS = [
   {
     title: 'Google Cloud Associate Cloud Engineer',
     org: 'Google',

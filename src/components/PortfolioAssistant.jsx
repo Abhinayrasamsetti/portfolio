@@ -25,6 +25,7 @@ const EXPLORER_TOPICS = [
   ['Cooking','Does Abhinay enjoy cooking?', 'M5 12h14l-2 7H7zm2 0V8m5 4V5m5 7V8'],
   ['Education','What is his education?', 'm2 8 10-5 10 5-10 5zm4 2v7l6 3 6-3v-7'],
 ]
+const currentRoleCopy = value => String(value || '').replace(/Software Engineer\s*1(?:\s*(?:[·/–—-]\s*)?Implementation Architect)?/gi, 'Implementation Architect')
 const validEntry = e => e && typeof e.text === 'string' && ['assistant','user'].includes(e.role)
 function initialHistory() {
   try {
@@ -32,8 +33,8 @@ function initialHistory() {
     if (Array.isArray(saved) && saved.length && saved.every(validEntry)) {
       return saved.slice(-32).map((e,index) => e.role === 'user'
         ? {id:'saved-'+index, role:'user', text:String(e.text).slice(0,MAX_QUESTION)}
-        : {id:'saved-'+index,role:'assistant', title:String(e.title ?? 'Portfolio guide').slice(0,160),
-           text:String(e.text).slice(0,MAX_ANSWER), details:String(e.details || '').slice(0,1600),
+        : {id:'saved-'+index,role:'assistant', title:currentRoleCopy(e.title ?? 'Portfolio guide').slice(0,160),
+           text:currentRoleCopy(e.text).slice(0,MAX_ANSWER), details:currentRoleCopy(e.details || '').slice(0,1600),
            topic:String(e.topic || ''), links:referencesForTopic(e.topic,e.links),
            mode:e.mode === 'gemini' ? 'gemini' : 'local', note:String(e.note || '').slice(0,180)})
     }
@@ -190,6 +191,10 @@ function ChatBody({prefix,history,aiConsent,onConsent,question,setQuestion,pendi
   const log=useRef(null)
   const field=useRef(null)
   const perch=useRef(null)
+  const [toolsOpen,setToolsOpen]=useState(()=>!isModal&&window.innerWidth>760&&window.innerHeight>=850)
+  const followLatest=useRef(true)
+  const visibleBefore=useRef(false)
+  const lastMessage=useRef(null)
   useCaretGaze({field,companion:perch,visible,motionPaused,question,characterState,lastPrompt:[...history].reverse().find(m=>m.role==='user')?.text||''})
   useEffect(()=>{
     const input=field.current, wall=perch.current
@@ -221,28 +226,51 @@ function ChatBody({prefix,history,aiConsent,onConsent,question,setQuestion,pendi
   useEffect(()=>{previous.current=history},[history,visible])
   const promptId=prefix==='pa-inline'?'pa-log':'pa-modal-log'
   const inputId=prefix==='pa-inline'?'pa-input':'pa-modal-input'
+  function jumpToLatest(startOfAnswer=true) {
+    const area=log.current
+    if(!area)return
+    const answer=area.querySelector('.pa-guide:not(.pa-pending):last-child')
+    if(startOfAnswer&&answer&&answer.getBoundingClientRect().height>area.clientHeight*.78){
+      area.scrollTop+=answer.getBoundingClientRect().top-area.getBoundingClientRect().top-12
+    }else area.scrollTop=area.scrollHeight
+  }
   useEffect(()=>{
-    if(visible&&log.current){
-      const behavior=!motionPaused&&newEntries.size>0?'smooth':'instant'
-      log.current.scrollTo({top:log.current.scrollHeight,behavior})
-    }
-  },[history,pending,visible,motionPaused,newEntries])
-  useEffect(()=>{
-    if (isModal && visible) requestAnimationFrame(()=>{ if(log.current) log.current.scrollTop=log.current.scrollHeight })
-  },[isModal,visible])
+    const becameVisible=visible&&!visibleBefore.current
+    const newest=history.at(-1)
+    const changed=newest?.id!==lastMessage.current
+    visibleBefore.current=visible
+    lastMessage.current=newest?.id
+    if(!visible||!log.current||(!becameVisible&&!changed&&!pending))return
+    if(becameVisible)followLatest.current=true
+    if(!followLatest.current)return
+    const frame=requestAnimationFrame(()=>jumpToLatest(!pending&&newest?.role==='assistant'))
+    return ()=>cancelAnimationFrame(frame)
+  },[history,pending,visible])
+  function onLogScroll() {
+    const area=log.current
+    if(area)followLatest.current=area.scrollHeight-area.scrollTop-area.clientHeight<48
+  }
+  function onLogKey(e) {
+    if(e.target!==e.currentTarget||!['Home','End','PageUp','PageDown'].includes(e.key))return
+    e.preventDefault()
+    const area=e.currentTarget
+    const top=e.key==='Home'?0:e.key==='End'?area.scrollHeight:area.scrollTop+(e.key==='PageDown'?1:-1)*area.clientHeight*.85
+    area.scrollTo({top,behavior:'instant'})
+  }
   function selectTopic(prompt) {
     setQuestion(prompt)
+    if(isModal||window.innerHeight<850||window.innerWidth<761)setToolsOpen(false)
     field.current?.focus({preventScroll:true})
   }
   const showSpeechStatus=speech.listening||(speech.status&&!/^(Ready for voice input|Voice input is not supported)/.test(speech.status)&&!(speech.status.startsWith('Transcript added')&&!question.trim()))
   const companionLabel=characterState==='reading'?'Ready for your question':CHARACTER_STATES[characterState]?.label||'Ready to chat'
-  const form=<form className="pa-form" onSubmit={e=>{e.preventDefault();send(question)}}>
+  const form=<form className="pa-form" onSubmit={e=>{e.preventDefault();followLatest.current=true;if(isModal||window.innerHeight<850||window.innerWidth<761)setToolsOpen(false);send(question)}}>
     <div className="pa-composer-perch" ref={perch} aria-hidden="true"><BrickWallExtension prefix={prefix}/><AssistantCharacter state={characterState} compact visible={visible} typing={typing} prefix={prefix}/></div>
     <div className="pa-composer-controls">
     {!showSpeechStatus&&<span className="pa-perch-hint" aria-hidden="true"><i className="pa-companion-status-dot"/><span>{companionLabel}</span>{(typing||pending)&&<span className="pa-companion-activity" data-active={visible?'true':'false'}><i/><i/><i/></span>}</span>}
     <label htmlFor={inputId} className="pa-visually-hidden">Ask about Abhinay’s portfolio</label>
     <div className="pa-inputrow">
-      <input id={inputId} ref={field} value={question} maxLength={MAX_QUESTION} placeholder="Ask about Abhinay or Atlas…" onFocus={()=>onComposerFocus(prefix)} onBlur={()=>onComposerBlur(prefix)} onChange={e=>{setQuestion(e.target.value);onComposerType(prefix)}} autoComplete="off"/>
+      <input id={inputId} ref={field} value={question} maxLength={MAX_QUESTION} placeholder="Ask about Abhinay or Atlas…" onFocus={()=>{onComposerFocus(prefix);if(!isModal)requestAnimationFrame(()=>{const input=field.current;if(input&&input.getBoundingClientRect().bottom>window.innerHeight-16)input.scrollIntoView({block:'nearest',behavior:'instant'})})}} onBlur={()=>onComposerBlur(prefix)} onChange={e=>{setQuestion(e.target.value);onComposerType(prefix)}} autoComplete="off"/>
       <button type="button" className="pa-mic" aria-label={speech.listening?'Stop voice input':'Start voice input'} aria-pressed={speech.listening} data-listening={speech.listening?'true':'false'} data-transcribing={speech.transcribing?'true':'false'} disabled={!speech.supported||pending||!visible||!speechEnabled} title={speech.supported?'Voice input (browser recognition)':'Voice input unavailable in this browser'} onClick={()=>speech.listening?speech.stop():speech.start()}>
         {speech.listening?<svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor" aria-hidden="true"><rect x="5" y="5" width="10" height="10" rx="1.5"/></svg>:<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true"><rect x="7.3" y="2.3" width="5.4" height="10.4" rx="2.7"/><path d="M4.7 10a5.3 5.3 0 0 0 10.6 0M10 15.3V18m-2.8 0h5.6"/></svg>}
       </button>
@@ -255,10 +283,14 @@ function ChatBody({prefix,history,aiConsent,onConsent,question,setQuestion,pendi
     </div>
   </form>
   return <div className={'pa-chat'+(isModal?' pa-modal-chat':'')}>
-    <AbhinayExplorer onPrompt={selectTopic} pending={pending} inputId={inputId} question={question}/>
-    <FactStrip {...{factIndex,factPaused,motionPaused,onFactPause,onFactNext,visible}}/>
+    <details className="pa-chat-tools" open={toolsOpen} onToggle={e=>setToolsOpen(e.currentTarget.open)}>
+      <summary>Explore topics &amp; facts <span title={ABHINAY_FACTS[factIndex]}>{ABHINAY_FACTS[factIndex]}</span></summary>
+      <AbhinayExplorer onPrompt={selectTopic} pending={pending} inputId={inputId} question={question}/>
+      <FactStrip {...{factIndex,factPaused,motionPaused,onFactPause,onFactNext,visible:visible&&toolsOpen}}/>
+    </details>
     <SmartConsent aiConsent={aiConsent} onConsent={onConsent} pending={pending} prefix={prefix} onClear={!isModal?()=>{reset();field.current?.focus()}:undefined}/>
-    <div id={promptId} className="pa-log" ref={log} role="log" aria-label="Portfolio conversation" aria-live={visible?'polite':'off'} aria-relevant="additions" tabIndex={0}>
+    <div className="pa-log-toolbar"><span>Conversation</span><button type="button" className="pa-log-jump" onClick={()=>{followLatest.current=true;jumpToLatest(!pending)}} aria-controls={promptId}>Latest answer ↓</button></div>
+    <div id={promptId} className="pa-log" ref={log} role="log" aria-label="Portfolio conversation" aria-live={visible?'polite':'off'} aria-relevant="additions" onScroll={onLogScroll} onKeyDown={onLogKey} tabIndex={0}>
       {history.map(m=><Message key={m.id} message={m} onSource={onSource} arriving={visible && newEntries.has(m) && m.id!=='welcome'}/>)}
       {pending && <div className="pa-msg pa-guide pa-pending" role="status"><span className="pa-msg-label">AI-assisted · reviewing</span><div className="pa-thinking"><i aria-hidden="true"/><i aria-hidden="true"/><i aria-hidden="true"/><span>This question needs a more tailored answer. Ask Abhinay’s AI assistant is reviewing your public portfolio context…</span></div></div>}
     </div>
@@ -362,6 +394,22 @@ export default function PortfolioAssistant({motionPaused=false}) {
   const inlineLauncher=useRef(null)
   const shellRef=useRef(null)
   useEffect(()=>{
+    const target=dialog.current,viewport=window.visualViewport
+    if(!open||!target)return
+    const sync=()=>{
+      const h=viewport?.height||window.innerHeight
+      const top=viewport?.offsetTop||0
+      target.style.setProperty('--pa-visible-height',Math.round(h)+'px')
+      target.style.setProperty('--pa-keyboard-offset',Math.max(0,Math.round(window.innerHeight-h-top))+'px')
+      target.dataset.compactHeight=String(h<480)
+    }
+    sync()
+    viewport?.addEventListener('resize',sync)
+    viewport?.addEventListener('scroll',sync)
+    window.addEventListener('resize',sync)
+    return ()=>{viewport?.removeEventListener('resize',sync);viewport?.removeEventListener('scroll',sync);window.removeEventListener('resize',sync)}
+  },[open])
+  useEffect(()=>{
     if(!shellRef.current||typeof IntersectionObserver==='undefined')return
     const observer=new IntersectionObserver(([entry])=>setInlineInView(entry.intersectionRatio>=.55),{threshold:[0,.55,1]})
     observer.observe(shellRef.current)
@@ -447,7 +495,7 @@ export default function PortfolioAssistant({motionPaused=false}) {
   }
   function trapFocus(e) {
     if(e.key!=='Tab')return
-    const elements=[...dialog.current.querySelectorAll('button:not(:disabled):not([tabindex="-1"]),a[href],input:not(:disabled),[tabindex="0"]')].filter(el=>el.getClientRects().length)
+    const elements=[...dialog.current.querySelectorAll('button:not(:disabled):not([tabindex="-1"]),a[href],input:not(:disabled),summary,[tabindex="0"]')].filter(el=>el.getClientRects().length)
     if(!elements.length) return
     const first=elements[0],last=elements.at(-1),current=document.activeElement
     if(e.shiftKey&&(current===first||!dialog.current.contains(current))){e.preventDefault();last.focus()}
@@ -509,7 +557,7 @@ export default function PortfolioAssistant({motionPaused=false}) {
     },REQUEST_TIMEOUT_MS)
     askGemini(PROXY_URL,decision.question||text,decision.contextTopic,active.controller.signal).then(answer=>{
       if(request.current!==active)return
-      append({title:'AI-assisted answer',text:answer,topic:decision.contextTopic,mode:'gemini',links:local.links,note:'AI-generated answer; check the related portfolio facts.'})
+      append({title:'AI-assisted answer',text:currentRoleCopy(answer),topic:decision.contextTopic,mode:'gemini',links:local.links,note:'AI-generated answer; check the related portfolio facts.'})
       showAnswerCharacter('answering')
     }).catch(error=>{
       if(request.current!==active)return

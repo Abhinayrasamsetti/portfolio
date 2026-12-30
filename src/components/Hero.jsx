@@ -4,7 +4,7 @@ import ExperienceClock from './ExperienceClock.jsx'
 
 const facts=[
   {value:'99.9%',title:'Infrastructure SLA',detail:'950+ enterprise servers',link:'#career'},
-  {value:'5+',title:'Enterprise engagements',detail:'Customer-facing delivery',link:'#experience'},
+  {value:'5+',title:'Enterprise engagements',detail:'Customer-facing delivery',link:'#career'},
   {value:'60%+',title:'Manual effort reduction',detail:'Contributed to AI-assisted workflows',link:'#career'},
   {value:'900+',title:'ServiceNow users',detail:'Platform administration',link:'#career'}
 ]
@@ -116,7 +116,7 @@ export default function Hero({onRecruiter,motionPaused,motionDisabled,onMotionTo
           <div className="eyebrow"><span className="online-dot"/> HYDERABAD, INDIA <span className="tiny-divider"/> IMPLEMENTATION ARCHITECT</div>
           <h1>Engineering<br/> <span>systems that<br/> stay up.</span></h1>
           <p className="hero-name">Jagadeeswar Abhinay Rasamsetti</p>
-          <p className="hero-summary">I design and deliver enterprise AIOps, infrastructure automation and cloud platforms, from discovery and architecture to secure integrations, implementation and handover.</p>
+          <p className="hero-summary">I design and deliver enterprise AIOps, infrastructure automation and cloud platforms, from discovery and architecture design to implementation with customer-specific integrations and handover.</p>
           <div className="hero-actions">
             <button type="button" className="btn btn-primary orbit-ask" onClick={ask}><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M12 2v5m0 10v5M2 12h5m10 0h5M5 5l4 4m6 6 4 4M5 19l4-4m6-6 4-4"/><circle cx="12" cy="12" r="4"/></svg> Ask Abhinay <span>→</span></button>
             <a className="btn btn-ghost" href="#projects">Explore work <span>→</span></a>

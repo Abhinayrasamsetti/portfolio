@@ -5,8 +5,7 @@ export const PORTFOLIO_SECTIONS = [
   {id:'atlas-lab', label:'Atlas incident lab', description:'Try a simulated incident investigation and recovery', keywords:'atlas lab incident detection recovery scenario simulation'},
   {id:'architecture', label:'Architecture explorer', description:'Understand service components and operational dependencies', keywords:'architecture diagram topology infrastructure design kubernetes'},
   {id:'playground', label:'Architecture playground', description:'Experiment with simulated service dependencies', keywords:'playground simulation dependencies toggle'},
-  {id:'experience', label:'Experience', description:'Professional roles, responsibilities and delivery history', keywords:'experience work job career architect servicenow ltimindtree'},
-  {id:'career', label:'Career dashboard', description:'Professional impact and career timeline', keywords:'career metrics outcomes engagement impact'},
+  {id:'career', label:'Career dashboard', description:'Professional roles, delivery responsibilities, impact and career timeline', keywords:'experience work job career architect servicenow ltimindtree metrics outcomes engagement impact'},
   {id:'skills', label:'Technical skills', description:'Cloud, automation, AIOps, ITSM and security toolkit', keywords:'skills technical expertise technology devops cloud programming'},
   {id:'certifications', label:'Certifications & recognition', description:'Credentials, awards and accomplishments', keywords:'certifications credentials awards recognition gcp'},
   {id:'about', label:'About', description:'Delivery, architecture and operations approach', keywords:'about overview profile'},
@@ -17,7 +16,7 @@ export const PORTFOLIO_SECTIONS = [
 const ids = new Set(PORTFOLIO_SECTIONS.map(s=>s.id).concat('recruiter-profile','archforge'))
 const aliases = Object.freeze({
   home:'top', top:'top', work:'projects', projects:'projects', atlas:'projects', archforge:'archforge', 'arch-forge':'archforge', diagrammint:'archforge', 'diagram-mint':'archforge', lab:'atlas-lab', 'atlas-lab':'atlas-lab',
-  architecture:'architecture', playground:'playground', experience:'experience', career:'career', skills:'skills',
+  architecture:'architecture', playground:'playground', experience:'career', career:'career', skills:'skills',
   certifications:'certifications', certs:'certifications',
   about:'about', education:'education', terminal:'assistant', ask:'assistant', assistant:'assistant', contact:'contact',
 })
@@ -26,6 +25,7 @@ export function resolveSection(name) {
   return Object.prototype.hasOwnProperty.call(aliases,key) ? aliases[key] : null
 }
 export function navigatePortfolio(id) {
+  if(id==='experience')id='career'
   if(!ids.has(id))return false
   if(id==='archforge')window.dispatchEvent(new CustomEvent('portfolio:select-project',{detail:'architecture-builder'}))
   const target=document.getElementById(id==='archforge'?'projects':id)

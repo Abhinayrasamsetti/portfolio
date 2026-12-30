@@ -22,7 +22,7 @@ export const PROMPTS = [
 const link = (label, href) => ({ label, href })
 const source = {
   overview: link('About Abhinay', '#about'),
-  experience: link('Experience timeline', '#experience'),
+  experience: link('Career timeline', '#career'),
   skills: link('Technical skills', '#skills'),
   projects: link('Selected projects', '#projects'),
   architecture: link('Architecture explorer', '#architecture'),
@@ -90,7 +90,7 @@ const T = {
   },
   experience: {
     title: 'Career timeline',
-    text: "I’ve worked at LTIMindtree as Associate Software Engineer (Sep-Dec 2023), Automation Infrastructure Engineer (Jan 2024-Feb 2025), ServiceNow Administrator (Jan 2025-present, parallel role), and Software Engineer 1 / Implementation Architect (Feb 2025-present).",
+    text: "I’ve worked at LTIMindtree as Associate Software Engineer (Sep-Dec 2023), Automation Infrastructure Engineer (Jan 2024-Feb 2025), ServiceNow Administrator (Jan 2025-present, parallel role), and Implementation Architect (Feb 2025-present).",
     details: "My architecture work spans 5+ enterprise engagements. I previously supported 20 Nutanix hosts, 950+ Windows/Linux/customized OS servers and approximately 2,000 users at a 99.9% infrastructure SLA.",
     links: [source.experience, source.overview],
   },

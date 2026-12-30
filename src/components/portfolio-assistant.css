@@ -829,3 +829,85 @@ html[data-motion="paused"] .pa-section .pa-character-rig *,html[data-motion="pau
 @media(max-width:760px){.pa-launcher-greeting{right:max(13px,env(safe-area-inset-right));bottom:calc(max(13px,env(safe-area-inset-bottom)) + 64px);width:min(214px,calc(100vw - 26px))}.pa-greeting-open{min-height:67px}.pa-greeting-avatar{width:59px;height:59px;flex-basis:59px}.pa-greeting-text{font-size:.72rem}.pa-greeting-dismiss{width:22px;height:22px}}
 html[data-motion="paused"] .pa-launcher-greeting,html[data-motion="paused"] .pa-launcher-greeting *{animation:none!important}
 @media(prefers-reduced-motion:reduce){.pa-launcher-greeting,.pa-launcher-greeting *{animation:none!important}}
+/* Readable transcript is the primary surface. Keep the composer and optional
+   topic/fact controls available without squeezing the output to a few lines. */
+.pa-section .pa-shell{height:clamp(620px,calc(100dvh - 118px),870px)}
+.pa-section .pa-inline-chat-panel,.pa-section .pa-inline-chat-panel .pa-chat{overflow:visible}
+.pa-section .pa-inline-chat-panel .pa-log{min-height:220px;flex:1 1 0px;height:auto;overflow:auto;overscroll-behavior:contain}
+.pa-section .pa-chat-tools{flex:none;min-width:0;border-bottom:1px solid var(--pa-border);background:var(--pa-subtle)}
+.pa-section .pa-chat-tools>summary{cursor:pointer;color:var(--pa-ink);font-size:.8rem;font-weight:650;padding:.48rem .8rem;line-height:1.4}
+.pa-section .pa-chat-tools>summary span{font-size:.68rem;font-weight:500;color:var(--pa-text);margin-left:.45rem}
+.pa-section .pa-chat-tools>summary:focus-visible{outline:2px solid var(--pa-accent);outline-offset:-3px}
+.pa-section .pa-chat-tools .pa-explorer{border-bottom:0}
+.pa-section .pa-log-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none;border-bottom:1px solid var(--pa-border);padding:.22rem .75rem;color:var(--pa-text);font-size:.72rem;font-weight:650;line-height:1.3;background:var(--pa-surface)}
+.pa-section .pa-log-jump{min-height:29px;border:0;background:transparent;color:var(--pa-accent);font:inherit;font-weight:700;cursor:pointer;padding:.25rem .5rem;border-radius:.35rem}
+.pa-section .pa-log-jump:focus-visible{outline:2px solid var(--pa-accent)}
+.pa-section .pa-log:focus-visible{outline:2px solid var(--pa-accent);outline-offset:-3px}
+.pa-section .pa-dialog{width:min(760px,calc(100% - 48px));height:min(860px,calc(var(--pa-visible-height,100dvh) - 32px));max-height:none;right:24px;bottom:calc(var(--pa-keyboard-offset,0px) + 16px);overflow:hidden}
+.pa-section .pa-dialog-card{height:100%;max-height:100%;flex:1 1 auto;overflow:hidden}
+.pa-section .pa-modal-panel .pa-modal-chat{flex:1 1 auto;min-height:0;overflow:hidden}
+.pa-section .pa-modal-chat .pa-log{height:auto;min-height:180px;flex:1 1 0px;overflow:auto}
+.pa-section .pa-modal-chat .pa-chat-tools[open] .pa-explorer{max-height:min(112px,18dvh);overflow:auto}
+.pa-section .pa-modal-chat .pa-form{--pa-seat-width:88px;--pa-seat-height:88px;--pa-seat-line:58px}
+.pa-section .pa-modal-chat .pa-form-note{font-size:.68rem}
+@media(max-width:760px){
+ .pa-section .pa-shell{height:clamp(590px,calc(100dvh - 100px),800px)}
+ .pa-section .pa-inline-chat-panel .pa-log{min-height:205px}
+ .pa-section .pa-dialog{left:0;right:0;width:100%;height:calc(var(--pa-visible-height,100dvh) - 4px);max-height:none;bottom:var(--pa-keyboard-offset,0px);border-radius:1.1rem 1.1rem 0 0}
+ .pa-section .pa-modal-chat .pa-form{--pa-seat-width:64px;--pa-seat-height:64px;--pa-seat-line:42px}
+ .pa-section .pa-modal-chat .pa-log{min-height:170px}
+ .pa-section .pa-chat-tools>summary{padding:.35rem .58rem}
+ .pa-section .pa-chat-tools>summary span{font-size:.65rem}
+ .pa-section .pa-log-toolbar{padding:.12rem .5rem}
+}
+@media(max-width:360px){
+ .pa-section .pa-modal-chat .pa-form{--pa-seat-width:58px;--pa-seat-height:58px;--pa-seat-line:38px}
+ .pa-section .pa-modal-chat .pa-log{min-height:145px}
+}
+@media(max-height:640px){
+ .pa-section .pa-modal-chat .pa-fact-strip{min-height:0}
+ .pa-section .pa-modal-chat .pa-fact-copy{line-height:1.1}
+ .pa-section .pa-modal-chat .pa-mode{padding:.35rem .6rem}
+ .pa-section .pa-modal-chat .pa-chat-tools[open]{max-height:105px;overflow:auto}
+}
+.pa-section .pa-dialog[data-compact-height=true] .pa-dialog-header{padding:.3rem .6rem}
+.pa-section .pa-dialog[data-compact-height=true] .pa-dialog-switch-row{padding:.25rem .6rem}
+.pa-section .pa-dialog[data-compact-height=true] .pa-modal-chat .pa-fact-strip{display:none}
+.pa-section .pa-dialog[data-compact-height=true] .pa-modal-chat .pa-chat-tools[open]{max-height:74px;overflow:auto}
+.pa-section .pa-dialog[data-compact-height=true] .pa-modal-chat .pa-log{min-height:70px}
+.pa-section .pa-dialog[data-compact-height=true] .pa-modal-chat .pa-form{--pa-seat-width:44px;--pa-seat-height:44px;--pa-seat-line:29px;padding:.3rem .5rem}
+.pa-section .pa-dialog[data-compact-height=true] .pa-modal-chat .pa-mode{padding:.2rem .5rem}
+.pa-section .pa-dialog[data-compact-height=true] .pa-modal-chat{overflow:auto}
+
+/* Keep auxiliary discovery controls available in a compact disclosure; the
+   rotating fact persists as a one-line hint while the transcript is prioritized. */
+.pa-section .pa-chat-tools>summary{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.pa-section .pa-chat-tools>summary span{display:inline;color:var(--pa-text)}
+.pa-section .pa-chat-tools[open]>summary span{display:none}
+.pa-section .pa-chat-tools .pa-fact-strip{border-top:1px solid var(--pa-border)}
+.pa-section .pa-modal-chat .pa-chat-tools[open]{max-height:128px;overflow:auto}
+.pa-section .pa-modal-chat .pa-chat-tools[open]>summary{position:sticky;top:0;z-index:2;background:var(--pa-subtle)}
+.pa-section .pa-dialog-header{padding:.48rem .75rem}
+.pa-section .pa-dialog-switch-row{padding:.32rem .75rem}
+.pa-section .pa-modal-chat .pa-form{--pa-seat-width:72px;--pa-seat-height:72px;--pa-seat-line:47.5px;padding:.45rem .7rem}
+.pa-section .pa-modal-chat .pa-mode{padding:.38rem .65rem}
+.pa-section .pa-modal-chat .pa-log{min-height:150px}
+@media(max-width:760px){
+ .pa-section .pa-modal-chat .pa-form{--pa-seat-width:58px;--pa-seat-height:58px;--pa-seat-line:38px;padding:.38rem .55rem}
+ .pa-section .pa-dialog-header{padding:.38rem .55rem}
+ .pa-section .pa-dialog-switch-row{padding:.2rem .55rem}
+ .pa-section .pa-modal-chat .pa-chat-tools[open]{max-height:112px}
+}
+@media(max-width:360px){
+ .pa-section .pa-modal-chat .pa-form{--pa-seat-width:54px;--pa-seat-height:54px;--pa-seat-line:35.5px}
+}
+.pa-section .pa-dialog[data-compact-height=true] .pa-modal-chat .pa-chat-tools[open]{max-height:70px}
+.pa-section .pa-dialog[data-compact-height=true] .pa-modal-chat .pa-log{min-height:65px}
+.pa-section .pa-dialog[data-compact-height=true] .pa-modal-chat .pa-form{--pa-seat-width:44px;--pa-seat-height:44px;--pa-seat-line:29px;padding:.25rem .45rem}
+
+.pa-section .pa-inline-chat-panel .pa-inputrow input{scroll-margin-bottom:24px;scroll-margin-top:96px}
+/* When the on-screen keyboard occupies most of the screen, prioritize the
+   transcript and input. These auxiliary controls return as soon as it closes. */
+.pa-section .pa-dialog[data-compact-height=true] .pa-modal-chat .pa-chat-tools{display:none}
+.pa-section .pa-dialog[data-compact-height=true] .pa-modal-chat .pa-form-note{display:none}
+.pa-section .pa-dialog[data-compact-height=true] .pa-modal-chat .pa-form{padding:.2rem .45rem}

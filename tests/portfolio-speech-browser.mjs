@@ -27,11 +27,12 @@ export async function speechBrowser(page,base,{paused=false}={}){
   const geometry=async panel=>{
     let g
     for(let attempt=0;attempt<15;attempt++){
+    await panel.locator('.pa-inputrow input').scrollIntoViewIfNeeded()
     g=await panel.evaluate(el=>{
       const rect=el.getBoundingClientRect(),input=el.querySelector('.pa-inputrow input').getBoundingClientRect()
       const strip=el.querySelector('.pa-fact-strip'),composer=el.querySelector('.pa-form'),log=el.querySelector('.pa-log')
       const row=el.querySelector('.pa-inputrow').getBoundingClientRect(),scene=el.querySelector('.pa-character-scene').getBoundingClientRect(),wall=el.querySelector('.pa-brick-extension').getBoundingClientRect(),statusText=el.querySelector('.pa-perch-hint > span:first-of-type')?.getBoundingClientRect(),dots=el.querySelector('.pa-companion-activity')?.getBoundingClientRect()
-      return {width:document.documentElement.scrollWidth<=innerWidth+1,composer:input.bottom<=rect.bottom+1&&input.bottom<=innerHeight+1&&composer.getBoundingClientRect().bottom<=rect.bottom+1,readable:strip.querySelector('.pa-fact-text').scrollWidth<=strip.querySelector('.pa-fact-text').clientWidth+1,log:Math.round(log.getBoundingClientRect().height),perch:Math.abs((row.top-scene.top)/scene.height-.655)<=.035&&(row.left-scene.left-scene.width*.814)>=7&&(row.left-scene.left-scene.width*.814)<=10.5&&!el.querySelector('.pa-perch-ledge')&&Math.abs(wall.top-input.top)<=1.5&&Math.abs(wall.bottom-input.bottom)<=1.5&&(input.left-wall.right)>=7&&(input.left-wall.right)<=10.5&&(!dots||!statusText||dots.left>=statusText.right),deltas:{coping:(row.top-scene.top)/scene.height-.655,joint:scene.left+scene.width*.814-row.left,wallTop:wall.top-input.top,wallBottom:wall.bottom-input.bottom,wallRight:wall.right-input.left,dotGap:dots&&statusText?dots.left-statusText.right:null}}
+      return {width:document.documentElement.scrollWidth<=innerWidth+1,composer:input.bottom<=rect.bottom+1&&input.bottom<=innerHeight+1&&composer.getBoundingClientRect().bottom<=rect.bottom+1,readable:!strip.getClientRects().length||strip.querySelector('.pa-fact-text').scrollWidth<=strip.querySelector('.pa-fact-text').clientWidth+1,log:Math.round(log.getBoundingClientRect().height),perch:Math.abs((row.top-scene.top)/scene.height-.655)<=.035&&(row.left-scene.left-scene.width*.814)>=7&&(row.left-scene.left-scene.width*.814)<=10.5&&!el.querySelector('.pa-perch-ledge')&&Math.abs(wall.top-input.top)<=1.5&&Math.abs(wall.bottom-input.bottom)<=1.5&&(input.left-wall.right)>=7&&(input.left-wall.right)<=10.5&&(!dots||!statusText||dots.left>=statusText.right),deltas:{coping:(row.top-scene.top)/scene.height-.655,joint:scene.left+scene.width*.814-row.left,wallTop:wall.top-input.top,wallBottom:wall.bottom-input.bottom,wallRight:wall.right-input.left,dotGap:dots&&statusText?dots.left-statusText.right:null}}
     })
     if(g.width&&g.composer&&g.readable&&g.log>=40&&g.perch)return g
     await page.waitForTimeout(40)
@@ -44,6 +45,7 @@ export async function speechBrowser(page,base,{paused=false}={}){
   await page.waitForFunction(()=>Array.from(document.querySelectorAll('#pa-inline-workspace-chat-panel .pa-character img')).filter(i=>i.naturalWidth===512&&i.naturalHeight===512).length===6)
   await geometry(inline)
   assert.equal(await inline.locator('.pa-explorer button').count(),8)
+  if(!await inline.locator('.pa-chat-tools').evaluate(el=>el.open))await inline.locator('.pa-chat-tools summary').click()
   await inline.getByRole('button',{name:'Explore Cooking'}).click()
   assert.equal(await i.inputValue(),'Does Abhinay enjoy cooking?')
   assert.equal(await inline.locator('.pa-user').count(),initial,'Explorer must never submit')

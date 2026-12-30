@@ -218,3 +218,5 @@ html[data-theme="light"] .nav .command-palette-trigger:hover{background:#dcece6;
   .nav .recruiter-toggle{padding:6px;font-size:10px}
   .nav .theme-toggle,.nav .nav-toggle,.nav .command-palette-trigger{min-width:32px;width:32px;min-height:35px}
 }
+
+.recruiter-credentials{display:grid;gap:9px}.recruiter-credentials li{break-inside:avoid}.recruiter-credentials strong{display:block;line-height:1.4}.recruiter-issuer{display:block;color:var(--theme-muted);font-size:.82em;font-weight:600;margin-top:2px}.recruiter-credentials .recruiter-link{display:inline-block;margin-top:2px}

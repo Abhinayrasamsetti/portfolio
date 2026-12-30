@@ -109,7 +109,7 @@ const CASES = [
       'Design REST integrations and OAuth 2.0-secured custom APIs.',
       'Assess platform impact, validate functional behavior and support ongoing operations.',
     ],
-    anchor: '#experience',
+    anchor: '#career',
   },
   {
     id: 'infra',
@@ -131,7 +131,7 @@ const CASES = [
       'Automate repeatable health-check, access and deployment workflows.',
       'Create SOPs and runbooks to improve consistent handovers.',
     ],
-    anchor: '#experience',
+    anchor: '#career',
   },
 ]
 

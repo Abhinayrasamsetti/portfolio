@@ -1,3 +1,4 @@
+import {CERTS} from './Certifications.jsx'
 import {ARCHITECTURE_PRODUCT_NAME} from '../../gemini-proxy/architecture-project.mjs'
 const resumePath=import.meta.env.VITE_PORTFOLIO_RESUME_URL
 // This opt-in file is for a deliberately configured private preview or an explicitly approved public release.
@@ -15,7 +16,7 @@ const impacts=[
   ['900+','Internal ServiceNow users supported']
 ]
 const roles=[
-  ['Feb 2025 – Present','Software Engineer 1 · Implementation Architect','LTIMindtree, Hyderabad','Architecture and delivery for Agentic AIOps engagements; customer discovery, scoped integrations, orchestration, knowledge retrieval, validation and handover.'],
+  ['Feb 2025 – Present','Implementation Architect','LTIMindtree, Hyderabad','Architecture and delivery for Agentic AIOps engagements; customer discovery, scoped integrations, orchestration, knowledge retrieval, validation and handover.'],
   ['Jan 2025 – Present','ServiceNow Administrator (parallel role)','LTIMindtree, Hyderabad','ITSM/ITOM enhancements, ACLs, Business Rules, Flow Designer, OAuth 2.0 custom APIs, MID Server and support.'],
   ['Jan 2024 – Feb 2025','Automation Infrastructure Engineer','LTIMindtree, Hyderabad','Hybrid Nutanix infrastructure, operating systems, monitoring, patching, security and automation across 950+ servers; PowerShell, Ansible and Selenium.'],
   ['Sep 2023 – Dec 2023','Associate Software Engineer','LTIMindtree, Hyderabad','Infrastructure foundations and a high-availability/disaster recovery design project.']
@@ -46,7 +47,7 @@ export default function Recruiter({onReturn}) {
             <h2>Core capabilities</h2>
             <ul><li>Solution architecture and implementation</li><li>AIOps and multi-agent workflows</li><li>REST APIs, MCP and OAuth</li><li>Kubernetes, Docker, Terraform</li><li>PowerShell, Python, Ansible</li><li>ServiceNow ITSM / ITOM</li><li>Hybrid cloud infrastructure</li></ul>
             <h2>Credentials</h2>
-            <ul><li>Google Cloud Associate Cloud Engineer</li><li>ITOPS Automation Engineer</li><li>Certified Cloud – IT Infrastructure &amp; Cybersecurity Services Professional</li><li>Generative AI Certification</li><li>Claude 101 Completion</li></ul>
+            <ul className="recruiter-credentials">{CERTS.map(c=><li key={c.title}><strong>{c.title}</strong><span className="recruiter-issuer">Issued by {c.org}</span>{c.verificationUrl&&<a className="recruiter-link" href={c.verificationUrl} target="_blank" rel="noreferrer">Verify credential →</a>}</li>)}</ul>
             <h2>Education</h2>
             <p><strong>MCA · Cybersecurity</strong><br/>Manipal University Jaipur · Online · Pursuing, 2025–2027</p>
             <p><strong>B.Sc. Computer Science</strong><br/>Adikavi Nannaya University, Kakinada · 2020–2023</p>
