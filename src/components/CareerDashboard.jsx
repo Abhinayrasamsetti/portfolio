@@ -9,13 +9,26 @@ const roles = [
     description: 'Lead customer-facing AIOps implementation architecture, from discovery and solution design through integration, validation, deployment coordination, and support handover.',
     capabilities: ['Agentic AIOps workflows', 'MCP and REST integration design', 'OpenSearch-backed RAG', 'CMDB correlation', 'Human-approved automation'],
     responsibilities: [
-      'Translate customer business goals and operational challenges into requirements, architecture options, integration patterns, workflows and implementation plans. Assess monitoring, ITSM, ticket and alert data, knowledge repositories, automation capabilities and current operational processes.',
-      'Design customer-specific modular microservices solutions on IRUN and BlueVerse Tech, and configure components, integrations and workflows. Build supporting scripts where needed.',
-      'Define REST API and MCP Server data exchange and update flows across monitoring, ITSM, knowledge and automation systems. Define multi-agent responsibilities, orchestrated sequences and context exchange.',
-      'Design OpenSearch-backed RAG with ServiceNow Knowledge, Confluence and SharePoint; use CMDB topology to correlate parent and dependent alerts.',
-      'Shape unified alert and incident views, ticket summarization, assignment-group and assignee recommendations, knowledge-assisted diagnosis and guided resolution.',
-      'Design human-in-the-loop Ansible AWX integrations with approval before production actions. Present architectures to customer review boards, security teams and technical stakeholders, refining decisions after feedback.',
-      'Coordinate customer, platform, engineering and delivery teams through functional validation, deployment, enablement and support handover.',
+      { heading: 'Discovery, architecture & delivery', items: [
+        'Lead customer-facing technical delivery across 5+ enterprise engagements, translating business goals and operational challenges into requirements, architecture options, integration patterns, workflows and actionable implementation plans.',
+        'Conduct discovery and current-state assessments with customer stakeholders, reviewing monitoring and ITSM landscapes, ticket and alert data, processes, existing integrations, knowledge repositories and automation capabilities to identify pain points and improvement opportunities.',
+        'Design customer-specific solutions on IRUN and BlueVerse Tech AIOps platforms, mapping requirements to configurable components using modular, microservices-based and plug-and-play architecture patterns.',
+        'Drive platform configuration, integration setup, workflow definition, functional validation, deployment coordination, customer enablement and support handover. Design supporting scripts and automation approaches for customer operational use cases.',
+      ] },
+      { heading: 'Integration, agentic AI & operational intelligence', items: [
+        'Define enterprise connectivity through the platform MCP integration layer, using REST APIs and MCP Servers to connect monitoring, ITSM, knowledge and automation systems; design appropriate data exchange and update flows for customer use cases.',
+        'Design multi-agent operational workflows coordinated by a central orchestrator, defining agent responsibilities, operational sequences, context exchange, integration requirements and expected outcomes.',
+        'Design OpenSearch-backed RAG integrations with ServiceNow Knowledge, Confluence and SharePoint to enrich incident context, diagnosis and resolution guidance.',
+        'Design CMDB topology-informed alert correlation to relate parent and dependent infrastructure alerts, reduce fragmented views and support a consolidated operational picture for service teams.',
+        'Translate operational requirements into use cases for unified alert and incident visibility, ticket summarization, assignment-group and assignee recommendations, knowledge-assisted diagnosis and guided resolution.',
+        'Design human-in-the-loop automation patterns integrating customer platforms such as Ansible AWX, with approval gates before production execution or changes rather than unattended production action.',
+      ] },
+      { heading: 'Technical governance, stakeholder alignment & outcomes', items: [
+        'Present architectures and implementation approaches to customer architecture and security review boards and technical stakeholders; address design questions, incorporate feedback and refine integration and workflow decisions.',
+        'Coordinate customer teams and internal platform, engineering and delivery stakeholders to resolve implementation dependencies, align responsibilities and prepare operational teams for handover.',
+        'Support adoption of AI-assisted operational workflows, contributing to reported reductions of 60%+ in manual engineering effort through operational intelligence and workflow automation.',
+        'Received multiple Spotlight Awards and customer appreciations for technical ownership, implementation quality and delivery.',
+      ] },
     ],
     metrics: [
       { value: '5+', label: 'Enterprise engagements', detail: 'Technical delivery across customer-facing engagements.' },
@@ -28,9 +41,16 @@ const roles = [
     description: 'Administer and enhance an internal ServiceNow instance, balancing operational support, stakeholder requirements, secure integrations, workflows, and platform configuration.',
     capabilities: ['ITSM and ITOM', 'Service Catalog and Flow Designer', 'Business Rules and ACLs', 'OAuth 2.0 REST APIs', 'MID Server'],
     responsibilities: [
-      'Configure and maintain Business Rules, Client Scripts, ACLs, Flow Designer workflows and Service Catalog components across ITSM and ITOM.',
-      'Design REST Message integrations, develop OAuth 2.0-secured custom REST APIs and install/configure MID Server infrastructure for secure connectivity.',
-      'Clarify stakeholder requirements, assess platform impact, implement and validate enhancements, and support service operations.',
+      { heading: 'Platform administration & enhancements', items: [
+        'Administer and enhance an internal ServiceNow instance supporting 900+ active users, balancing platform configuration, requirements delivery, integration work and operational support.',
+        'Independently scope and deliver approximately 20–30 requirements per month across ITSM, ITOM, Service Catalog, workflows, integrations and platform enhancements.',
+        'Configure and maintain Business Rules, Client Scripts, Access Control Lists (ACLs), Flow Designer workflows, Service Catalog components and platform configurations supporting business and operational processes.',
+      ] },
+      { heading: 'Secure integration & stakeholder delivery', items: [
+        'Design REST Message integrations and develop OAuth 2.0-secured custom REST APIs for communication between ServiceNow and connected applications.',
+        'Install and configure MID Server infrastructure to support secure connectivity between the ServiceNow instance and internal or external systems.',
+        'Work with stakeholders to clarify requirements, assess platform impact, implement enhancements, validate behavior and support ongoing service operations.',
+      ] },
     ],
     metrics: [
       { value: '900+', label: 'Active users', detail: 'Internal ServiceNow instance supported.' },
@@ -43,12 +63,25 @@ const roles = [
     description: 'Supported hybrid enterprise infrastructure and progressed from L1 operations to L2/L3 responsibilities, covering investigation, service restoration, security, patching and operational automation.',
     capabilities: ['Nutanix and OpenStack', 'Windows Server and Linux', 'PowerShell, Ansible and Selenium', 'Patch management', 'Backup and compliance'],
     responsibilities: [
-      'Investigate complex infrastructure issues, coordinate escalations and specialist teams, and restore services across Windows, Linux and customized operating systems.',
-      'Execute Windows patching with Microsoft SCCM and Linux patching with BigFix; support planned maintenance, stability and compliance.',
-      'Coordinate Qualys vulnerability remediation and perform Windows/Linux OS hardening, security-baseline implementation and configuration remediation.',
-      'Manage documented incident, service request and change workflows; work across monitoring, backup and recovery, networking, Active Directory, Azure, AKS and Docker.',
-      'Identify repeatable operations and build PowerShell, Ansible and Selenium automation; prepare SOPs, runbooks and troubleshooting procedures for patching, remediation and handover.',
-      'Collaborate with product engineering as a beta/product tester, validating developing enterprise solutions and supplying technical feedback.',
+      { heading: 'Enterprise infrastructure & service operations', items: [
+        'Support and manage hybrid enterprise infrastructure comprising 20 Nutanix hosts and 950+ Windows, Linux and customized OS servers, contributing to a 99.9% infrastructure SLA for approximately 2,000 users.',
+        'Progress from L1 operational support to L2/L3 technical responsibilities, handling troubleshooting, complex investigations, escalation management, service restoration and coordination with specialized engineering teams.',
+        'Manage incident, service request and change-management processes, ensuring work is documented, prioritized, tracked, investigated and resolved according to user requirements and operational procedures.',
+        'Work across monitoring, backup and recovery, networking, compliance, Active Directory, Azure services, AKS, Docker and enterprise infrastructure platforms.',
+      ] },
+      { heading: 'Security, patching & compliance', items: [
+        'Execute Windows and Linux patch management using Microsoft SCCM for Windows and BigFix for Linux, supporting patch compliance, system stability and planned infrastructure maintenance.',
+        'Perform vulnerability assessment and remediation using Qualys for Windows vulnerability identification, coordinating corrective actions to strengthen infrastructure security.',
+        'Implement Windows and Linux OS hardening, security baselines and configuration remediation to address security gaps and support compliance requirements.',
+      ] },
+      { heading: 'Automation, operational efficiency & engineering quality', items: [
+        'Identify repetitive operational activities and build supporting scripts and workflows using PowerShell, Ansible and Selenium to reduce manual intervention and improve execution consistency.',
+        'Automate daily infrastructure health checks using Selenium, saving approximately one hour of manual effort per day.',
+        'Develop PowerShell scripts for bulk Active Directory onboarding, reducing approximately 1–2 hours of manual effort per execution cycle.',
+        'Implement Ansible automation for software deployment and service restarts across 200–300 Linux servers through a single execution.',
+        'Prepare and maintain technical documentation, SOPs, operational runbooks and troubleshooting procedures for infrastructure processes, patching, remediation, automation and handover.',
+        'Collaborate with product engineering teams as a beta/product tester, validating developing enterprise solutions, identifying functional issues and providing technical feedback.',
+      ] },
     ],
     metrics: [
       { value: '950+', label: 'Servers supported', detail: 'Across 20 Nutanix hosts and multiple operating systems.' },
@@ -63,6 +96,12 @@ const roles = [
     period: 'Sep 27, 2023 – Dec 2023', status: 'Completed role', theme: 'Engineering foundation',
     description: 'Completed structured enterprise infrastructure training and designed a High Availability / Disaster Recovery architecture project applying foundational infrastructure design concepts.',
     capabilities: ['Networking', 'Virtualization', 'Operating systems', 'Databases and cloud', 'High availability and disaster recovery'],
+    responsibilities: [
+      { heading: 'Technical foundation & architecture', items: [
+        'Complete structured enterprise infrastructure training covering networking, virtualization, operating systems, databases and cloud platforms.',
+        'Design and build an enterprise High Availability / Disaster Recovery infrastructure architecture project, applying foundational infrastructure design concepts.',
+      ] },
+    ],
     metrics: [],
   },
 ]
@@ -126,7 +165,15 @@ export default function CareerDashboard() {
                     <p className="career-period">{role.period} · {role.status}</p>
                     <p className="career-description">{role.description}</p>
                     <div className="career-tags">{role.capabilities.map(item => <span key={item}>{item}</span>)}</div>
-                    {role.responsibilities?.length>0&&<details className="career-responsibilities"><summary>Detailed delivery responsibilities</summary><ul>{role.responsibilities.map(item=><li key={item}>{item}</li>)}</ul></details>}
+                    {role.responsibilities?.length>0&&<details className="career-responsibilities">
+                      <summary><span>Detailed delivery responsibilities</span><span className="career-responsibility-count">{role.responsibilities.reduce((total,group)=>total+group.items.length,0)} points</span></summary>
+                      <div className="career-responsibility-groups">
+                        {role.responsibilities.map(group=><div className="career-responsibility-group" key={group.heading}>
+                          <h4>{group.heading}</h4>
+                          <ul>{group.items.map(item=><li key={item}>{item}</li>)}</ul>
+                        </div>)}
+                      </div>
+                    </details>}
                     <h4>Documented impact</h4>
                     {role.metrics.length ? (
                       <div className="career-metrics">
