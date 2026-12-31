@@ -19,7 +19,7 @@ def ck(v,desc):
  count+=1
  print('PASS',desc,flush=True)
 roles=[
- ('Implementation Architect',14,3,['5+ enterprise engagements','IRUN and BlueVerse Tech','MCP Servers','OpenSearch-backed RAG','CMDB topology','assignment-group and assignee','Ansible AWX','review boards','60%+','Spotlight Awards']),
+ ('Implementation Architect',14,3,['5+ enterprise engagements','IRUN and BlueVerse Tech','MCP Servers','OpenSearch-backed RAG','CMDB topology','assignment-group and assignee','Ansible AWX','review boards','30%','Spotlight Awards']),
  ('ServiceNow Administrator',6,2,['900+ active users','20–30 requirements','Client Scripts','OAuth 2.0','MID Server','validate behavior']),
  ('Infrastructure Engineer',13,3,['950+','99.9%','2,000 users','L2/L3','SCCM','BigFix','Qualys','OS hardening','Selenium','one hour','1–2 hours','200–300 Linux servers','beta/product tester']),
  ('Associate Software Engineer',2,1,['structured enterprise infrastructure training','High Availability / Disaster Recovery'])

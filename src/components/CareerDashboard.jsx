@@ -26,13 +26,13 @@ const roles = [
       { heading: 'Technical governance, stakeholder alignment & outcomes', items: [
         'Present architectures and implementation approaches to customer architecture and security review boards and technical stakeholders; address design questions, incorporate feedback and refine integration and workflow decisions.',
         'Coordinate customer teams and internal platform, engineering and delivery stakeholders to resolve implementation dependencies, align responsibilities and prepare operational teams for handover.',
-        'Support adoption of AI-assisted operational workflows, contributing to reported reductions of 60%+ in manual engineering effort through operational intelligence and workflow automation.',
+        'Support adoption of AI-assisted operational workflows, contributing to reported reductions of 30% in manual engineering effort through operational intelligence and workflow automation.',
         'Received multiple Spotlight Awards and customer appreciations for technical ownership, implementation quality and delivery.',
       ] },
     ],
     metrics: [
       { value: '5+', label: 'Enterprise engagements', detail: 'Technical delivery across customer-facing engagements.' },
-      { value: '60%+', label: 'Reported manual effort reduction', detail: 'Contributed to AI-assisted workflow adoption; not an individually attributed result.' },
+      { value: '30%', label: 'Reported manual effort reduction', detail: 'Contributed to AI-assisted workflow adoption; not an individually attributed result.' },
     ],
   },
   {

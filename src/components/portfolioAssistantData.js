@@ -107,7 +107,7 @@ const T = {
   aiops: {
     title: 'Agentic AI and AIOps',
     text: "I design multi-agent workflows, OpenSearch-backed RAG, CMDB-informed alert correlation, incident summaries, assignment recommendations, knowledge-assisted diagnosis and controlled automation. I connect monitoring, ITSM, knowledge and automation systems through REST APIs and MCP.",
-    details: "I contributed to AI-assisted workflows with a reported 60%+ reduction in manual engineering effort at LTIMindtree. That is professional workflow impact, not an Atlas benchmark.",
+    details: "I contributed to AI-assisted workflows with a reported 30% reduction in manual engineering effort at LTIMindtree. That is professional workflow impact, not an Atlas benchmark.",
     links: [source.experience, source.projects, source.skills],
   },
   service: {
@@ -149,12 +149,12 @@ const T = {
   awards: {
     title: 'Recognition and contribution',
     text: "I’ve received multiple Spotlight Awards and customer appreciations for ownership, architecture quality and successful delivery. I also published a 100-day LinkedIn networking series.",
-    details: "My documented impact includes 99.9% infrastructure SLA across 950+ servers, 900+ ServiceNow users and contributions to workflows with 60%+ reported manual effort reduction.",
+    details: "My documented impact includes 99.9% infrastructure SLA across 950+ servers, 900+ ServiceNow users and contributions to workflows with 30% reported manual effort reduction.",
     links: [source.credentials, source.experience, source.linkedin],
   },
   impact: {
     title: 'Selected delivery outcomes',
-    text: "My work spans 5+ enterprise engagements, support for 950+ servers and approximately 2,000 users at 99.9% SLA, ServiceNow administration for 900+ users, and AI-assisted workflow contributions with reported 60%+ manual effort reduction.",
+    text: "My work spans 5+ enterprise engagements, support for 950+ servers and approximately 2,000 users at 99.9% SLA, ServiceNow administration for 900+ users, and AI-assisted workflow contributions with reported 30% manual effort reduction.",
     details: "I automated daily Selenium health checks to save about one hour per day, PowerShell onboarding about one to two hours per execution, and Ansible deployments or restarts for 200-300 Linux servers per run. These are professional outcomes, not Atlas performance claims.",
     links: [source.experience, source.credentials],
   },
@@ -233,6 +233,7 @@ function routeSingle(raw, lastTopic = '') {
   if (/^(more|tell me more|more details|go on|details|elaborate|can you elaborate|what else|and more)[!?.\s]*$/.test(q) && T[lastTopic]) {
     return {topic: lastTopic, title: T[lastTopic].title, text: T[lastTopic].details || T[lastTopic].text, details: '', links: T[lastTopic].links}
   }
+  if (/\bmanual(?: engineering)? effort\b|\beffort reduction\b/.test(q) && !/\b(?:agent[ -]?hiveq|model[ -]?fluxq|diagrammint)\b/.test(q)) return {topic:'impact',...T.impact}
   const hive=/\bagent[ -]?hiveq\b/.test(q),flux=/\bmodel[ -]?fluxq\b/.test(q)
   if(hive&&flux)return {topic:'projects',...T.projects,text:'AgentHiveQ is my local-first governed workflow and skills studio; ModelFluxQ is my local-first model policy, quota and evaluation control plane. Both public demos simulate their workflows. Live cross-platform execution and external provider dispatch are not claimed.',details:'',links:[...T.agenthiveq.links,...T.modelfluxq.links]}
   if(hive||flux)return {topic:hive?'agenthiveq':'modelfluxq',...T[hive?'agenthiveq':'modelfluxq']}
@@ -290,7 +291,7 @@ function routeSingle(raw, lastTopic = '') {
   else if (/\b(award\w*|recognition|accomplishment\w*|appreciation\w*|spotlight)\b/.test(q)) key = 'awards'
   else if (/\b(contact|reach|email|e-mail|phone|linkedin|github|resume|cv|hire|recruiter|connect|interview)\b/.test(q) && !/\b(projects?|skills?|technology|technologies)\b/.test(q)) key = 'contact'
   else if (/\b(servicenow|service now|itsm|itom|mid server|flow designer|service catalog|acl|oauth)\b/.test(q)) key = 'service'
-  else if (/\b(impact|metrics|metric|numbers|sla|outcomes?|achievement\w*|manual effort|efficien\w*|950|900|60%|99\.9%)\b/.test(q)) key = 'impact'
+  else if (/\b(impact|metrics|metric|numbers|sla|outcomes?|achievement\w*|manual effort|efficien\w*|950|900|30%|99\.9%)\b/.test(q)) key = 'impact'
   else if (/\b(knowledge sharing|knowledge hub|engineering journal|networking series|blog|articles?|tutorials?|100.day|technical posts|videos?)\b/.test(q)) key = 'knowledge'
   else if (/\b(projects?|portfolio project|case stud\w*|products?|personal work|side project)\b/.test(q)) key = 'projects'
   else if (/\b(architectur(?:e|es|al)|system design|solution design|technical design|diagram\w*|hld|lld|visio|draw\.io|lucidchart|design reviews?|review boards?)\b/.test(q)) key = 'architecture'

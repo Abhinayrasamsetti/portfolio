@@ -48,3 +48,22 @@ test('Atlas 4.1 agent and model gateway facts are grounded',()=>{
  assert.match(answerPortfolio('What is Atlas?').text,/18 curated agent skill contracts/);
  assert.match(answerPortfolio('What is DiagramMint?').details,/v4.6.2/);
 })
+
+test('corrected professional manual effort reduction is 30 percent only',()=>{
+ for (const q of ['What is manual effort reduction?','How much did AI-assisted automation reduce manual engineering effort?', 'Was it 60% manual effort reduction?']){
+  const r=answerPortfolio(q);assert.equal(r.topic,'impact');assert.match(r.text,/30%/);assert.doesNotMatch(r.text,/60%|30%\+/);assert.match(r.text,/99\.9%/)
+ }
+})
+
+test('optional Worker stale manual effort claim corrected narrowly, without network',async()=>{
+  const samples=[
+    ['Reported 60%+ manual effort reduction. Other workflow adoption was 60%.','Reported 30% manual effort reduction. Other workflow adoption was 60%.'],
+    ['They reported a 60 percent reduction in manual engineering effort.','They reported a 30% reduction in manual engineering effort.'],
+    ['Manual effort reduction was 60%+ in the professional workflow.','Manual effort reduction was 30% in the professional workflow.'],
+    ['We reduced manual engineering effort by 60% in this example.','We reduced manual engineering effort by 30% in this example.'],
+  ]
+  for(const [old,expected] of samples){
+    const actual=await askGemini('https://example.test/ask','What is his career impact?','impact',undefined,async()=>Response.json({mode:'gemini',answer:old}))
+    assert.equal(actual,expected)
+  }
+})

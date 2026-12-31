@@ -90,7 +90,7 @@ export const TECH_VOICE=Object.freeze({
     "limit": "Atlas is a local lab, not a production correlation deployment."
   },
   "tech_aiops": {
-    "evidence": "I design multi-agent orchestration, context exchange, ticket summaries, assignment recommendations, knowledge-assisted diagnosis and approval-gated automation. My professional contributions reported 60%+ manual effort reduction.",
+    "evidence": "I design multi-agent orchestration, context exchange, ticket summaries, assignment recommendations, knowledge-assisted diagnosis and approval-gated automation. My professional contributions reported 30% manual effort reduction.",
     "limit": "That’s professional experience, not an Atlas benchmark or a claim of unattended execution."
   },
   "tech_database": {

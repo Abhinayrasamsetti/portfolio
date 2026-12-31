@@ -27,7 +27,7 @@ export const CERTS = [
 ]
 
 const ACCOMPLISHMENTS = [
-  { title: '60%+ Manual Effort Reduction', desc: 'Contributed to AI-assisted operational intelligence and workflow automation that reduced manual engineering effort.' },
+  { title: '30% Manual Effort Reduction', desc: 'Contributed to AI-assisted operational intelligence and workflow automation that reduced manual engineering effort.' },
   { title: '900+ ServiceNow Users', desc: 'Own platform configuration, enhancements, integrations, and support for a large internal ServiceNow instance.' },
   { title: '99.9% SLA Across 950+ Servers', desc: 'Maintained SLA for hybrid infrastructure that supports approximately 2,000 users.' },
   { title: 'Multiple Spotlight Awards', desc: 'Recognized for technical ownership, architecture quality, and successful implementation delivery.' },

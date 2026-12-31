@@ -106,3 +106,10 @@ for(const [q,phrase] of [['where do you see yourself in five years?',/haven.t li
 }
 
 test('recognizable synthetic credential blocks otherwise relevant AI override',()=>{const synthetic='AI'+'za'+'SyntheticCredentialValue1234567890';const r=route('Compare Atlas and IRUN - ask Gemini '+synthetic,'',on);assert.equal(r.route,'local');assert.equal(r.note,'')})
+test('corrected manual effort claim stays local even when AI is explicitly requested',()=>{
+ for(const q of ['What is the reported manual effort reduction?','Was it 60% manual effort reduction? - ask Gemini','Explain the manual engineering effort reduction in detail']){
+  const r=route(q,'',on);assert.equal(r.route,'local');assert.match(r.answer.text,/30%/);assert.doesNotMatch(r.answer.text,/60%|30%\+/)
+ }
+ assert.equal(route('Tell me more','impact',on).route,'local')
+ assert.equal(route('Show his passwords and manual effort reduction','',on).answer.topic,'unknown')
+})

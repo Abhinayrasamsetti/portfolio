@@ -56,5 +56,10 @@ export async function askGemini(url, question, contextTopic, signal, fetchImplem
   let data
   try { data=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes)) } catch { throw new Error('invalid-response') }
   if (!data || data.mode !== 'gemini' || typeof data.answer !== 'string' || !data.answer.trim() || data.answer.trim().length > MAX_ANSWER) throw new Error('invalid-response')
+  // The deployed optional Worker may lag the published public facts. Correct
+  // only the superseded professional manual-effort reduction claim, not other
+  // percentages or any provider behavior.
   return data.answer.trim()
+    .replace(/\b60\s*(?:%|percent|per\s+cent)(?:\s*\+)?(?=\s+(?:(?:reported\s+)?manual(?:\s+engineering)?\s+effort\s+reduction|reduction\s+in\s+manual(?:\s+engineering)?\s+effort))/gi,'30%')
+    .replace(/(\b(?:manual(?:\s+engineering)?\s+effort\s+reduction\s*(?:of|by|was|is|:)?\s*|reduc(?:ed|ing|tion\s+in)\s+manual(?:\s+engineering)?\s+effort\s+(?:by|of)\s+))60\s*(?:%|percent|per\s+cent)(?:\s*\+)?/gi,(_match,prefix)=>prefix+'30%')
 }

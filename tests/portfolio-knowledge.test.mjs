@@ -48,7 +48,7 @@ const examples=[
  ['OpenSearch and vector stores?','tech_rag',/vector-store RAG/],
  ['what is cmdb alert correlation','tech_correlation',/topology-informed.*CI, KPI/],
  ['what can his AI agents do?','aiops|tech_aiops|intro',/agent/i],
- ['does he know AIOps?','tech_aiops',/60%\+/],
+ ['does he know AIOps?','tech_aiops',/30%/],
  ['Postgres?','tech_database',/SQLite state to PostgreSQL.*TLS/],
  ['Ollama?','tech_atlasModels',/Qwen2\.5 1\.5B/],
  ['how do Prometheus and Grafana work','tech_prometheus',/time-series metrics/],
@@ -61,7 +61,7 @@ const examples=[
  ['his educational background','education',/Manipal University Jaipur.*Kakinada/s],
  ['What awards has he received?','awards',/Spotlight/],
  ['what certifications does he hold','certifications',/Claude 101/],
- ['What did he do with AIOps and ServiceNow?','service|tech_aiops',/900\+.*60%\+|60%\+.*900\+/s],
+ ['What did he do with AIOps and ServiceNow?','service|tech_aiops',/900\+.*30%|30%.*900\+/s],
  ['Can he use Nutanix and Azure?','tech_nutanix',/20 Nutanix hosts.*Azure services and AKS/s],
  ['What is the difference between Atlas and IRUN?','projects',/independent.*professional/s],
 ]

@@ -6,7 +6,7 @@ import {navigatePortfolio} from './portfolioNavigation.js'
 const facts=[
   {value:'99.9%',title:'Infrastructure SLA',detail:'950+ enterprise servers',link:'#career'},
   {value:'5+',title:'Enterprise engagements',detail:'Customer-facing delivery',link:'#career'},
-  {value:'60%+',title:'Manual effort reduction',detail:'Contributed to AI-assisted workflows',link:'#career'},
+  {value:'30%',title:'Manual effort reduction',detail:'Contributed to AI-assisted workflows',link:'#career'},
   {value:'900+',title:'ServiceNow users',detail:'Platform administration',link:'#career'}
 ]
 const destinations=[

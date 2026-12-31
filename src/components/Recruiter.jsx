@@ -13,7 +13,7 @@ export function ResumeAction({className='btn btn-primary'}) {
 const impacts=[
   ['99.9%','Infrastructure SLA across 950+ servers'],
   ['5+','Customer-facing enterprise engagements'],
-  ['60%+','Reported reduction in manual engineering effort'],
+  ['30%','Reported reduction in manual engineering effort'],
   ['900+','Internal ServiceNow users supported']
 ]
 const roles=[
