@@ -1,6 +1,7 @@
 import {useEffect,useState,useRef} from 'react'
 import './hero-orbit.css'
 import ExperienceClock from './ExperienceClock.jsx'
+import {navigatePortfolio} from './portfolioNavigation.js'
 
 const facts=[
   {value:'99.9%',title:'Infrastructure SLA',detail:'950+ enterprise servers',link:'#career'},
@@ -9,10 +10,16 @@ const facts=[
   {value:'900+',title:'ServiceNow users',detail:'Platform administration',link:'#career'}
 ]
 const destinations=[
-  {key:'work',label:'Selected work',sub:'Atlas & DiagramMint',href:'#projects',num:'01'},
+  {key:'work',label:'Selected Work',sub:'Four product labs',href:'#projects',num:'01'},
   {key:'lab',label:'Atlas lab',sub:'Try the incident flow',href:'#atlas-lab',num:'02'},
   {key:'architecture',label:'Architecture',sub:'Explore system layers',href:'#architecture',num:'03'},
   {key:'career',label:'Career impact',sub:'View professional work',href:'#career',num:'04'}
+]
+const productNodes=[
+  {key:'atlas',label:'Atlas',sub:'Operations · AIOps',href:'#atlas',route:'atlas',num:'01',color:'#7eeac9',path:'M35 99H93L158 149',end:[158,149]},
+  {key:'diagrammint',label:'DiagramMint',sub:'Architecture · Motion',href:'#diagrammint',route:'archforge',num:'02',color:'#b9f0a7',path:'M565 99H507L442 149',end:[442,149]},
+  {key:'agenthiveq',label:'AgentHiveQ',sub:'Agents · Workflows',href:'#agenthiveq',route:'agenthiveq',num:'03',color:'#cbb7ff',path:'M35 339H93L160 289',end:[160,289]},
+  {key:'modelfluxq',label:'ModelFluxQ',sub:'Models · Evaluation',href:'#modelfluxq',route:'modelfluxq',num:'04',color:'#91d9ff',path:'M565 339H507L440 289',end:[440,289]},
 ]
 // Deterministic latitude-longitude projection, no external assets or rendering engine.
 const points=Array.from({length:460},(_,i)=>{
@@ -33,9 +40,17 @@ function ConstellationBackdrop(){
     {bgStars.map((p,i)=><circle key={i} cx={p.x} cy={p.y} r={p.r} fill="currentColor"/>)}
   </svg>
 }
-function OrbitalAtlas(){
-  return <div className="orbital-card">
-    <div className="orbital-top"><span><i/> ARCHITECTURE / CONSTELLATION</span><span>INTERACTIVE MAP</span></div>
+function OrbitalAtlas({paused}){
+  const card=useRef(null)
+  const [inView,setInView]=useState(false),[pageVisible,setPageVisible]=useState(()=>document.visibilityState==='visible'),[highlight,setHighlight]=useState(null)
+  useEffect(()=>{const update=()=>setPageVisible(document.visibilityState==='visible');document.addEventListener('visibilitychange',update);return()=>document.removeEventListener('visibilitychange',update)},[])
+  useEffect(()=>{if(!card.current)return;if(typeof IntersectionObserver==='undefined'){setInView(true);return}const observer=new IntersectionObserver(([entry])=>setInView(entry.isIntersecting&&entry.intersectionRatio>=.15),{threshold:[0,.15]});observer.observe(card.current);return()=>observer.disconnect()},[])
+  function openNode(event,route){
+    if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return
+    event.preventDefault();navigatePortfolio(route)
+  }
+  return <div className="orbital-card constellation-v2" ref={card} data-orbit-active={!paused&&inView&&pageVisible?'true':'false'} data-highlight={highlight||''}>
+    <div className="orbital-top"><span><i/> ARCHITECTURE / CONSTELLATION</span><span>4 PRODUCTS · INTERACTIVE MAP</span></div>
     <div className="orbital-stage">
       <svg className="orbital-svg" viewBox="0 0 600 438" aria-hidden="true">
         <defs>
@@ -51,11 +66,12 @@ function OrbitalAtlas(){
           <circle cx="300" cy="219" r="193" strokeDasharray="1 7"/>
           <circle cx="300" cy="219" r="167"/>
         </g>
-        <g fill="none" stroke="#345d69" strokeWidth="1.1">
-          <path d="M35 99H93L158 149"/><path d="M565 99H507L442 149"/><path d="M35 339H93L160 289"/><path d="M565 339H507L440 289"/>
-        </g>
-        <g className="orbit-telemetry" fill="none" stroke="#89fbd9" strokeWidth="1.8" strokeDasharray="5 46">
-          <path d="M35 99H93L158 149"/><path d="M565 99H507L442 149"/><path d="M35 339H93L160 289"/><path d="M565 339H507L440 289"/>
+        <g className="orbit-product-lines" fill="none">
+          {productNodes.map((p,i)=><g key={p.key} data-orbit-product={p.key} data-highlighted={highlight===p.key?'true':'false'} style={{'--orbit-node-color':p.color,'--orbit-delay':`${i*.7}s`}}>
+            <path className="orbit-product-track" d={p.path} stroke={p.color}/>
+            <path className="orbit-telemetry orbit-product-pulse" d={p.path} stroke={p.color}/>
+            <circle className="orbit-product-terminal" cx={p.end[0]} cy={p.end[1]} r="3.8" fill={p.color}/>
+          </g>)}
         </g>
         <circle cx="300" cy="219" r="146" fill="url(#orb-core-a)" stroke="#81e4d3" strokeOpacity=".55" strokeWidth="1.2"/>
         <g className="orb-point-cloud">
@@ -76,14 +92,15 @@ function OrbitalAtlas(){
         </g>
         <circle cx="300" cy="219" r="48" fill="#102e37" stroke="#9aefda" strokeOpacity=".85"/>
         <path d="M273 218l27-19 27 19-27 19zm0-14 27-19 27 19-27 19z" fill="none" stroke="#abffea" strokeWidth="1.6" filter="url(#orb-glow-a)"/>
-        <text x="300" y="252" fill="#ccefe5" textAnchor="middle" fontSize="9.5" letterSpacing="1.8">ORCHESTRATE</text>
-        <text x="300" y="418" fill="#6d9d9f" textAnchor="middle" fontSize="10" letterSpacing="2.2">SIGNALS  /  CONTEXT  /  ACTION</text>
+        <text x="300" y="252" fill="#ccefe5" textAnchor="middle" fontSize="9.5" letterSpacing="1.8">PRODUCT LAB</text>
+        <text x="300" y="418" fill="#6d9d9f" textAnchor="middle" fontSize="10" letterSpacing="2.2">DESIGN  /  ORCHESTRATE  /  OPERATE</text>
       </svg>
-      <div className="orbital-links" aria-label="Explore connected areas of the portfolio">
-        {destinations.map(d=><a key={d.key} href={d.href} className={`orbital-link orbit-${d.key}`}><span className="orbit-index"><i/>{d.num}</span><strong>{d.label}</strong><small>{d.sub}</small><span className="orbit-arrow" aria-hidden="true">→</span></a>)}
+      <div className="orbital-links constellation-product-links" aria-label="Explore independent products">
+        {productNodes.map(p=><a key={p.key} href={p.href} onClick={e=>openNode(e,p.route)} onMouseEnter={()=>setHighlight(p.key)} onMouseLeave={()=>{if(document.activeElement?.dataset.orbitProduct!==p.key)setHighlight(null)}} onFocus={()=>setHighlight(p.key)} onBlur={()=>setHighlight(null)} data-orbit-product={p.key} className={`orbital-link orbit-product orbit-product-${p.key}`} style={{'--orbit-node-color':p.color}}><span className="orbit-index"><i/>{p.num}</span><strong>{p.label}</strong><small>{p.sub}</small><span className="orbit-arrow" aria-hidden="true">→</span></a>)}
       </div>
     </div>
-    <div className="orbital-bottom"><span><i/> SYSTEM THINKING</span><span>SELECT A NODE TO EXPLORE</span></div>
+    <nav className="constellation-destinations" aria-label="Explore connected areas of the portfolio">{destinations.map(d=><a key={d.key} href={d.href} className={`constellation-destination orbit-dest-${d.key}`} onClick={e=>openNode(e,d.href.slice(1))}><strong>{d.label}</strong><small>{d.sub}</small><span aria-hidden="true">→</span></a>)}</nav>
+    <div className="orbital-bottom"><span><i/> SYSTEM THINKING</span><span>SELECT A PRODUCT OR WORKSPACE</span></div>
   </div>
 }
 function FactStrip({paused}){
@@ -124,7 +141,7 @@ export default function Hero({onRecruiter,motionPaused,motionDisabled,onMotionTo
           </div>
           <div className="hero-tags"><span>Agentic AIOps</span><span>Platform Engineering</span><span>ServiceNow</span></div>
         </div>
-        <OrbitalAtlas/>
+        <OrbitalAtlas paused={motionPaused}/>
       </div>
       <FactStrip paused={motionPaused}/>
     </div>

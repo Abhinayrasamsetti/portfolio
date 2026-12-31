@@ -135,3 +135,28 @@ html[data-motion="paused"] *,html[data-motion="paused"] *::before,html[data-moti
 @media(prefers-reduced-motion:reduce){
   .orbit-telemetry,.orb-point-cloud,.orbital-ring,.orbiting-signal,.fact-current{animation:none!important}
 }
+/* Constellation v2: four direct product links and four retained workspace destinations. */
+.constellation-v2 .orbital-top{font-size:9px;letter-spacing:.9px}
+.constellation-v2 .orbital-link{border-color:color-mix(in srgb,var(--orbit-node-color) 42%,#34515d);background:linear-gradient(145deg,#192f3a,#0c1e2b 80%);box-shadow:0 5px 18px #0004}
+.constellation-v2 .orbit-index,.constellation-v2 .orbit-arrow{color:var(--orbit-node-color)}
+.constellation-v2 .orbit-index i{background:var(--orbit-node-color);box-shadow:0 0 8px color-mix(in srgb,var(--orbit-node-color) 50%,transparent)}
+.constellation-v2 .orbital-link:hover,.constellation-v2 .orbital-link:focus-visible{border-color:var(--orbit-node-color);box-shadow:0 0 24px color-mix(in srgb,var(--orbit-node-color) 28%,transparent);outline:2px solid var(--orbit-node-color);outline-offset:2px}
+.orbit-product-atlas{left:2.2%;top:13.5%}.orbit-product-diagrammint{right:2.2%;top:13.5%}.orbit-product-agenthiveq{left:2.2%;bottom:14.2%}.orbit-product-modelfluxq{right:2.2%;bottom:14.2%}
+.orbit-product-track{opacity:.38;stroke-width:1.4;stroke-linejoin:round}
+.orbit-product-pulse{stroke-width:2.5;stroke-linecap:round;stroke-dasharray:5 16 1 28;animation:constellation-signal 2.8s linear infinite;animation-delay:var(--orbit-delay)}
+.orbit-product-terminal{opacity:.9;stroke:#162d3a;stroke-width:1.5;transform-box:fill-box;transform-origin:center;animation:constellation-terminal 2.8s ease-in-out infinite;animation-delay:var(--orbit-delay)}
+.orbit-product-lines g[data-highlighted=true] .orbit-product-track{opacity:1;stroke-width:2.4}
+.orbit-product-lines g[data-highlighted=true] .orbit-product-pulse{stroke-width:3.4}
+.orbit-product-lines g[data-highlighted=true] .orbit-product-terminal{stroke-width:0}
+@keyframes constellation-signal{to{stroke-dashoffset:-100}}
+@keyframes constellation-terminal{0%,100%{opacity:.65;transform:scale(.85)}50%{opacity:1;transform:scale(1.3)}}
+.constellation-v2[data-orbit-active=false] .orbit-product-pulse,.constellation-v2[data-orbit-active=false] .orbit-product-terminal,.constellation-v2[data-orbit-active=false] .orbital-ring,.constellation-v2[data-orbit-active=false] .orb-point-cloud,.constellation-v2[data-orbit-active=false] .orbiting-signal{animation-play-state:paused!important}
+.constellation-destinations{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:9px 12px;background:#0c2029;border-top:1px solid #2b4751}
+.constellation-destination{min-width:0;position:relative;display:grid;gap:3px;padding:9px 26px 9px 10px;border:1px solid #304b56;border-radius:7px;background:#152c37;color:#e2f4f1;text-decoration:none;line-height:1.2}
+.constellation-destination strong{font-size:11px;font-weight:650;overflow-wrap:anywhere}
+.constellation-destination small{font-size:9.5px;color:#aac7c9;overflow-wrap:anywhere}
+.constellation-destination span{position:absolute;top:10px;right:8px;color:#8be1cd;font-size:13px}
+.constellation-destination:hover,.constellation-destination:focus-visible{border-color:#7fe7cb;background:#1d3b43;outline:2px solid #92ebd3;outline-offset:1px}
+@media(max-width:760px){.constellation-v2 .orbital-svg{max-height:260px}.constellation-product-links{padding:0 10px 9px;gap:6px}.constellation-v2 .orbital-link{min-height:65px;padding:8px}.constellation-destinations{padding:8px 10px}.constellation-v2 .orbital-top{font-size:8px;letter-spacing:.5px}}
+@media(max-width:400px){.constellation-v2 .orbital-top{gap:5px;padding:11px 9px;font-size:7.5px}.constellation-v2 .orbital-bottom{font-size:7.5px;padding:10px 8px;gap:5px}.constellation-v2 .orbital-link strong{font-size:12px}.constellation-v2 .orbital-link small{font-size:9px}}
+@media(prefers-reduced-motion:reduce){.orbit-product-pulse,.orbit-product-terminal{animation:none!important}}

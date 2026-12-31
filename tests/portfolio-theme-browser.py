@@ -25,7 +25,9 @@ with TemporaryDirectory() as td:
   for w,h in [(1440,900),(390,844),(320,568)]:
    ctx=b.new_context(viewport={'width':w,'height':h},color_scheme='dark',reduced_motion='reduce');p=ctx.new_page();errors=[]
    p.on('pageerror',lambda e:errors.append(str(e)));p.route('**/*',lambda r:r.continue_() if r.request.url.startswith(url) or r.request.url.startswith(('data:','blob:')) else r.abort())
-   p.clock.install(time=__import__('datetime').datetime(2026,12,31,23,59,57))
+   year_edge=__import__('datetime').datetime(2026,12,31,23,59,57)
+   p.clock.install(time=year_edge-__import__('datetime').timedelta(minutes=1))
+   p.clock.pause_at(year_edge)
    p.goto(url);p.wait_for_function("document.documentElement.dataset.theme==='dark'")
    ck('© 2026' in p.locator('.footer-meta').inner_text(),f'{w} year at first open')
    p.clock.fast_forward(4000);expect(p.locator('.footer-meta')).to_contain_text('© 2027');ck(True,f'{w} year boundary refresh without reload')

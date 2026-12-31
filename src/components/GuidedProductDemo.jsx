@@ -1,9 +1,12 @@
 import {useEffect,useId,useRef,useState} from 'react'
 import {createPortal} from 'react-dom'
 import './guided-product-demo.css'
+import {AgentFrame,ModelFrame,agentScenes,modelScenes} from './GuidedAIFrames.jsx'
 
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v))
 const scenes={
+ agenthiveq:agentScenes,
+ modelfluxq:modelScenes,
  architecture:[
   {name:'Draw architecture',subtitle:'Drag, drop and connect',duration:15300,
    steps:[[0,'Start with a blank canvas','A flying guide cursor opens the icon library.'],[2400,'Place components','Drag a customer, gateway, API and database onto the canvas.'],[9050,'Connect the system','Use the connector tool and free-form attachment points to trace paths.'],[13600,'Architecture complete','Edit labels, arrange components or save the native board.']],
@@ -132,15 +135,16 @@ function AtlasFrame({t,scene,id}){const detect=scene===0,assist=scene===1,verify
  {(assist&&t>=12500||closed)&&<g><rect x="98" y="420" width="523" height="33" rx="8" fill="#205148" stroke="#579887"/><text x="359" y="441" fontSize="13" fontWeight="700" textAnchor="middle" fill="#aaf9dc">{closed?'✓ Incident closed · verification and audit recorded':'✓ Recovery approved · awaiting fresh health evidence'}</text></g>}
  </>
 }
-function Board({variant,index,t,scene}){const id=useId().replace(/[^a-z0-9]/gi,'');return <svg className="guide-svg" viewBox="0 0 640 470" role="img" aria-label={variant==='architecture'?'Illustrated architecture editor with animated cursor and guided design actions':'Illustrated Atlas operations dashboard with sample incidents and guided recovery'}>
+function Board({variant,index,t,scene}){const id=useId().replace(/[^a-z0-9]/gi,'');return <svg className="guide-svg" viewBox="0 0 640 470" role="img" aria-label={variant==='architecture'?'Illustrated architecture editor with animated cursor and guided design actions':variant==='atlas'?'Illustrated Atlas operations dashboard with sample incidents and guided recovery':variant==='agenthiveq'?'Illustrated AgentHiveQ workflow creation, skill review, typed route, human checkpoint and trace':'Illustrated ModelFluxQ route selection, policy review, consent and fictional usage'}>
  <defs><pattern id={id+'-grid'} width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" stroke="#d9e5f1" fill="none" strokeWidth=".7"/></pattern><marker id={id+'-arrow'} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5277a9"/></marker><filter id={id+'-cursor-shadow'} x="-80%" y="-80%" width="260%" height="260%"><feDropShadow dx="2" dy="3" stdDeviation="2.2" floodColor="#163b65" floodOpacity=".35"/></filter></defs>
- {variant==='architecture'?<ArchFrame scene={index} t={t} id={id}/>:<AtlasFrame scene={index} t={t} id={id}/>}
+ {variant==='architecture'?<ArchFrame scene={index} t={t} id={id}/>:variant==='atlas'?<AtlasFrame scene={index} t={t} id={id}/>:variant==='agenthiveq'?<AgentFrame scene={index} t={t}/>:<ModelFrame scene={index} t={t}/>}
  <Cursor scene={scene} t={t} id={id}/>
  </svg>}
 export default function GuidedProductDemo({variant='architecture',productName='DiagramMint'}) {
  const list=scenes[variant],section=useRef(null),clock=useRef({index:0,t:0})
  const [frame,setFrame]=useState({index:0,t:0}),[visible,setVisible]=useState(false),[globalPaused,setGlobalPaused]=useState(()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches||document.documentElement.dataset.motion==='paused')
- const [paused,setPaused]=useState(false),[expanded,setExpanded]=useState(false)
+ const [paused,setPaused]=useState(false),[expanded,setExpanded]=useState(false),[pageVisible,setPageVisible]=useState(()=>document.visibilityState==='visible')
+ const scenarioButtons=useRef([])
  const expandButton=useRef(null),originalHeight=useRef(0)
  useEffect(()=>{
   if(!expanded)return
@@ -159,21 +163,26 @@ export default function GuidedProductDemo({variant='architecture',productName='D
   document.addEventListener('keydown',key)
   return()=>{document.body.style.overflow=prev;document.removeEventListener('keydown',key);expandButton.current?.focus({preventScroll:true})}
  },[expanded])
- useEffect(()=>{const observer=new IntersectionObserver(entries=>setVisible(entries[0].isIntersecting),{threshold:.13});if(section.current)observer.observe(section.current);return()=>observer.disconnect()},[expanded])
+ useEffect(()=>{if(!section.current)return;if(typeof IntersectionObserver==='undefined'){setVisible(true);return}const observer=new IntersectionObserver(entries=>setVisible(entries[0].isIntersecting&&entries[0].intersectionRatio>=.13),{threshold:[0,.13]});observer.observe(section.current);return()=>observer.disconnect()},[expanded])
+ useEffect(()=>{const update=()=>setPageVisible(document.visibilityState==='visible');document.addEventListener('visibilitychange',update);return()=>document.removeEventListener('visibilitychange',update)},[])
  useEffect(()=>{const media=window.matchMedia?.('(prefers-reduced-motion: reduce)');const update=()=>setGlobalPaused(Boolean(media?.matches||document.documentElement.dataset.motion==='paused'));update();media?.addEventListener?.('change',update);const o=new MutationObserver(update);o.observe(document.documentElement,{attributes:true,attributeFilter:['data-motion']});return()=>{media?.removeEventListener?.('change',update);o.disconnect()}},[])
- const active=!paused&&!globalPaused&&visible
+ const active=!paused&&!globalPaused&&visible&&pageVisible
  useEffect(()=>{if(!active)return;let raf=0,last=null,draw=0;const tick=now=>{if(last!==null){let next={...clock.current,t:clock.current.t+Math.min(100,now-last)};if(next.t>=list[next.index].duration)next={index:(next.index+1)%list.length,t:0};clock.current=next;if(now-draw>=30){setFrame(next);draw=now}}last=now;raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick);return()=>cancelAnimationFrame(raf)},[active,list])
  const scene=list[frame.index],action=scene.steps.filter(s=>s[0]<=frame.t).at(-1)||scene.steps[0]
  function seek(index,t,pause=true){const next={index,t:clamp(t,0,list[index].duration-1)};clock.current=next;setFrame(next);setPaused(pause)}
  function step(delta){const times=scene.steps.map(s=>s[0]);const current=Math.max(0,times.findLastIndex(s=>s<=frame.t));let target=current+delta;if(target>=times.length)seek((frame.index+1)%list.length,0);else if(target<0){const prev=(frame.index-1+list.length)%list.length;seek(prev,list[prev].steps.at(-1)[0])}else seek(frame.index,times[target]+80)}
+ const scenarioKey=(event,index)=>{let next;if(event.key==='ArrowRight'||event.key==='ArrowDown')next=(index+1)%list.length;else if(event.key==='ArrowLeft'||event.key==='ArrowUp')next=(index-1+list.length)%list.length;else if(event.key==='Home')next=0;else if(event.key==='End')next=list.length-1;else return;event.preventDefault();seek(next,0,true);scenarioButtons.current[next]?.focus()}
+ const areas={atlas:'atlas / operations workspace',architecture:'diagrammint / architecture workspace',agenthiveq:'agenthiveq / workflow studio',modelfluxq:'modelfluxq / inference control plane'}
+ const notices={atlas:'Illustrated candidate workflows with synthetic sample data; try the Atlas-only interactive lab for related-alert or security evidence and independent verification.',architecture:'Illustrative design scenarios; the Gemini response is simulated. The embedded offline v4.6.2 editor is separate from the verified live v4.7.1 Master Workspace.',agenthiveq:'Illustrated workflow, reviewed skill and checkpoint scenes. No agent, code, model or remote tool is executed; sample decisions are not persisted.',modelfluxq:'Illustrated routing, policy, evaluation and usage scenes. No model, provider or dataset is executed; quota and trace figures are fictional.'}
  const content=<section ref={section} className="guided-product-demo" data-variant={variant} data-scene={frame.index} data-time={Math.round(frame.t)} data-active={active?'true':'false'} data-expanded={expanded?'true':'false'} role={expanded?'dialog':'region'} aria-modal={expanded?true:undefined} aria-label={productName+' animated product demonstration'}>
- <header className="guide-demo-header"><div><span className="guide-kicker"><i/> GUIDED PRODUCT TOUR</span><h4>{productName} in action</h4><p>Watch the guide cursor click through a realistic use case.</p></div><div className="guide-header-actions"><span className="guide-demo-badge">{variant==='atlas'?'SIMULATED LAB':'ILLUSTRATED EDITOR'}</span><button type="button" className="guide-expand" ref={expandButton} aria-expanded={expanded} onClick={()=>{if(!expanded)originalHeight.current=section.current?.getBoundingClientRect().height||0;setExpanded(e=>!e)}}>{expanded?'Close expanded tour':'⛶ Expand tour'}</button></div></header>
- <div className="guide-tabs" role="tablist" aria-label="Product scenarios">{list.map((s,i)=><button key={s.name} type="button" role="tab" aria-selected={frame.index===i} onClick={()=>seek(i,0,false)}><span className="guide-index">0{i+1}</span><span><b>{s.name}</b><small>{s.subtitle}</small></span></button>)}</div>
- <div className="guide-browser"><div className="guide-browser-top"><span><i/><i/><i/></span><span>{variant==='atlas'?'atlas / operations workspace':'diagrammint / architecture workspace'}</span><span className="guide-live">DEMO</span></div><Board variant={variant} index={frame.index} t={frame.t} scene={scene}/></div>
+ <header className="guide-demo-header"><div><span className="guide-kicker"><i/> GUIDED PRODUCT TOUR</span><h4>{productName} in action</h4><p>Follow the guide cursor through a realistic use case. Scenes play in sequence and loop the tour; pause or select an action to explore at your own pace.</p></div><div className="guide-header-actions"><span className="guide-demo-badge">ILLUSTRATED · NO EXECUTION</span><button type="button" className="guide-expand" ref={expandButton} aria-expanded={expanded} onClick={()=>{if(!expanded)originalHeight.current=section.current?.getBoundingClientRect().height||0;setExpanded(e=>!e)}}>{expanded?'Close expanded tour':'⛶ Expand tour'}</button></div></header>
+ <div className="guide-tabs" role="tablist" aria-label="Product scenarios">{list.map((s,i)=><button key={s.name} type="button" role="tab" aria-selected={frame.index===i} tabIndex={frame.index===i?0:-1} ref={el=>{scenarioButtons.current[i]=el}} onKeyDown={e=>scenarioKey(e,i)} onClick={()=>seek(i,0,false)}><span className="guide-index">0{i+1}</span><span><b>{s.name}</b><small>{s.subtitle}</small></span></button>)}</div>
+ <div className="guide-browser"><div className="guide-browser-top"><span><i/><i/><i/></span><span>{areas[variant]}</span><span className="guide-live">DEMO</span></div><Board variant={variant} index={frame.index} t={frame.t} scene={scene}/></div>
+ <div className="guide-chapters" aria-label="Actions in this scene">{scene.steps.map(([time,title],i)=><button type="button" key={title} aria-current={action===scene.steps[i]?'step':undefined} title={title} onClick={()=>seek(frame.index,time+80)}><span>{String(i+1).padStart(2,'0')}</span>{title}</button>)}</div>
  <div className="guide-narration"><div className="guide-step"><span>{String(scene.steps.indexOf(action)+1).padStart(2,'0')} / {scene.steps.length}</span><b>{action[1]}</b></div><p>{action[2]}</p></div>
  <div className="guide-progress"><input type="range" min="0" max={scene.duration-1} value={Math.round(frame.t)} aria-label="Scenario timeline" onChange={e=>seek(frame.index,Number(e.target.value))}/><small>{Math.floor(frame.t/1000)}s / {Math.ceil(scene.duration/1000)}s</small></div>
  <div className="guide-controls"><div><button type="button" onClick={()=>step(-1)} aria-label="Previous action">← Prev</button><button type="button" onClick={()=>step(1)} aria-label="Next action">Next →</button></div><div><button type="button" onClick={()=>seek(frame.index,0,globalPaused)} aria-label="Restart scenario">↺ Replay</button><button type="button" disabled={globalPaused} onClick={()=>setPaused(p=>!p)} aria-label={paused?'Play animation':'Pause animation'}>{globalPaused?'Motion reduced':paused?'Play':'Pause'}</button></div></div>
- <p className="guide-notice">{variant==='atlas'?'Illustrated candidate workflows with synthetic sample data; try the Atlas-only interactive lab for related-alert or security evidence and independent verification.':'Illustrative design scenarios; the Gemini response is simulated. The embedded offline v4.6.2 editor is separate from the verified live v4.7.1 Master Workspace.'}</p>
+ <p className="guide-notice">{notices[variant]}</p>
  </section>
  return expanded?<><div aria-hidden="true" style={{gridColumn:'1/-1',height:originalHeight.current}}/>{createPortal(content,document.body)}</>:content
 }

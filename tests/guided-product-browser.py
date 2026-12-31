@@ -8,7 +8,7 @@ with sync_playwright() as p:
  t=b.new_page(viewport={'width':1400,'height':1000},reduced_motion='no-preference')
  t.on('pageerror',lambda e:errors.append(str(e)))
  t.goto('http://127.0.0.1:5187/portfolio/')
- t.locator('#case-tab-architecture-builder').click();t.locator('.project-more-tour summary').click()
+ t.locator('#case-tab-architecture-builder').click()
  d=t.locator('.guided-product-demo');d.scroll_into_view_if_needed()
  t.wait_for_function("document.querySelector('.guided-product-demo').dataset.active==='true'")
  a=int(d.get_attribute('data-time')); t.wait_for_timeout(650); z=int(d.get_attribute('data-time'));assert z>a,(a,z)
@@ -40,7 +40,7 @@ with sync_playwright() as p:
  log('DiagramMint free-form anchor and independent arrow illustrated')
  assert t.locator('#case-panel-architecture-builder .af-preview-figure').count()==0
  # Atlas scenario
- t.locator('#case-tab-atlas').click();t.locator('.project-more-tour summary').click();d=t.locator('.guided-product-demo');d.scroll_into_view_if_needed();seek(12000)
+ t.locator('#case-tab-atlas').click();d=t.locator('.guided-product-demo');d.scroll_into_view_if_needed();seek(12000)
  assert d.locator('[data-guide-panel=incident]').count()==1
  t.screenshot(path='/tmp/guide-atlas-incident.png');log('Atlas sample signal correlation opens ranked incident')
  d.get_by_role('tab',name='Assist & approve').click();seek(8000)
@@ -60,7 +60,7 @@ with sync_playwright() as p:
  mobile=b.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True,device_scale_factor=1,reduced_motion='reduce')
  em=[];mobile.on('pageerror',lambda e:em.append(str(e)))
  path=(Path.cwd()/'Abhinay-Portfolio-Mobile-Preview.html')
- mobile.goto(path.as_uri());mobile.locator('#case-tab-architecture-builder').click();mobile.locator('.project-more-tour summary').click();md=mobile.locator('.guided-product-demo');md.scroll_into_view_if_needed()
+ mobile.goto(path.as_uri());mobile.locator('#case-tab-architecture-builder').click();md=mobile.locator('.guided-product-demo');md.scroll_into_view_if_needed()
  assert md.get_attribute('data-active')=='false'
  md.get_by_role('tab',name='AI-guided design').click();md.get_by_role('button',name='Next action').click();md.get_by_role('button',name='Next action').click()
  assert md.get_attribute('data-scene')=='1'

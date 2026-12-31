@@ -47,3 +47,10 @@
 @media(max-width:640px){.guided-product-demo[data-expanded="true"] .guide-browser{max-width:100%;min-width:0}.guided-product-demo[data-expanded="true"] .guide-tabs{margin-top:8px}.guided-product-demo .guide-browser{margin-inline:-3px}}
 
 @media(max-width:640px){.guide-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.guide-chapters{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:6px;margin:13px 0 7px}
+.guide-chapters button{font:650 11px/1.35 Geist,system-ui,sans-serif;min-width:0;min-height:40px;text-align:left;border:1px solid #365760;border-radius:7px;padding:7px;color:#cfe3e1;background:#142e38;cursor:pointer;overflow-wrap:anywhere;display:flex;gap:6px;align-items:flex-start}
+.guide-chapters button span{font-size:10px;color:#8ebbb2;flex:none}
+.guide-chapters button[aria-current=step]{border-color:#84e7cc;background:#224b49;color:#e9faf5}
+.guide-chapters button:focus-visible{outline:2px solid #9ff6dc;outline-offset:2px}
+.guided-product-demo[data-expanded=true]>.guide-chapters{max-width:960px;margin-inline:auto}
+@media(max-width:640px){.guide-chapters{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.guide-chapters button{font-size:10px;padding:6px;min-height:40px}}

@@ -23,9 +23,13 @@
 .case-studies .independent-project .diagrammint-wordmark{font:inherit!important;letter-spacing:inherit!important}
 .case-studies .independent-project .diagrammint-wordmark span{display:block;font:500 14px/1.4 var(--display,Geist,sans-serif);margin-top:3px;color:var(--case-muted)}
 .case-studies .independent-project .diagrammint-logo{width:42px;height:42px;flex:none}
-.project-more-tour{grid-column:1/-1;border:1px solid var(--case-line);border-radius:10px;background:var(--case-soft);padding:13px;min-width:0}
-.project-more-tour>summary{font-weight:650;color:var(--case-accent);cursor:pointer;font-size:13px}
-.project-more-tour[open]>.guided-product-demo{margin-top:15px}
+/* Same outer palette for all product modes; the illustrated app alone has its own accent. */
+.project-tour{grid-column:1/-1;display:grid;gap:9px;min-width:0}
+.project-tour-mode{display:flex;flex-wrap:wrap;gap:7px;align-items:center;justify-content:flex-start}
+.project-tour-mode button{font:650 12px/1.2 var(--display,Geist,sans-serif);padding:10px 12px;min-height:41px;background:var(--case-card);border:1px solid var(--case-line);border-radius:7px;color:var(--case-muted);cursor:pointer}
+.project-tour-mode button[aria-pressed=true]{background:var(--case-selected);color:var(--case-selected-text);border-color:var(--case-accent)}
+.project-tour-mode button:focus-visible{outline:2px solid var(--case-accent);outline-offset:3px}
+.project-tour>.guided-product-demo{max-width:none;justify-self:stretch}
 .case-studies .product-workspace{grid-column:1/-1;display:grid;gap:12px;min-width:0;padding:clamp(12px,2vw,20px);border:1px solid var(--case-line);border-radius:13px;background:var(--case-soft);color:var(--case-ink);margin:0}
 .pw-header{display:flex;align-items:flex-start;justify-content:space-between;gap:9px;flex-wrap:wrap}
 .pw-header h4{font:650 clamp(20px,2.4vw,29px)/1.15 var(--display,Geist,sans-serif);margin:5px 0;letter-spacing:-.035em;color:var(--case-ink)}

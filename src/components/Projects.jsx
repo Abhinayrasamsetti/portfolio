@@ -166,9 +166,12 @@ function CaseDetails({project}) {
   </div>
 }
 
-function AdditionalTour({variant,productName}) {
-  const [open,setOpen]=useState(false)
-  return <details className="project-more-tour" onToggle={event=>setOpen(event.currentTarget.open)}><summary>Explore additional illustrated {variant==='atlas'?'Atlas':'editor'} scenarios</summary>{open&&<GuidedProductDemo variant={variant} productName={productName}/>}</details>
+function ProductTour({product,variant,productName}) {
+  const [manual,setManual]=useState(false)
+  return <div className="project-tour">
+    <div className="project-tour-mode" role="group" aria-label={productName+' demonstration mode'}><button type="button" aria-pressed={!manual} onClick={()=>setManual(false)}>Guided animation</button><button type="button" aria-pressed={manual} onClick={()=>setManual(true)}>Explore manually</button></div>
+    {manual?<ProductWorkspace product={product}/>:<GuidedProductDemo variant={variant} productName={productName}/>}
+  </div>
 }
 function AtlasCase({project}) {
   return <article className="atlas-feature independent-project">
@@ -184,8 +187,7 @@ function AtlasCase({project}) {
       </div>
       <small>Interactive public preview · Candidate security-held · Full application source private</small>
     </div>
-    <ProductWorkspace product="atlas"/>
-    <AdditionalTour variant="atlas" productName="Atlas"/>
+    <ProductTour product="atlas" variant="atlas" productName="Atlas"/>
     <div className="af-difference" aria-label="Atlas candidate capabilities">
       {[
        ['01 / Normalize & correlate','Canonical source-bound events, CI topology, parent/dependent alerts, ticket relationships and independent health evidence.'],
@@ -219,8 +221,7 @@ function ArchitectureBuilderCase({project}) {
       </div>
       <small>Independent personal project · v4.7.1 live on Cloudflare Pages · Source repository private</small>
     </div>
-    <ProductWorkspace product="diagrammint"/>
-    <AdditionalTour variant="architecture" productName={ARCHITECTURE_PRODUCT_NAME}/>
+    <ProductTour product="diagrammint" variant="architecture" productName={ARCHITECTURE_PRODUCT_NAME}/>
     <div className="af-difference" aria-label="Product features and advantages">
       {[
         ['01 / Design with precision','Layers, frames, swimlanes, free-form connector attachment, movable independent arrows, object locks, alignment, and smart labels keep diagrams organized.'],
@@ -248,7 +249,7 @@ function AIProductCase({project}) {
       <div className="case-study-actions"><a className="btn btn-primary" href={project.href} target="_blank" rel="noreferrer">Launch {project.short} demo</a></div>
       <small>Interactive public preview · Full application source private</small>
     </div>
-    <ProductWorkspace product={project.id}/>
+    <ProductTour product={project.id} variant={project.id} productName={project.short}/>
     <CaseDetails project={project}/>
     <div className="case-study-scope"><strong>Evidence &amp; boundaries</strong><p>{project.scope}</p></div>
   </article>

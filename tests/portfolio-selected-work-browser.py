@@ -32,6 +32,8 @@ with TemporaryDirectory() as td:
    check('security-held candidate' in pg.locator('#case-panel-atlas').inner_text(),f'{w} Atlas newer release clearly held')
    def verify_workspace(slug,version):
     panel=pg.locator('.case-study-panel:not([hidden])')
+    check(panel.locator('.guided-product-demo').count()==1 and panel.get_by_role('button',name='Guided animation').get_attribute('aria-pressed')=='true',f'{w} {slug} rich guide default')
+    panel.get_by_role('button',name='Explore manually').click()
     v=panel.locator('.product-workspace')
     expect(v).to_have_count(1)
     check(v.get_attribute('data-product')==slug and v.get_attribute('data-playing')=='false',f'{w} {slug} interactive workspace not autoplay')
