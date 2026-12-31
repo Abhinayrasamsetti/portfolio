@@ -1,5 +1,6 @@
 import {CERTS} from './Certifications.jsx'
-import {ARCHITECTURE_PRODUCT_NAME} from '../../gemini-proxy/architecture-project.mjs'
+import {AI_PRODUCTS,PRODUCT_DEMOS} from '../../gemini-proxy/independent-products.mjs'
+import {ARCHITECTURE_PRODUCT_NAME,DIAGRAMMINT_VERSION} from '../../gemini-proxy/architecture-project.mjs'
 const resumePath=import.meta.env.VITE_PORTFOLIO_RESUME_URL
 // This opt-in file is for a deliberately configured private preview or an explicitly approved public release.
 const resumeUrl=resumePath && !resumePath.startsWith('/') && !resumePath.includes('://')
@@ -36,11 +37,12 @@ export default function Recruiter({onReturn}) {
             <h2>Experience</h2>
             {roles.map(([period,title,org,desc])=><div className="recruiter-role-row" key={title}><small>{period}</small><h3>{title}</h3><strong>{org}</strong><p>{desc}</p></div>)}
             <h2>Independent engineering projects</h2>
-            <h3>Atlas 4.1 · Enterprise DevOps Platform</h3>
-            <p>Local-first Kubernetes AIOps lab with Core Orchestrator, 18 agent skill contracts, Model Gateway, MCP Hub, Issues and Incident Tickets, differentiated governance and controlled recovery. Public demo uses synthetic data; full application source is private. Not a production deployment.</p>
-            <a className="recruiter-link" href="https://abhinayrasamsetti.github.io/Atlas-demo/" target="_blank" rel="noreferrer">Launch Atlas demo →</a>
-            <h3>{ARCHITECTURE_PRODUCT_NAME} · Architecture Builder v4.6.2</h3>
-            <p>Published architecture editor with smart layout, draggable connectors, object locks, 16 animated use cases, local .arch workflows, and optional protected Gemini. Free-form connectors, independent arrows, 209 searchable emojis and nested menus. Live Gemini draft generation was confirmed on an earlier release.</p>
+            <h3>Atlas · Enterprise DevOps Platform</h3>
+            <p>Local-first Kubernetes AIOps lab. The 6.4 security-held candidate foundations include canonical evidence, correlated alerts, CI and ticket relationships, Core Orchestrator, role-scoped agents, governed MCP, Model Gateway, Security Center, DevSecOps and controlled recovery. Historical 4.1 local validation; public 6.3 candidate demonstration uses synthetic data, and newer runtime release remains security-held. Not a production deployment.</p>
+            <a className="recruiter-link" href={PRODUCT_DEMOS.atlas} target="_blank" rel="noreferrer">Launch Atlas demo →</a>
+            {AI_PRODUCTS.map(p=><div key={p.id}><h3>{p.title} · Local v{p.version}</h3><p>{p.architecture} {p.result} ProductLab v{p.demoVersion} is a public simulation.</p><a className="recruiter-link" href={p.href} target="_blank" rel="noreferrer">Launch {p.short} demo →</a></div>)}
+            <h3>{ARCHITECTURE_PRODUCT_NAME} · Architecture Builder v{DIAGRAMMINT_VERSION}</h3>
+            <p>Verified v4.7.1 public architecture editor with Master Workspace (57 editable items, 22 connectors/strokes, nine animation stages), architecture/workflows/mind maps, notepad, spreadsheet tables, sticky notes and PNG/SVG. Local AutoSave, 20 version checkpoints, configurable reminders and native file permissions. Optional Gemini was demonstrated on an earlier release.</p>
             <a className="recruiter-link" href="https://diagrammint.pages.dev/" target="_blank" rel="noreferrer">Launch DiagramMint →</a>
           </div>
           <aside className="recruiter-aside">
@@ -55,7 +57,7 @@ export default function Recruiter({onReturn}) {
             <a className="recruiter-link" href="mailto:rasamsettiabhinay125@gmail.com">Email</a> · <a className="recruiter-link" href="https://www.linkedin.com/in/abhinayrasamsetti" target="_blank" rel="noreferrer">LinkedIn</a> · <a className="recruiter-link" href="https://github.com/Abhinayrasamsetti" target="_blank" rel="noreferrer">GitHub</a>
           </aside>
         </div>
-        <footer className="recruiter-note">Selected highlights from the main portfolio. The figures above describe professional work; Atlas and {ARCHITECTURE_PRODUCT_NAME} are separate personal projects. {resumeUrl?'The linked PDF is available in this preview.':'For the full resume, contact Abhinay directly.'}</footer>
+        <footer className="recruiter-note">Selected highlights from the main portfolio. The figures above describe professional work; Atlas, AgentHiveQ, ModelFluxQ and {ARCHITECTURE_PRODUCT_NAME} are separate personal projects. {resumeUrl?'The linked PDF is available in this preview.':'For the full resume, contact Abhinay directly.'}</footer>
       </article>
     </div>
   </main>

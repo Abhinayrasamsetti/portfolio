@@ -1,7 +1,7 @@
 /* Case-study interface is deliberately scoped to #projects. */
 .case-studies{--case-card:#fff;--case-ink:var(--ink,#172d39);--case-muted:#536b72;--case-line:#d5e1df;--case-accent:#087d68;--case-soft:#f3f8f6;--case-selected:#d4f3e9;--case-selected-text:#064e41}
 [data-theme="dark"] .case-studies{--case-card:#10232d;--case-ink:#edf6f4;--case-muted:#a9bdc2;--case-line:#304d55;--case-accent:#77edcd;--case-soft:#182e37;--case-selected:#183e3c;--case-selected-text:#a4f3de}
-.case-studies .case-study-tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:0 0 14px}
+.case-studies .case-study-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 14px}
 .case-studies .case-study-tabs button{font:inherit;min-height:98px;padding:12px 14px;text-align:left;background:var(--case-card);color:var(--case-ink);border:1px solid var(--case-line);border-radius:10px;display:flex;flex-direction:column;justify-content:center;gap:5px;cursor:pointer;transition:background .2s,border-color .2s,transform .2s;position:relative;min-width:0}
 .case-studies .case-study-tabs button:hover{border-color:var(--case-accent);transform:translateY(-2px)}
 .case-studies .case-study-tabs button[aria-selected="true"]{border-color:var(--case-accent);background:var(--case-selected);color:var(--case-selected-text);box-shadow:inset 0 -3px 0 var(--case-accent)}
@@ -116,3 +116,32 @@ html[data-motion="paused"] .case-studies .case-study-expanded[open] ul{animation
 
 .case-studies .af-qa-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:510px){.case-studies .af-qa-metrics{grid-template-columns:1fr 1fr}.case-studies .af-qa-metrics>div:last-child{grid-column:1/-1}}
+
+/* Product-specific illustrative flow: stable geometry, real buttons, no autoplay. */
+.case-studies .ai-product{--product-accent:#7353cb;--product-soft:#eee8ff}
+.case-studies .ai-flux{--product-accent:#00849a;--product-soft:#daf4f7}
+html[data-theme=dark] .case-studies .ai-product{--product-accent:#bc9aff;--product-soft:#29203f}
+html[data-theme=dark] .case-studies .ai-flux{--product-accent:#67dae4;--product-soft:#14343d}
+.ai-product-symbol{color:var(--product-accent)}
+.ai-product-flow{padding:clamp(12px,2vw,22px);border:1px solid var(--case-line);border-radius:12px;margin:0 0 20px;background:var(--case-soft)}
+.ai-product-flow-head,.ai-product-flow-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.ai-product-flow-head span{font-size:10px;letter-spacing:.1em;color:var(--product-accent);font-weight:700}
+.ai-product-flow ol{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:0;list-style:none;margin:16px 0}
+.ai-product-flow li{min-width:0}.ai-product-flow li button{height:100%;width:100%;background:var(--case-card);border:1px solid var(--case-line);border-radius:9px;padding:13px;text-align:left;display:grid;gap:6px;color:var(--case-ink);font:inherit;cursor:pointer;min-width:0}
+.ai-product-flow li[data-active=true] button{border:2px solid var(--product-accent);background:var(--product-soft)}
+.ai-product-flow li[data-passed=true] button{border-color:var(--product-accent)}
+.ai-product-flow li small,.ai-product-flow-controls button{color:var(--product-accent);font-weight:700}
+.ai-product-flow li span,.ai-product-flow-controls p{font-size:12px;line-height:1.45;overflow-wrap:anywhere;color:var(--case-muted);margin:0}
+.ai-product-flow-controls button{font:inherit;cursor:pointer;background:transparent;border:1px solid var(--product-accent);border-radius:7px;padding:9px 12px;color:var(--product-accent)}
+.ai-product-flow button:focus-visible{outline:2px solid var(--product-accent);outline-offset:3px}
+@media(max-width:650px){.ai-product-flow ol{grid-template-columns:repeat(2,minmax(0,1fr))}.ai-product-flow li button{padding:10px}}
+@media(prefers-reduced-motion:no-preference){html[data-motion=active] .ai-product-flow li[data-active=true] button{animation:case-detail-arrive .26s ease both}}
+
+.product-walkthrough{grid-column:1/-1;min-width:0;margin:0;padding:clamp(12px,2.5vw,23px);border:1px solid #365962;border-radius:13px;background:#0b1c28;display:grid;gap:12px}
+.product-walkthrough-head{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.product-walkthrough-head h4{color:#ecfaf7;font-size:clamp(16px,2vw,21px);margin:.25em 0 0}
+.product-walkthrough .case-study-overline{color:#a0efda}
+.product-walkthrough .case-study-badge{background:#23483f;color:#bffae9}
+.product-walkthrough video{width:100%;height:auto;aspect-ratio:16/9;display:block;background:#081319;border:1px solid #3c5760;border-radius:8px;object-fit:contain}
+.product-walkthrough video:focus-visible{outline:2px solid #a0efda;outline-offset:3px}
+.product-walkthrough figcaption{font-size:12px;line-height:1.5;color:#adc6d1}

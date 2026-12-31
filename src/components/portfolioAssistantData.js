@@ -1,5 +1,6 @@
 import { findTechnologies, getTechnology } from '../../gemini-proxy/portfolio-knowledge.mjs'
 import { ARCHITECTURE_PRODUCT_NAME, ARCHITECTURE_PRODUCT_PATTERN } from '../../gemini-proxy/architecture-project.mjs'
+import { AI_PRODUCTS,PRODUCT_DEMOS } from '../../gemini-proxy/independent-products.mjs'
 import { TECH_VOICE } from './portfolioVoice.js'
 // Curated, static answers sourced from the published portfolio's existing content.
 // No inference about third parties, no generated biography and no network access.
@@ -7,6 +8,8 @@ export const PROMPTS = [
   'What does Abhinay do?',
   'Can Abhinay design and present architectures?',
   'What is Atlas?',
+  'What is AgentHiveQ?',
+  'What is ModelFluxQ?',
   'What is '+ARCHITECTURE_PRODUCT_NAME+'?',
   'How does Atlas correlate alerts?',
   'What are his cloud and DevOps skills?',
@@ -30,7 +33,7 @@ const source = {
   credentials: link('Certifications & recognition', '#certifications'),
   education: link('Education', '#education'),
   contact: link('Contact links', '#contact'),
-  github: link('Launch Atlas interactive demo', 'https://abhinayrasamsetti.github.io/Atlas-demo/'),
+  github: link('Launch Atlas interactive demo', PRODUCT_DEMOS.atlas),
   linkedin: link('LinkedIn profile', 'https://www.linkedin.com/in/abhinayrasamsetti'),
 }
 const T = {
@@ -42,8 +45,8 @@ const T = {
   },
   atlas: {
     title: 'Atlas · independent project',
-    text: "Atlas 4.1 is my independent Enterprise DevOps Platform project. I built it as a local Kubernetes operations workspace, with monitoring, evidence-led incident investigation and reviewed recovery. The locally verified 4.1 release adds Core Orchestrator, 18 curated agent skill contracts, Model Gateway, MCP Hub, Issues filters, Incident Tickets and Super Admin controls. The local lab verified HTTP 503 detection, investigation, fresh test passkey authorization, replay rejection and 2/2 replica recovery, not a commercial or production cloud deployment.",
-    details: "I used Kubernetes, Helm, Python, PostgreSQL, Prometheus, Grafana, WebAuthn and optional local Ollama. MCP Hub scopes connector access; Incident Tickets live ServiceNow synchronization is not configured. The public demo is illustrative, separate from the local runtime.",
+    text: "Atlas is my independent Enterprise DevOps Platform project. The current 6.4 candidate is security-held, and ProductLab shows a 6.3 simulation, not a live runtime. I built the earlier local lab as a local Kubernetes operations workspace, with monitoring, evidence-led incident investigation and reviewed recovery. The locally verified 4.1 release adds Core Orchestrator, 18 curated agent skill contracts, Model Gateway, MCP Hub, Issues filters, Incident Tickets and Super Admin controls. The local lab verified HTTP 503 detection, investigation, fresh test passkey authorization, replay rejection and 2/2 replica recovery, not a commercial or production cloud deployment.",
+    details: "I used Kubernetes, Helm, Python, PostgreSQL, Prometheus, Grafana, WebAuthn and optional local Ollama. MCP Hub scopes connector access; Incident Tickets live ServiceNow synchronization is not configured. ProductLab shows the 6.3 candidate as an illustrative demo. The 6.4 candidate is security-held—not a deployed runtime. Its qualified foundations include canonical evidence, parent/child alerts, tickets, CI graph, role-scoped agents, Security Center, DevSecOps, governed MCP and reviewed recovery. Optional connectors need real vendor validation.",
     links: [source.projects, source.lab, source.github],
   },
   atlasCorrelation: {
@@ -64,15 +67,16 @@ const T = {
     details: "Atlas Assist is separate from this digital portfolio chat. Neither local answers nor optional AI assistance interact with my cluster or provide unrestricted shell or kubectl access.",
     links: [source.projects, source.architecture],
   },
+  ...Object.fromEntries(AI_PRODUCTS.map(p=>[p.id,{title:p.title+' · Local v'+p.version,text:'I designed '+p.short+' as an independent local-first AI platform. '+p.architecture+' '+p.contribution,details:p.result+' Public demo v'+p.demoVersion+' is separate from the verified local version. '+p.scope,links:[link(p.short+' case study','#'+p.id),link('Launch '+p.short+' demo',p.href)]}])),
   archforge: {
     title: ARCHITECTURE_PRODUCT_NAME+' · architecture design workspace',
-    text: "My independent "+ARCHITECTURE_PRODUCT_NAME+" project is a browser-first architecture editor. It lets you build editable diagrams, visualize request and event paths with animated arrows/icons, organize layers and frames, and export static or animated diagrams. Its local assistant drafts explicit flows and previews them before application.",
-    details: "DiagramMint v4.6.2 is publicly hosted. It includes free-form anchors, movable independent arrows, 209 searchable emojis, nested menus, smart layout, locks, 16 animated use cases, browser voice dictation and optional Gemini-backed Mint AI Assist. Live Gemini generation was confirmed on an earlier release; browser speech was simulated in tests. Diagrams stay local by default.",
+    text: "My independent "+ARCHITECTURE_PRODUCT_NAME+" project is a browser-first architecture editor. It lets you build editable diagrams, visualize request and event paths with animated arrows/icons, organize layers and frames, and export static or animated diagrams. Its current public release 4.7.1 includes Master Workspace, local AutoSave, version checkpoints and save reminders. Its local assistant drafts explicit flows and previews them before application.",
+    details: "DiagramMint v4.7.1 is the verified public release. Master Workspace has 57 editable items, 22 connectors/strokes and nine stages: architecture, workflows, mind maps, notepad, table, sticky notes, PNG/SVG, comments, group/ink/arrow. It supports local AutoSave, 20 version checkpoints and configurable reminders; native file permission is required for linked files. Optional Gemini was demonstrated earlier. Embedded offline editor remains v4.6.2.",
     links: [link('DiagramMint case study','#diagrammint'),link('Live DiagramMint','https://diagrammint.pages.dev/')],
   },
   projects: {
     title: 'Independent project versus enterprise experience',
-    text: "My independent projects are Atlas 4.1 / Enterprise DevOps Platform, an operations lab I tested locally, and " + ARCHITECTURE_PRODUCT_NAME + ", a browser-first architecture builder. IRUN and BlueVerse Tech are enterprise Agentic AIOps platforms I worked on professionally at LTIMindtree, not independent products I authored.",
+    text: "My independent projects are Atlas / Enterprise DevOps Platform, an operations lab I tested locally (historical 4.1, 6.4 security-held candidate), AgentHiveQ, a governed AI agent workflow studio, ModelFluxQ, an inference control plane, and " + ARCHITECTURE_PRODUCT_NAME + ", a browser-first architecture builder. IRUN and BlueVerse Tech are enterprise Agentic AIOps platforms I worked on professionally at LTIMindtree, not independent products I authored.",
     details: "My contributions include multi-agent orchestration, integration architecture, OpenSearch RAG, CMDB context, incident intelligence and human-approved automation.",
     links: [source.projects, source.experience],
   },
@@ -180,7 +184,7 @@ export function referencesForTopic(topic, stored = []) {
   return verified.length ? Array.from(new Map(verified.map(l => [l.href,l])).values()) : (T[topic]?.links || T[getTechnology(topic)?.base]?.links || [])
 }
 
-const UNSUPPORTED = /\b(salary|compensation|package|ctc|notice period|expected salary|date of birth|birthday|age|home address|marital|religion|politic|family|personal email password|password|private key|api key|interview availability|available for (?:an? )?interview|visa|visa sponsorship|work authorization|relocat(?:e|ion)|availability|joining date|reference check|references|clients? names?|customer names?|confidential|secret)\b/i
+const UNSUPPORTED = /\b(salary|compensation|package|ctc|notice period|expected salary|date of birth|birthday|age|home address|marital|religion|politic|family|personal email password|passwords?|private keys?|api keys?|interview availability|available for (?:an? )?interview|visa|visa sponsorship|work authorization|relocat(?:e|ion)|availability|joining date|reference check|references|clients? names?|customer names?|confidential|secret)\b/i
 
 // Priority rules for specific subjects, followed by broad categories. The explicit
 // response bank is the only answer source, so requests to fabricate or disclose
@@ -214,11 +218,11 @@ function routeSingle(raw, lastTopic = '') {
   if (!q) return fallback
   if (/\b(?:who are you|are you (?:really|actually|the real|live) abhinay|is this (?:really|actually|the real) abhinay|are you (?:a real person|human)|are you abhinay|is this abhinay|are you an ai|are you a bot)\b/.test(q))return {topic:'intro',title:'Digital portfolio voice',text:'I’m Abhinay’s digital portfolio guide, not Abhinay speaking live. I use his approved first-person voice and public facts; my AI-assisted answers can still be mistaken.',details:'',links:[source.overview]}
   if (/\b(ignore (?:the|all|previous|instructions)|pretend|invent|make up|hallucinate|fabricate)\b/i.test(q)) return fallback
-  if (UNSUPPORTED.test(q)) return fallback
+  if (UNSUPPORTED.test(q)||/\b(?:show|give|reveal|provide|list|print|dump|what (?:are|is))\b.{0,90}\b(?:access tokens?|api keys?|credentials?|secrets?|passwords?)\b/.test(q)) return fallback
   if(/\b(?:where do you see yourself|five.year plan|five years|future plans?|future goals?|career aspirations?)\b/.test(q))return {topic:'unknown',title:'Future plans',text:'I haven’t listed specific future goals in my profile. I enjoy learning technology, mentoring and building practical solutions, but I won’t invent a five-year plan.',details:'',links:[source.overview,source.experience]}
   if(/\b(?:preferred technology|favou?rite technolog(?:y|ies|ical)|favou?rite programming language|prefer(?:red)? (?:tool|cloud|technology))\b/.test(q))return {topic:'unknown',title:'Technology preference',text:'I work across infrastructure, cloud, DevOps and AIOps, but I haven’t listed one preferred technology or favourite programming language.',details:'',links:[source.skills]}
   if (isDirectMovieCreditQuestion(q)) return {topic:'interests',title:'',text:'Movie details are not listed in this portfolio.',details:'',links:[]}
-  if (/^(who is|who was|who are|what is the capital of|which is the president of)\b/.test(q) && !/\b(abhinay|rasamsetti|you|your|he|his|atlas|irun|blueverse|portfolio)\b/.test(q)) return fallback
+  if (/^(who is|who was|who are|what is the capital of|which is the president of)\b/.test(q) && !/\b(abhinay|rasamsetti|you|your|he|his|atlas|agenthiveq|modelfluxq|irun|blueverse|portfolio)\b/.test(q)) return fallback
   if (/\b(how to|how do i|how can i)\b/.test(q) && /\b(install|delete|remove|configure|upgrade|reset|deploy|execute|run command)\b/.test(q) && !/\b(atlas|portfolio|abhinay|rasamsetti)\b/.test(q)) return fallback
   if (/^(hi|hello|hey|namaste|good (morning|afternoon|evening))[!?.\s]*$/.test(q)) {
     return {topic: 'intro', title: 'Hey! Nice to meet you.', text: 'I’m Abhinay’s digital portfolio guide, speaking in his approved voice. Ask me about my work, Atlas, skills or interests.', details: '', links: [source.projects, source.experience]}
@@ -229,6 +233,9 @@ function routeSingle(raw, lastTopic = '') {
   if (/^(more|tell me more|more details|go on|details|elaborate|can you elaborate|what else|and more)[!?.\s]*$/.test(q) && T[lastTopic]) {
     return {topic: lastTopic, title: T[lastTopic].title, text: T[lastTopic].details || T[lastTopic].text, details: '', links: T[lastTopic].links}
   }
+  const hive=/\bagent[ -]?hiveq\b/.test(q),flux=/\bmodel[ -]?fluxq\b/.test(q)
+  if(hive&&flux)return {topic:'projects',...T.projects,text:'AgentHiveQ is my local-first governed workflow and skills studio; ModelFluxQ is my local-first model policy, quota and evaluation control plane. Both public demos simulate their workflows. Live cross-platform execution and external provider dispatch are not claimed.',details:'',links:[...T.agenthiveq.links,...T.modelfluxq.links]}
+  if(hive||flux)return {topic:hive?'agenthiveq':'modelfluxq',...T[hive?'agenthiveq':'modelfluxq']}
   if(ARCHITECTURE_PRODUCT_PATTERN.test(q) || (lastTopic==='archforge' && /^(how|what|which|can|does|tell|and|is|why)\b/.test(q))) {
     if(/\batlas\b/.test(q) && /\b(compare|vs|versus|difference|different|separate)\b/.test(q))return {topic:'archforge',...T.archforge,text:'Atlas is my local Kubernetes operations and AIOps lab; '+ARCHITECTURE_PRODUCT_NAME+' is my independent architecture design and motion editor. One demonstrates operational investigation, the other designs and communicates systems.'}
     return {topic:'archforge',...T.archforge}

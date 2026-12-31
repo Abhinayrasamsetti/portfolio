@@ -93,6 +93,8 @@ export async function speechBrowser(page,base,{paused=false}={}){
   // The shared draft accepts final transcripts without auto-send; cap safely.
   const mi=modal.locator('.pa-inputrow input')
   assert.equal(await modal.locator('.pa-form .pa-character').count(),1)
+  // Current modal intentionally starts with tools collapsed. Open before selecting.
+  if(!await modal.locator('.pa-chat-tools').evaluate(el=>el.open))await modal.locator('.pa-chat-tools summary').click()
   await modal.getByRole('button',{name:'Explore Acting'}).click()
   assert.equal(await mi.inputValue(),'Does Abhinay act?')
   assert.equal(await modal.locator('.pa-user').count(),initial+1,'Explorer must not add a turn')

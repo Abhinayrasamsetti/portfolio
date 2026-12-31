@@ -8,8 +8,6 @@ import Certifications from './components/Certifications.jsx'
 import Education from './components/Education.jsx'
 import Footer from './components/Footer.jsx'
 import Recruiter from './components/Recruiter.jsx'
-import AtlasLab from './components/AtlasLab.jsx'
-import ArchitectureExplorer from './components/ArchitectureExplorer.jsx'
 import CareerDashboard from './components/CareerDashboard.jsx'
 import PortfolioAssistant from './components/PortfolioAssistant.jsx'
 import CommandPalette from './components/CommandPalette.jsx'
@@ -29,6 +27,7 @@ function initialTheme(){
 function initialView(){return new URLSearchParams(window.location.search).get('view')==='recruiter'}
 export default function App() {
   const [theme,setTheme]=useState(initialTheme)
+  const [palette,setPalette]=useState('original')
   const [recruiter,setRecruiter]=useState(initialView)
   const [pauseMotion,setPauseMotion]=useState(initialPause)
   const [reduceMotion,setReduceMotion]=useState(reducedMotion)
@@ -41,6 +40,14 @@ export default function App() {
     document.documentElement.dataset.theme=theme
     document.documentElement.style.colorScheme=theme
   },[theme])
+  useEffect(()=>{document.documentElement.dataset.palette=palette},[palette])
+  useEffect(()=>{
+    // Browser back/forward cache can restore an old document without remount.
+    // A fresh open or restored document must start with the original palette.
+    const resetPalette=event=>{if(event.persisted)setPalette('original')}
+    window.addEventListener('pageshow',resetPalette)
+    return()=>window.removeEventListener('pageshow',resetPalette)
+  },[])
   useEffect(()=>{
     document.documentElement.dataset.motion=motionPaused?'paused':'active'
   },[motionPaused])
@@ -73,6 +80,10 @@ export default function App() {
     setTheme(next)
     try{localStorage.setItem(themeKey,next)}catch{}
   }
+  function changePalette(next){
+    if(next!=='original'&&next!=='monochrome')return
+    setPalette(next)
+  }
   function toggleMotion(){
     if(reduceMotion)return
     const next=!pauseMotion;setPauseMotion(next)
@@ -94,8 +105,6 @@ export default function App() {
       <Hero onRecruiter={()=>changeView(true)} motionPaused={motionPaused} motionDisabled={reduceMotion} onMotionToggle={toggleMotion}/>
       <main>
         <Projects/>
-        <AtlasLab/>
-        <ArchitectureExplorer/>
         <CareerDashboard/>
         <Skills/>
         <Certifications/>
@@ -104,7 +113,7 @@ export default function App() {
         <PortfolioAssistant motionPaused={motionPaused}/>
       </main>
       </>}
-      <Footer recruiter={recruiter} onRecruiter={()=>changeView(true)}/>
+      <Footer palette={palette} onPalette={changePalette} recruiter={recruiter} onRecruiter={()=>changeView(true)}/>
       <CommandPalette recruiter={recruiter} onViewChange={changeView} onThemeToggle={toggleTheme} onMotionToggle={toggleMotion} motionPaused={motionPaused} motionDisabled={reduceMotion}/>
     </>
   )

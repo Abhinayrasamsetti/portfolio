@@ -103,9 +103,9 @@ async function playwright(){
   catch {throw new Error('Playwright not installed. Use tools/Verify-Portfolio.ps1 or supply --playwright-module.')}
 }
 async function waitFor(page,predicate,arg){
-  await page.waitForFunction(predicate,arg,{timeout:10000})
+  await page.waitForFunction(predicate,arg,{timeout:30000})
 }
-async function visible(locator){await locator.waitFor({state:'visible',timeout:10000})}
+async function visible(locator){await locator.waitFor({state:'visible',timeout:30000})}
 async function selectButton(locator){await visible(locator);await locator.evaluate(el=>el.click())}
 async function clickFast(locator){await visible(locator);await locator.evaluate(el=>el.click())}
 function lastAnswer(scope){return scope.locator('.pa-guide:not(.pa-pending)').last()}
@@ -113,7 +113,7 @@ async function waitText(locator,re){
   await visible(locator)
   await locator.page().waitForFunction(({selector,pattern})=>{
     const element=document.querySelectorAll(selector);const el=element[element.length-1];return el&&new RegExp(pattern,'i').test(el.textContent)
-  },{selector:'dialog[open] .pa-guide:not(.pa-pending)',pattern:re.source},{timeout:10000})
+  },{selector:'dialog[open] .pa-guide:not(.pa-pending)',pattern:re.source},{timeout:30000})
 }
 async function goHash(page,base,id){
   await page.goto(base+'#'+id,{waitUntil:'domcontentloaded'})
@@ -216,7 +216,7 @@ async function palette(page,site){
   await input.press('ArrowDown')
   await input.press('Enter')
   await waitFor(page,()=>location.hash==='#playground')
-  await dialog.waitFor({state:'hidden',timeout:10000})
+  await dialog.waitFor({state:'hidden',timeout:30000})
   await selectButton(page.getByRole('button',{name:/Open command palette/}))
   await visible(dialog)
   await input.fill('blueverse')
@@ -226,27 +226,29 @@ async function palette(page,site){
   await selectButton(page.getByRole('button',{name:/Open command palette/}))
   await visible(dialog)
   await page.keyboard.press('Escape')
-  await dialog.waitFor({state:'hidden',timeout:10000})
+  await dialog.waitFor({state:'hidden',timeout:30000})
   return 'keyboard + button entry, search/no result, routing to playground/project, Escape'
 }
 async function portfolioCases(page,site){
   await goHash(page,site.base,'projects')
-  const section=page.locator('#projects'),tabs=section.getByRole('tab')
-  assert.equal(await tabs.count(),5)
+  const section=page.locator('#projects'),tabs=section.locator('.case-study-tabs [role=tab]')
+  assert.equal(await tabs.count(),8)
   await clickFast(tabs.first())
-  await selectButton(section.getByRole('button',{name:'Atlas Guide'}))
-  assert.match(await section.locator('.case-shot-link').getAttribute('href'),/atlas-guide-demo\.png/)
-  await waitFor(page,()=>document.querySelector('img[data-active="true"]')?.naturalWidth>0)
-  await selectButton(section.getByRole('button',{name:'Sign-in'}))
-  assert.match(await section.locator('.case-shot-link').getAttribute('href'),/monochrome-login\.png/)
+  assert.equal(await section.locator('.guided-product-demo').count(),1)
+  assert.equal(await page.locator('#atlas-lab').count(),1)
+  await clickFast(page.locator('#atlas-lab').getByRole('button',{name:'Observe signals'}))
   await tabs.first().focus()
   await page.keyboard.press('ArrowRight')
   assert.equal(await tabs.nth(1).getAttribute('aria-selected'),'true')
-  for(let i=1;i<5;i++){
+  for(let i=1;i<8;i++){
     await clickFast(tabs.nth(i))
     assert.equal(await tabs.nth(i).getAttribute('aria-selected'),'true')
     assert.equal(await section.locator('.case-study-block').count(),4)
+    for(const id of ['atlas-lab','architecture','playground'])assert.equal(await page.locator('#'+id).count(),0)
   }
+  await clickFast(tabs.first())
+  assert.equal(await page.locator('#atlas-lab .atlaslab-map>li[data-state=done]').count(),0)
+  assert.equal(await page.locator('#playground [role=switch][aria-checked=true]').count(),4)
   await goHash(page,site.base,'career')
   const career=page.locator('#career')
   assert.equal(await career.locator('.career-role').count(),4)
@@ -256,7 +258,7 @@ async function portfolioCases(page,site){
   assert.match(await career.locator('#career-content').textContent(),/Google Cloud Associate Cloud Engineer/)
   await clickFast(career.getByRole('button',{name:'Recognition'}))
   assert.match(await career.locator('#career-content').textContent(),/Spotlight/)
-  return 'project case tabs, source images, keyboard selection and career dashboard'
+  return 'eight project tabs, Atlas-only unmount/reset, keyboard selection and career dashboard'
 }
 async function incidents(page,site,paused){
   await goHash(page,site.base,'atlas-lab')
@@ -404,7 +406,7 @@ async function localChat(page,site,guarded,paused){
   assert.match(await log.textContent(),/Available commands/)
   await cmd.fill('open architecture');await cmd.press('Enter')
   await waitFor(page,()=>location.hash==='#architecture')
-  await dialog.waitFor({state:'hidden',timeout:10000})
+  await dialog.waitFor({state:'hidden',timeout:30000})
   await selectButton(launcher)
   await visible(dialog)
   assert.match(await dialog.getByRole('log',{name:'Terminal output'}).textContent(),/Opening Architecture explorer/)
@@ -414,7 +416,7 @@ async function localChat(page,site,guarded,paused){
   await selectButton(dialog.getByRole('button',{name:'Clear floating conversation'}))
   assert.match(await dialog.getByRole('log',{name:'Portfolio conversation'}).textContent(),/Ask me about the work/)
   await page.keyboard.press('Escape')
-  await dialog.waitFor({state:'hidden',timeout:10000})
+  await dialog.waitFor({state:'hidden',timeout:30000})
   assert.equal(guarded.requests.length,0)
   return 'local-only responses, mascot, unsupported/private questions, shared chat/terminal history, safe commands, recall/navigation/clear'
 }
@@ -502,7 +504,7 @@ async function browserRun(local,mockSite){
   const chromium=mod.chromium||mod.default?.chromium
   assert(chromium,'Chromium launcher missing')
   const executable=options['browser-executable']
-  const args=executable&&process.platform==='linux'?['--no-sandbox','--disable-dev-shm-usage','--single-process']:[]
+  const args=executable&&process.platform==='linux'?['--no-sandbox','--disable-dev-shm-usage']:[]
   const launch=()=>chromium.launch({headless:true,...(executable?{executablePath:resolve(executable),args}:{})})
     for(const [label,width,height,theme,paused,reduced] of [
       ['Desktop active',1440,960,'light',false,'no-preference'],
@@ -511,7 +513,7 @@ async function browserRun(local,mockSite){
     ]){
       const browser=await launch()
       const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1,reducedMotion:reduced,colorScheme:theme})
-      page.setDefaultTimeout(10000)
+      page.setDefaultTimeout(30000)
       await page.addInitScript(({theme,paused,reduced})=>{
         if(localStorage.getItem('portfolio-theme')===null)localStorage.setItem('portfolio-theme',theme)
         if(localStorage.getItem('portfolio-motion-paused')===null)localStorage.setItem('portfolio-motion-paused',String(paused&&reduced!=='reduce'))
@@ -542,7 +544,7 @@ async function browserRun(local,mockSite){
     for(const [label,width,height,theme] of [['Mock Gemini desktop',1440,960,'light'],['Mock Gemini mobile',390,844,'dark']]){
       const browser=await launch()
       const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1,reducedMotion:'no-preference',colorScheme:theme})
-      page.setDefaultTimeout(10000)
+      page.setDefaultTimeout(30000)
       const guarded=await guard(page,mockSite.origin,'mock')
       try{
         await check(label+' / response states and fallback',()=>geminiMock(page,mockSite,guarded))

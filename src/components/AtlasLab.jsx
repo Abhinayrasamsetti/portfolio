@@ -47,6 +47,39 @@ const SCENARIOS = [
     recovered:'Worker ready · no new restart events · fresh observation',
     unhealthy:'Worker continues restarting · no healthy observation',
   },
+  {
+    id:'dependent-alerts', title:'Correlated dependent alerts', severity:'Critical', ci:'orders-api', kpi:'availability',
+    summary:'Illustrative upstream database issue affects a dependent Order Service. The fixed sample groups by impacted CI, not an actual multi-CI graph join. Related signals still need independent fresh health evidence.',
+    signals:[
+      {time:'09:00',ci:'orders-api',kpi:'availability',source:'Prometheus · parent',detail:'Sample database connectivity failure; order requests fail.'},
+      {time:'09:02',ci:'orders-api',kpi:'availability',source:'Probe · dependent',detail:'Order API check reports a dependent service failure.'},
+      {time:'09:04',ci:'orders-api',kpi:'availability',source:'Kubernetes · dependent',detail:'Order workload readiness is degraded in the same sample window.'},
+      {time:'09:03',ci:'billing-api',kpi:'latency',source:'Prometheus',detail:'Unrelated service latency warning; leave separate.'},
+      {time:'09:20',ci:'orders-api',kpi:'availability',source:'Probe',detail:'Later sample beyond original grouping window.'}
+    ],
+    evidence:[['Upstream · parent candidate','Database connectivity is a possible common dependency, not proven root cause.'],['Dependent API · child evidence','Order API probe and workload readiness corroborate impact.'],['Ticket handoff · scoped context','Prepare a fictional incident ticket with linked evidence. Real ServiceNow write-back is not connected.']],
+    recovery:'Review upstream recovery, then independently check each dependent',
+    explanation:'Illustrative approval only. Recovering an upstream dependency does not automatically clear a child alert or ticket.',
+    recovered:'Parent, dependent API and workload all have fresh healthy sample checks',
+    unhealthy:'Parent may be healthy but a dependent API or workload remains unhealthy or unverified'
+  },
+  {
+    id:'security-finding', title:'Vulnerable workload', severity:'Warning', ci:'order-worker', kpi:'security',
+    summary:'Illustrative image vulnerability evidence is linked to its affected workload and remediation review.',
+    signals:[
+      {time:'11:00',ci:'order-worker',kpi:'security',source:'Image scan · sample',detail:'A fictional vulnerable dependency is reported for the deployed image.'},
+      {time:'11:03',ci:'order-worker',kpi:'security',source:'Inventory · sample',detail:'Image identity matches the running workload.'},
+      {time:'11:05',ci:'order-worker',kpi:'security',source:'Security Center · sample',detail:'Review a proposed patched image and release boundary.'},
+      {time:'11:04',ci:'catalog-service',kpi:'latency',source:'Prometheus',detail:'Unrelated application latency signal.'},
+      {time:'11:22',ci:'order-worker',kpi:'security',source:'Image scan · sample',detail:'Later sample outside the original group.'}
+    ],
+    evidence:[['Finding · source binding','Inspect evidence tied to the affected image identity.'],['Workload · impact','Trace the dependent runtime and service relationship.'],['Release gate · review','Do not deploy while required security evidence remains held.']],
+    recovery:'Review the patch and verify independent scanner and health evidence',
+    explanation:'Illustrative DevSecOps workflow. There is no actual scanner, image mutation, deployment or automatic closure here.',
+    recovered:'Reviewed sample patch has fresh clear scan and healthy workload observations',
+    unhealthy:'Security finding or fresh workload health evidence is still unresolved'
+  },
+
 ]
 
 const STEPS=['Observe','Correlate','Investigate','Approve','Verify']
@@ -130,7 +163,7 @@ export default function AtlasLab(){
       <div className="eyebrow">INTERACTIVE ENGINEERING LAB</div>
       <div className="section-heading">
         <h2 className="section-title">Operate an incident.</h2>
-        <p>A hands-on walk through the same Observe → Correlate → Review → Approve → Verify lifecycle showcased in Atlas.</p>
+        <p>Explore five fictional operational stories: deployment, performance, crash loop, correlated dependencies and security evidence. Observe → Correlate → Review → Approve → Verify.</p>
       </div>
       <div className="atlaslab-console">
         <header className="atlaslab-header">
@@ -160,7 +193,7 @@ export default function AtlasLab(){
             {phase>=2&&<div className="atlaslab-stage atlaslab-group"><h5>{grouped.length} signals correlated</h5><p>Exact CI: <b>{scenario.ci}</b> · KPI family: <b>{scenario.kpi}</b> · 10-minute anchored window. Other CIs, KPIs and events outside the window stay separate.</p></div>}
             {phase>=3&&<div className="atlaslab-stage"><h5>Ranked evidence <small>Rule-based illustration</small></h5><ol className="atlaslab-evidence">{scenario.evidence.map(([k,v],i)=><li key={k}><span>{i+1}</span><div><strong>{k}</strong><p>{v}</p></div></li>)}</ol><div className="atlaslab-recommend"><span className="atlaslab-kicker">RECOMMENDED RUNBOOK</span><h5>{scenario.recovery}</h5><p>{scenario.explanation}</p></div></div>}
             {phase===3&&<label className="atlaslab-approval"><input type="checkbox" checked={approved} onChange={e=>setApproved(e.target.checked)}/> I reviewed the evidence and approve this <strong>simulated</strong> action.</label>}
-            {phase===4&&<div className="atlaslab-stage"><h5>Verify a fresh health observation</h5><p>Approval alone is not resolution. Choose the simulated observation to see whether the incident can close.</p><label className="atlaslab-select">Sample post-action health<select value={outcome} onChange={e=>setOutcome(e.target.value)}><option value="healthy">Healthy — recovery confirmed</option><option value="unhealthy">Unhealthy — issue persists</option></select></label></div>}
+            {phase===4&&<div className="atlaslab-stage"><h5>Verify a fresh health observation</h5><p>Approval alone is not resolution. Every affected component needs fresh independent evidence, not a parent status or ticket update. Choose the simulated observation.</p><label className="atlaslab-select">Sample post-action health<select value={outcome} onChange={e=>setOutcome(e.target.value)}><option value="healthy">Healthy — all sample checks confirmed</option><option value="unhealthy">Unhealthy / unknown — issue persists</option></select></label></div>}
             {verified&&<div className={'atlaslab-result '+(closed?'healthy':'unhealthy')}><strong>{closed?'✓ Verification passed · incident closed':'! Verification failed · incident remains open'}</strong><p>{closed?scenario.recovered:scenario.unhealthy}. {closed?'The sample closure is backed by a fresh healthy observation.':'Further diagnosis or a revised runbook is required.'}</p></div>}
           </div>
           <aside className="atlaslab-side">

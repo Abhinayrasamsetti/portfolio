@@ -179,3 +179,7 @@ html[data-motion=paused] .atlaslab-map-node,html[data-motion=paused] .archx-togg
  .archx-trace-draw{stroke-dashoffset:0!important}
  .atlaslab-map-node,.archx-toggle,.archx-switch,.archx-switch i,.archx-play-outcome,.archx-play-summary{transition:none!important}
 }
+
+/* Short stage/trace feedback only; the user's motion preference remains authoritative. */
+@media(prefers-reduced-motion:no-preference){html[data-motion=active] .atlaslab-scenarios button[aria-pressed=true]{animation:atlaslab-appear .28s ease-out both}html[data-motion=active] .archx-inspector[aria-live] .archx-io{animation:atlaslab-appear .28s ease-out both}}
+html[data-motion=paused] .atlaslab-scenarios button,html[data-motion=paused] .archx-io{animation:none!important}

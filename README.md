@@ -4,13 +4,15 @@ A responsive React + Vite portfolio showcasing implementation architecture, Agen
 
 ## Interactive experiences
 
-- **Atlas project and lab:** genuine Atlas 3.0 demonstration screenshots alongside a browser-only incident simulation. The simulation uses illustrative state and never sends Kubernetes commands, creates tickets, or reads live infrastructure.
+- **Atlas project and lab:** public 6.3 candidate simulation and historical 4.1 local evidence. The newer 6.4 candidate remains security-held. Incident, dependency and data-flow tools are mounted only while Atlas is selected; they reset when another project is selected. The walkthrough never reads live infrastructure or sends commands.
+- **AgentHiveQ and ModelFluxQ:** independent local-first AI agent studio (2.3.1) and inference control plane (2.2.0), with responsive fictional product workflows and verified public ProductLab demo links. No real execution, credentials or paid inference in the demos.
+- **DiagramMint:** verified 4.7.1 public Master Workspace, editable templates and animations, local AutoSave, version checkpoints and configurable reminders. Historical 4.6.2 embedded editor remains separate.
 - **Architecture explorer and playground:** explore system layers and interactively assemble a conceptual architecture in a browser-only simulation. Neither discovers a live cluster or provisions infrastructure.
 - **Career dashboard:** explore professional responsibilities and portfolio highlights. The professional figures are retained from the existing portfolio, not live measurements or Atlas production outcomes.
 - **Command palette:** open with the header search control or Ctrl/Command+K, then search portfolio sections and navigation actions. It does not run operating-system commands.
 - **Ask Abhinay workspace:** switch between Chat and Terminal within the same workspace. Chat includes a floating guide with shared browser-session history. Terminal is a bounded simulated portfolio CLI, not a real shell: it never executes arbitrary code or Kubernetes commands and does not connect to any system. Chat uses one local-first Smart Ask composer. Direct known questions use curated facts without a provider call; deeper, mixed or uncertain public-profile questions use Gemini only after optional AI-assistance consent in the same chat. A compact switch replaces separate answer mode buttons. The portable default source has no endpoint or API key configured. See [the secure setup guide](gemini-proxy/README.md).
 - **Recruiter view:** a compact profile at `?view=recruiter`, with a print/save-to-PDF action in the public-safe build and optional downloadable resume only in a deliberately authorized private preview.
-- **Themes and accessibility:** choose light or dark from the header; the preference is stored locally. Pause motion globally using the hero control. It controls animated constellation signals, in-view reveals, visual count-ups, pointer parallax and site CSS motion; the system reduced-motion preference takes priority. Touch devices do not tilt, and the underlying career metric values remain exact and accessible. Keyboard-accessible navigation, native buttons/details, focus indicators, responsive layouts and explicit demo labels are supported.
+- **Themes and accessibility:** choose light or dark from the header; brightness preference is stored locally. The footer Switch theme selector offers an optional monochrome palette for the current open page only; Original always loads on a fresh open/reload/restored document. Pause motion globally using the hero control. It controls animated constellation signals, in-view reveals, visual count-ups, pointer parallax and site CSS motion; the system reduced-motion preference takes priority. Touch devices do not tilt, and the underlying career metric values remain exact and accessible. Keyboard-accessible navigation, native buttons/details, focus indicators, responsive layouts and explicit demo labels are supported.
 
 ## Preview locally (Windows PowerShell)
 
@@ -133,5 +135,14 @@ DiagramMint v4.5.4 is live at https://diagrammint.pages.dev/ (Cloudflare Pages, 
 
 Atlas public interactive demo: https://abhinayrasamsetti.github.io/Atlas-demo/ (synthetic data only; full source private; no publicly hosted live backend claimed).
 
-## Current update: Atlas 4.1 and DiagramMint 4.6.2
+## Historical update: Atlas 4.1 and DiagramMint 4.6.2
 The public Atlas demo illustrates local-first agentic operations; the private runtime and ServiceNow integration remain separate. DiagramMint v4.6.2 is live, and the portfolio offline editor is isolated from Gemini and uses separate browser storage. Animated examples are explicitly simulated.
+
+## Current Selected Work update
+
+- [Atlas](https://abhinayrasamsetti.github.io/ProductLab/atlas-demo/): browser-only 6.3 candidate simulation, clearly distinguished from historical local 4.1 validation and newer security-held 6.4 candidate. The Atlas-only browser lab includes independent dependent-alert health checks and illustrative security evidence. External vendor integrations are not claimed operational.
+- [AgentHiveQ](https://abhinayrasamsetti.github.io/ProductLab/agenthiveq-demo/): governed agent workflows, typed conditional routing, reviewed SKILL.md and version pinning; 2.3.1 verified local release; current public demo v2.3.2 is simulated.
+- [ModelFluxQ](https://abhinayrasamsetti.github.io/ProductLab/modelfluxq-demo/): governed model selection, consented local synthetic evaluations and scoped usage limits; 2.2.0 verified local release; current public demo v2.2.1 is simulated.
+- [DiagramMint](https://diagrammint.pages.dev/): verified public 4.7.1 Master Workspace with 57 native editable items, 22 connectors/strokes and 9 animation stages. Linked-file AutoSave requires browser permission. The embedded offline editor remains v4.6.2.
+
+Recorded Atlas and DiagramMint walkthroughs are silent public-page recordings, user-initiated and lazily loaded. The Atlas video is a sample simulation rather than a production screen recording. The standalone portable preview links to the hosted walkthroughs rather than embedding large media. The original Atlas-demo URL remains available. Current product-specific facts use the curated local guide; optional approved external AI behavior for other questions is unchanged.
