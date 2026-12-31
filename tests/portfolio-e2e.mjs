@@ -234,7 +234,7 @@ async function portfolioCases(page,site){
   const section=page.locator('#projects'),tabs=section.locator('.case-study-tabs [role=tab]')
   assert.equal(await tabs.count(),8)
   await clickFast(tabs.first())
-  assert.equal(await section.locator('.guided-product-demo').count(),1)
+  assert.equal(await section.locator('.product-workspace').count(),1)
   assert.equal(await page.locator('#atlas-lab').count(),1)
   await clickFast(page.locator('#atlas-lab').getByRole('button',{name:'Observe signals'}))
   await tabs.first().focus()

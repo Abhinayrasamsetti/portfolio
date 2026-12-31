@@ -67,7 +67,7 @@ const T = {
     details: "Atlas Assist is separate from this digital portfolio chat. Neither local answers nor optional AI assistance interact with my cluster or provide unrestricted shell or kubectl access.",
     links: [source.projects, source.architecture],
   },
-  ...Object.fromEntries(AI_PRODUCTS.map(p=>[p.id,{title:p.title+' · Local v'+p.version,text:'I designed '+p.short+' as an independent local-first AI platform. '+p.architecture+' '+p.contribution,details:p.result+' Public demo v'+p.demoVersion+' is separate from the verified local version. '+p.scope,links:[link(p.short+' case study','#'+p.id),link('Launch '+p.short+' demo',p.href)]}])),
+  ...Object.fromEntries(AI_PRODUCTS.map(p=>[p.id,{title:p.title+' · v'+p.version,text:'I designed '+p.short+' as an independent local-first AI platform. '+p.architecture+' '+p.contribution,details:p.result+' Public demo is separate from the verified project release. '+p.scope,links:[link(p.short+' case study','#'+p.id),link('Launch '+p.short+' demo',p.href)]}])),
   archforge: {
     title: ARCHITECTURE_PRODUCT_NAME+' · architecture design workspace',
     text: "My independent "+ARCHITECTURE_PRODUCT_NAME+" project is a browser-first architecture editor. It lets you build editable diagrams, visualize request and event paths with animated arrows/icons, organize layers and frames, and export static or animated diagrams. Its current public release 4.7.1 includes Master Workspace, local AutoSave, version checkpoints and save reminders. Its local assistant drafts explicit flows and previews them before application.",

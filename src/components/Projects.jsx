@@ -3,6 +3,8 @@ import './projects-case.css'
 import './archforge-promo.css'
 import {standalonePreview,publicAsset} from './publicAsset.js'
 import GuidedProductDemo from './GuidedProductDemo.jsx'
+import ProductWorkspace from './ProductWorkspace.jsx'
+import './product-workspace.css'
 import AtlasLab from './AtlasLab.jsx'
 import ArchitectureExplorer from './ArchitectureExplorer.jsx'
 import { AI_PRODUCTS, PRODUCT_DEMOS } from '../../gemini-proxy/independent-products.mjs'
@@ -15,7 +17,7 @@ const CASES = [
     label: 'INDEPENDENT',
     subtitle: 'Kubernetes · AIOps',
     title: 'Enterprise DevOps Platform / Atlas',
-    type: 'Independent portfolio project',
+    type: 'Independent Project',
     problem: 'Bring infrastructure state, incident evidence and safe recovery into one workspace, without requiring a paid cloud or AI service.',
     architecture: 'Kubernetes + Helm, Python, PostgreSQL, Prometheus, WebAuthn and optional local Ollama. Verified candidate foundations describe normalized canonical evidence and CI relationships, parent/child alerts, ticket mapping, governed MCP, Core Orchestrator and role-scoped agents; Model Gateway selects approved AI models.',
     contribution: 'Built and iterated Issues and Incident Tickets, source-bound mappings, relationship graph, agent contracts, module lifecycle, Security Center and DevSecOps workspace, role customization and approved recovery. Optional connectors remain separately qualified, not automatic runtime integrations.',
@@ -30,7 +32,7 @@ const CASES = [
     label: 'INDEPENDENT',
     subtitle: 'Design · Motion · AI',
     title: ARCHITECTURE_PRODUCT_NAME+' · Architecture Builder',
-    type: 'Independent architecture design workspace',
+    type: 'Independent Project',
     problem: 'Static diagrams often show where components sit but not how requests and events travel. Architects need an editable design, reusable controls, dependency context and an effective presentation of the system.',
     architecture: 'A local-first JavaScript/SVG design canvas with precision editing, cloud templates, animated flows and an optional Gemini assistant backed by a separate protected Cloudflare Worker.',
     contribution: 'Defined the product concept, directed iterative design and AI-assisted implementation, compared diagramming workflows, prioritized precision editing and usability, and requested end-to-end regression validation.',
@@ -154,8 +156,8 @@ const caseFields = [
   ['04', 'Outcome / evidence', 'result']
 ]
 
-function CaseDetails({project, dark=false}) {
-  return <div className={`case-study-details ${dark?'case-study-details--dark':''}`}>
+function CaseDetails({project}) {
+  return <div className="case-study-details">
     {caseFields.map(([n,title,key])=>
       <div className="case-study-block" key={key}>
         <span className="case-study-number">{n}</span>
@@ -164,27 +166,15 @@ function CaseDetails({project, dark=false}) {
   </div>
 }
 
-function ProductWalkthrough({product}) {
-  const atlas=product==='atlas'
-  const name=atlas?'Atlas':'DiagramMint'
-  const slug=atlas?'atlas':'diagrammint'
-  const caption=atlas?'Recorded public 6.3 candidate simulation: sample alert correlation, approval and independent verification. No infrastructure, live credentials or actual recovery is accessed.':'Recorded public DiagramMint v4.7.1 Master Workspace: editable architecture, workflow, mind map and motion playback. Designed animation is not live network traffic.'
-  if(standalonePreview())return <figure className="product-walkthrough"><figcaption>{name} recorded walkthrough is available on the hosted portfolio; large media are not bundled in the offline preview. <a href={'https://abhinayrasamsetti.github.io/portfolio/#'+(atlas?'atlas':'diagrammint')} target="_blank" rel="noreferrer">Open hosted walkthrough →</a></figcaption></figure>
-  return <figure className="product-walkthrough">
-    <div className="product-walkthrough-head"><div><span className="case-study-overline">{atlas?'PUBLIC SIMULATION · RECORDED':'VERIFIED PUBLIC WORKSPACE · RECORDED'}</span><h4>{name} · animation walkthrough</h4></div><span className="case-study-badge">Silent · press play</span></div>
-    <video controls muted playsInline preload="none" poster={publicAsset('projects/'+slug+'-walkthrough-poster.webp')} aria-label={name+' recorded product walkthrough'} width="1280" height="720">
-      <source src={publicAsset('projects/'+slug+'-walkthrough.mp4')} type="video/mp4"/>
-      Your browser does not support this video.
-    </video>
-    <figcaption>{caption}</figcaption>
-  </figure>
+function AdditionalTour({variant,productName}) {
+  const [open,setOpen]=useState(false)
+  return <details className="project-more-tour" onToggle={event=>setOpen(event.currentTarget.open)}><summary>Explore additional illustrated {variant==='atlas'?'Atlas':'editor'} scenarios</summary>{open&&<GuidedProductDemo variant={variant} productName={productName}/>}</details>
 }
-
 function AtlasCase({project}) {
-  return <article className="atlas-feature">
+  return <article className="atlas-feature independent-project">
     <div className="atlas-copy">
-      <div className="feature-label"><span className="online-dot"/> INDEPENDENT PROJECT <span className="version portfolio-live-badge">6.3 · <i className="portfolio-live-dot" aria-hidden="true"/>PUBLIC SIMULATION</span></div>
-      <h3>Enterprise DevOps<br/>Platform <span> / Atlas.</span></h3>
+      <div className="feature-label">INDEPENDENT PROJECT <span className="case-study-badge project-release">v6.4 · security-held candidate</span></div>
+      <h3>Enterprise DevOps Platform / Atlas</h3>
       <p>A local-first Agentic AIOps and DevSecOps workspace connecting canonical operational evidence, CI graphs, incidents and tickets with governed agents, model selection, scoped connectors and evidence-led recovery.</p>
       <div className="feature-stack">{project.technologies.map(t=><span key={t}>{t}</span>)}</div>
       <div className="case-study-actions">
@@ -192,10 +182,10 @@ function AtlasCase({project}) {
         <a className="case-study-outline" href="#atlas-lab">Try interactive lab</a>
         <a className="case-study-outline" href="#architecture">Explore architecture</a>
       </div>
-      <small>Public 6.3 simulation · 6.4 candidate security-held · Full application source private · Not a production cloud deployment</small>
+      <small>Interactive public preview · Candidate security-held · Full application source private</small>
     </div>
-    <GuidedProductDemo variant="atlas" productName="Atlas"/>
-    <ProductWalkthrough product="atlas"/>
+    <ProductWorkspace product="atlas"/>
+    <AdditionalTour variant="atlas" productName="Atlas"/>
     <div className="af-difference" aria-label="Atlas candidate capabilities">
       {[
        ['01 / Normalize & correlate','Canonical source-bound events, CI topology, parent/dependent alerts, ticket relationships and independent health evidence.'],
@@ -204,7 +194,7 @@ function AtlasCase({project}) {
        ['04 / Integrate deliberately','Helm configuration and optional Kafka, PostgreSQL/vector, metrics/log, ticketing and automation adapters; real vendor onboarding remains separately gated.']
       ].map(([h,d])=><div key={h}><strong>{h}</strong><p>{d}</p></div>)}</div>
     <div className="atlas-workflow">{steps.map(([n,h,d])=><div key={n}><span>{n}</span><strong>{h}</strong><p>{d}</p></div>)}</div>
-    <CaseDetails project={project} dark/>
+    <CaseDetails project={project}/>
     <div className="case-study-verified">
       <div className="case-study-verified-head"><span className="case-study-overline">HISTORICAL LOCAL MIGRATION EVIDENCE</span><span className="case-study-badge">Verified test</span></div>
       <div className="case-study-metrics">{[['2','Users'],['2','Passkeys'],['581','Metric samples'],['27','Chat turns'],['56','Audit entries']].map(([value,label])=><div key={label}><strong>{value}</strong><span>{label}</span></div>)}</div>
@@ -217,9 +207,9 @@ function AtlasCase({project}) {
 function ArchitectureBuilderCase({project}) {
   const base=import.meta.env.BASE_URL
   const demo=standalonePreview()?(window.__PORTFOLIO_ASSETS__?.['archforge-preview/standalone.html']||project.href):base+'archforge-preview/'
-  return <article className="atlas-feature archforge-feature">
+  return <article className="atlas-feature archforge-feature independent-project">
     <div className="atlas-copy">
-      <div className="feature-label"><span className="online-dot"/> INDEPENDENT PROJECT <span className="version portfolio-live-badge">V{DIAGRAMMINT_VERSION} · <i className="portfolio-live-dot" aria-hidden="true"/>LIVE</span></div>
+      <div className="feature-label">INDEPENDENT PROJECT <span className="case-study-badge project-release">v{DIAGRAMMINT_VERSION} · live</span></div>
       <h3 className="diagrammint-heading"><img className="diagrammint-logo" src={publicAsset("projects/diagrammint-logo.svg")} alt="" aria-hidden="true"/><span className="diagrammint-wordmark">{ARCHITECTURE_PRODUCT_NAME}<br/><span>Architecture in motion.</span></span></h3>
       <p>Design, explain and refine systems with an editable local-first canvas, motion storytelling and an optional AI-assisted drafting workflow.</p>
       <div className="feature-stack">{project.technologies.map(t=><span key={t}>{t}</span>)}</div>
@@ -229,8 +219,8 @@ function ArchitectureBuilderCase({project}) {
       </div>
       <small>Independent personal project · v4.7.1 live on Cloudflare Pages · Source repository private</small>
     </div>
-    <GuidedProductDemo variant="architecture" productName={ARCHITECTURE_PRODUCT_NAME}/>
-    <ProductWalkthrough product="diagrammint"/>
+    <ProductWorkspace product="diagrammint"/>
+    <AdditionalTour variant="architecture" productName={ARCHITECTURE_PRODUCT_NAME}/>
     <div className="af-difference" aria-label="Product features and advantages">
       {[
         ['01 / Design with precision','Layers, frames, swimlanes, free-form connector attachment, movable independent arrows, object locks, alignment, and smart labels keep diagrams organized.'],
@@ -243,28 +233,26 @@ function ArchitectureBuilderCase({project}) {
         ['08 / Save with confidence','Local AutoSave, 20 local version checkpoints, save reminders with custom intervals, and browser permission for linked files.'],
       ].map(([h,d])=><div key={h}><strong>{h}</strong><p>{d}</p></div>)}
     </div>
-    <CaseDetails project={project} dark/>
+    <CaseDetails project={project}/>
     <div className="case-study-verified"><div className="case-study-verified-head"><span className="case-study-overline">MASTER WORKSPACE · VERIFIED LIVE</span><span className="case-study-badge">Verified public deployment</span></div><div className="case-study-metrics af-qa-metrics"><div><strong>57</strong><span>Editable items</span></div><div><strong>22</strong><span>Connectors / strokes</span></div><div><strong>9</strong><span>Animation stages</span></div></div><p>Master Workspace template contents in v4.7.1, not performance or production metrics. The separate offline embedded editor remains v4.6.2. Optional Gemini was demonstrated earlier, not reverified as part of this portfolio.</p></div>
     <div className="case-study-scope"><strong>Evidence &amp; boundaries</strong><p>{project.scope}</p></div>
   </article>
 }
 
 function AIProductCase({project}) {
-  const [stage,setStage]=useState(0)
-  return <article className={'case-study-professional ai-product ai-'+project.theme}>
-    <div className="case-study-prof-head"><div><span className="case-study-overline">INDEPENDENT AI PROJECT</span><h3><span aria-hidden="true" className="ai-product-symbol">{project.theme==='hive'?'✦':'◈'}</span> {project.title}</h3><p>{project.intro}</p></div><span className="case-study-badge">Local v{project.version} · Public simulation v{project.demoVersion}</span></div>
-    <div className="case-study-tech">{project.technologies.map(t=><span key={t}>{t}</span>)}</div>
-    <div className="ai-product-flow" aria-label={project.short+' illustrative workflow'}>
-      <div className="ai-product-flow-head"><strong>{project.theme==='hive'?'Agent handoff / reviewed branch':'Model policy / evaluation path'}</strong><span>ILLUSTRATIVE · NO EXECUTION</span></div>
-      <ol>{project.flow.map(([n,h,d],i)=><li key={n} data-active={stage===i} data-passed={stage>i} aria-current={stage===i?'step':undefined}><button type="button" aria-label={'Show step '+n+' '+h} onClick={()=>setStage(i)}><small>{n}</small><b>{h}</b><span>{d}</span></button></li>)}</ol>
-      <div className="ai-product-flow-controls"><p role="status">{project.flow[stage][1]} · {project.flow[stage][2]} This is a fictional workflow preview.</p><button type="button" onClick={()=>setStage(i=>(i+1)%project.flow.length)}>{stage===project.flow.length-1?'Replay preview':'Next preview step'} →</button></div>
+  return <article className="atlas-feature independent-project">
+    <div className="atlas-copy">
+      <div className="feature-label">INDEPENDENT PROJECT <span className="case-study-badge project-release">v{project.version}</span></div>
+      <h3>{project.title}</h3><p>{project.intro}</p>
+      <div className="feature-stack">{project.technologies.map(t=><span key={t}>{t}</span>)}</div>
+      <div className="case-study-actions"><a className="btn btn-primary" href={project.href} target="_blank" rel="noreferrer">Launch {project.short} demo</a></div>
+      <small>Interactive public preview · Full application source private</small>
     </div>
+    <ProductWorkspace product={project.id}/>
     <CaseDetails project={project}/>
     <div className="case-study-scope"><strong>Evidence &amp; boundaries</strong><p>{project.scope}</p></div>
-    <a className="case-study-source" href={project.href} target="_blank" rel="noreferrer">Launch {project.short} demo →</a>
   </article>
 }
-
 function ProfessionalCase({project}) {
   return <article className="case-study-professional">
     <div className="case-study-prof-head">

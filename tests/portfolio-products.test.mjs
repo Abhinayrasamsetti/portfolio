@@ -10,7 +10,7 @@ test('new products are factual and point to verified public simulations',()=>{
   assert.match(answerPortfolio('What is '+p.short+'?').text,new RegExp(p.short))
   assert.match(answerPortfolio('What is '+p.short+'?').details,/public (?:demo|demonstration|simulation)/i)
   assert.ok(PUBLIC_FACTS.includes(p.href))
-  assert.match(answerPortfolio('What is '+p.short+'?').details,new RegExp('Public demo v'+p.demoVersion.replaceAll('.','\\.')+' is separate'))
+  assert.match(answerPortfolio('What is '+p.short+'?').details,/Public demo is separate from the verified project release/)
  }
 })
 test('product comparison does not imply live integration',()=>{
